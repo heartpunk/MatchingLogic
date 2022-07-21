@@ -5,7 +5,7 @@ namespace ML
 notation "ℕ" => Nat
 
 inductive Pattern (σ : Type) where 
-| evar : Pattern σ 
+| evar : ℕ → Pattern σ 
 | svar : ℕ → Pattern σ 
 | bottom : Pattern σ 
 | symbol : σ → Pattern σ 
