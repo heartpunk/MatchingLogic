@@ -1,5 +1,3 @@
-import MatchingLogic.Signature 
-
 set_option autoImplicit false
 
 namespace ML 
