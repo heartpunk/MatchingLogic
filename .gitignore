@@ -1,4 +1,4 @@
 /build
 /lean_packages
-/MatchingLogic/NamedPattern
-/MatchingLogic/Proof 
+/MatchingLogic/NamedPattern.lean
+/MatchingLogic/Proof.lean 
