@@ -1,4 +1,6 @@
 /build
 /lean_packages
 /MatchingLogic/NamedPattern.lean
+/MatchingLogic/Playground.lean
+/MatchingLogic/PrettyPrinterPattern.lean
 /MatchingLogic/Proof.lean 

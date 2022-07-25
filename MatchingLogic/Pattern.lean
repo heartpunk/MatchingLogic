@@ -1,3 +1,4 @@
+import Lean 
 set_option autoImplicit false
 
 namespace ML 
@@ -18,15 +19,17 @@ deriving DecidableEq, Inhabited
 namespace Pattern
 
   section NotationsAndAbbreviations
-    variable {Sign : Type} (φ ψ : Pattern Sign)
+    variable {𝕊 : Type} (φ ψ : Pattern 𝕊)
 
     notation "⊥" => bottom 
     infixr:60 "⇒" => implication
-    infixl:70 "$" => application
     infixl:70 ";" => application
     notation "∃∃" => existential 
     notation "μ" => mu
-  
+
+    notation index "ℰ" => evar index 
+    notation index "𝒮" => svar index
+
     def negation := φ ⇒ ⊥
     prefix:69 "∼" => negation 
 
@@ -36,7 +39,7 @@ namespace Pattern
     def conjunction := ∼(∼φ ⋁ ∼ψ)
     infixl:65 "⋀" => conjunction
 
-    def top : Pattern Sign := ∼⊥
+    def top : Pattern 𝕊 := ∼⊥
     notation "⊤" => top 
 
     def equivalence := (φ ⇒ ψ) ⋀ (ψ ⇒ φ)
@@ -52,12 +55,10 @@ namespace Pattern
   section Substitution 
 
     /-
-      Following `Benjamin Pierce. Type and Programming Languages`.
+      Following `Benjamin Pierce. Types and Programming Languages`.
     -/
 
     variable {𝕊 : Type}
-
-    inductive VarKind | evar | svar deriving DecidableEq
 
     def countMu : Pattern 𝕊 → ℕ 
     | μ φ => φ.countMu + 1
@@ -86,11 +87,11 @@ namespace Pattern
 
     def shiftSvar (φ : Pattern 𝕊) (place : ℕ := 1) (cutoff : ℕ := 0) := 
     match φ with 
-    | svar i => if i < cutoff then evar i else evar (i + place)
-    | μ φ => μ (φ.shiftEvar place (cutoff + 1))
-    | ∃∃ φ => ∃∃ (φ.shiftEvar place cutoff)
-    | φ ; ψ => (φ.shiftEvar place cutoff) ; (ψ.shiftEvar place cutoff)
-    | φ ⇒ ψ => (φ.shiftEvar place cutoff) ⇒ (ψ.shiftEvar place cutoff)
+    | svar i => if i < cutoff then svar i else svar (i + place)
+    | μ φ => μ (φ.shiftSvar place (cutoff + 1))
+    | ∃∃ φ => ∃∃ (φ.shiftSvar place cutoff)
+    | φ ; ψ => (φ.shiftSvar place cutoff) ; (ψ.shiftSvar place cutoff)
+    | φ ⇒ ψ => (φ.shiftSvar place cutoff) ⇒ (ψ.shiftSvar place cutoff)
     | φ@_ => φ
 
     /-
@@ -123,11 +124,7 @@ namespace Pattern
     | σ@(symbol _), _, _ => σ 
     | bottom, _, _ => bottom
 
-    def φ₀ : Pattern Unit := μ $ ∃∃ $ svar 2; evar 3
-    #reduce (φ₀.substSvar 4 ⊥)
-
   end Substitution
 
 end Pattern
-
 
