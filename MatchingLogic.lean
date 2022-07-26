@@ -1,2 +1,6 @@
+import MatchingLogic.AbstractPattern
+import MatchingLogic.GenericPattern
 import MatchingLogic.Pattern 
+import MatchingLogic.PrettyPrinterOptions
+import MatchingLogic.PrettyPrinterPattern
 import MatchingLogic.Proof

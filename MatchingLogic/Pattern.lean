@@ -1,4 +1,3 @@
-import Lean 
 set_option autoImplicit false
 
 namespace ML 
@@ -12,6 +11,8 @@ inductive Pattern (Sign : Type) where
 | symbol : Sign → Pattern Sign 
 | application : Pattern Sign → Pattern Sign → Pattern Sign 
 | implication : Pattern Sign → Pattern Sign → Pattern Sign 
+| conjunction : Pattern Sign → Pattern Sign → Pattern Sign 
+| disjunction : Pattern Sign → Pattern Sign → Pattern Sign 
 | existential : Pattern Sign → Pattern Sign 
 | mu : Pattern Sign → Pattern Sign 
 deriving DecidableEq, Inhabited
@@ -23,21 +24,16 @@ namespace Pattern
 
     notation "⊥" => bottom 
     infixr:60 "⇒" => implication
+    infixl:65 "⋁" => disjunction
+    infixl:65 "⋀" => conjunction
     infixl:70 ";" => application
     notation "∃∃" => existential 
     notation "μ" => mu
-
-    notation index "ℰ" => evar index 
-    notation index "𝒮" => svar index
+    notation:max index "ℰ" => evar index 
+    notation:max index "𝒮" => svar index
 
     def negation := φ ⇒ ⊥
     prefix:69 "∼" => negation 
-
-    def disjunction := ∼φ ⇒ ψ
-    infixl:65 "⋁" => disjunction
-
-    def conjunction := ∼(∼φ ⋁ ∼ψ)
-    infixl:65 "⋀" => conjunction
 
     def top : Pattern 𝕊 := ∼⊥
     notation "⊤" => top 
@@ -83,6 +79,8 @@ namespace Pattern
     | μ φ => μ (φ.shiftEvar place cutoff)
     | φ ; ψ => (φ.shiftEvar place cutoff) ; (ψ.shiftEvar place cutoff)
     | φ ⇒ ψ => (φ.shiftEvar place cutoff) ⇒ (ψ.shiftEvar place cutoff)
+    | φ ⋀ ψ => (φ.shiftEvar place cutoff) ⋀ (ψ.shiftEvar place cutoff)
+    | φ ⋁ ψ => (φ.shiftEvar place cutoff) ⋁ (ψ.shiftEvar place cutoff)
     | φ@_ => φ
 
     def shiftSvar (φ : Pattern 𝕊) (place : ℕ := 1) (cutoff : ℕ := 0) := 
@@ -92,6 +90,8 @@ namespace Pattern
     | ∃∃ φ => ∃∃ (φ.shiftSvar place cutoff)
     | φ ; ψ => (φ.shiftSvar place cutoff) ; (ψ.shiftSvar place cutoff)
     | φ ⇒ ψ => (φ.shiftSvar place cutoff) ⇒ (ψ.shiftSvar place cutoff)
+    | φ ⋀ ψ => (φ.shiftSvar place cutoff) ⋀ (ψ.shiftSvar place cutoff)
+    | φ ⋁ ψ => (φ.shiftSvar place cutoff) ⋁ (ψ.shiftSvar place cutoff)
     | φ@_ => φ
 
     /-
@@ -111,6 +111,8 @@ namespace Pattern
     | μ φ, j, χ => μ (φ.substEvar j χ)
     | application φ ψ, j, χ => application (φ.substEvar j χ) (ψ.substEvar j χ)
     | φ ⇒ ψ, j, χ => (φ.substEvar j χ) ⇒ (ψ.substEvar j χ)
+    | φ ⋀ ψ, j, χ => (φ.substEvar j χ) ⋀ (ψ.substEvar j χ)
+    | φ ⋁ ψ, j, χ => (φ.substEvar j χ) ⋁ (ψ.substEvar j χ)
     | σ@(symbol _), _, _ => σ 
     | bottom, _, _ => bottom
 
@@ -121,10 +123,14 @@ namespace Pattern
     | μ φ, j, χ => μ (substSvar φ (j + 1) χ.shiftSvar)
     | application φ ψ, j, χ => application (φ.substSvar j χ) (ψ.substSvar j χ)
     | φ ⇒ ψ, j, χ => (φ.substSvar j χ) ⇒ (ψ.substSvar j χ)
+    | φ ⋀ ψ, j, χ => (φ.substSvar j χ) ⋀ (ψ.substSvar j χ)
+    | φ ⋁ ψ, j, χ => (φ.substSvar j χ) ⋁ (ψ.substSvar j χ)
     | σ@(symbol _), _, _ => σ 
     | bottom, _, _ => bottom
 
   end Substitution
 
 end Pattern
+
+#check True ∧ True
 
