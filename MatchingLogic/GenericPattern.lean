@@ -38,12 +38,12 @@ section Substitution
 
   def shift (varKind : Binder) (x : ℙ) (place : Nat := 1) (cutoff : Nat := 0) : ℙ := 
   match x with 
-  | x@(var bnd index) => if varKind = bnd  
-    then if index < cutoff then var bnd index else var bnd (index + place)
+  | x@(var kind index) => if varKind = kind  
+    then if index < cutoff then var kind index else var kind (index + place)
     else x
-  | binder bnd x => if varKind = bnd
+  | binder kind x => if varKind = kind
     then binder varKind (shift varKind x place (cutoff + 1))
-    else binder bnd (shift varKind x place cutoff)
+    else binder kind (shift varKind x place cutoff)
   | connective conn x₁ x₂ => connective conn (x₁.shift varKind place cutoff) (x₂.shift varKind place cutoff)
   | x@(symbol _) => x
 
