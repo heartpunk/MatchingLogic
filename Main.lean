@@ -1,3 +1,3 @@
 import MatchingLogic
 
-def main : IO Unit := do return 
+def main : IO Unit := do return

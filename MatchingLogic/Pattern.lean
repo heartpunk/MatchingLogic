@@ -28,7 +28,7 @@ section NotationsAndAbbreviations
   infixl:65 "⋀" => conjunction
   infixl:70 ";" => application
   notation "∃∃" => existential 
-  notation "μ" => mu
+  prefix:72 "μ" => mu
   notation:max index "ℰ" => evar index 
   notation:max index "𝒮" => svar index
 
@@ -286,7 +286,9 @@ section BoundOccurrences
         specialize @ih depth h <;> simp [*]
       | _ => simp
 
-    theorem no_bound_occ_svar_of_gt_mu_depth {𝕊} {φ : Pattern 𝕊} {i : ℕ} : φ.muDepth < i → ¬φ.hasBoundOccSvar i := no_bound_occ_svar_of_gt_mu_depth_aux (depth := 0)
+    theorem no_bound_occ_svar_of_gt_mu_depth {𝕊} {φ : Pattern 𝕊} {i : ℕ} : φ.muDepth < i → ¬φ.hasBoundOccSvar i := 
+      no_bound_occ_svar_of_gt_mu_depth_aux (depth := 0)
+
 end BoundOccurrences
 
 
