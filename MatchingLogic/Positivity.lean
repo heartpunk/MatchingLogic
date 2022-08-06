@@ -1,3 +1,6 @@
+/-
+  **WARNING: This file is wrong and is to be replaced with `WellFormed.lean`** 
+-/
 import MatchingLogic.Pattern 
 
 set_option autoImplicit false 
@@ -7,7 +10,6 @@ namespace ML.Pattern
   /-
   (Bound) positive and negative occurrences of set variables.
   NOTE: `⋀` and `⋁` are *not* yet implemented, `(false, false)` is just a placeholder.
-
   TODO: Decide between the mutual definition and an equivalent non mutual version.
   The mutual version seems slower to compile, but is more readable.
 -/

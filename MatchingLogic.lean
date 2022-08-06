@@ -1,5 +1,5 @@
 import MatchingLogic.Pattern 
-import MatchingLogic.Positivity
 import MatchingLogic.PrettyPrinterOptions
 import MatchingLogic.PrettyPrinterPattern
 import MatchingLogic.Proof
+import MatchingLogic.WellFormed
