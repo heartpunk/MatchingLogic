@@ -157,6 +157,15 @@ section Substitution
 
 end Substitution
 
+section NotationsAndAbbreviations
+
+  def nu {𝕊} (φ : Pattern 𝕊) := ∼μ (∼φ).substSvar 0 (∼0𝒮)
+  prefix:72 "ν" => nu 
+
+end NotationsAndAbbreviations
+
+
+
 section BoundOccurrences 
   /-
     De Bruijn index `i` has a bound occurrence in `φ` (svar and evar variants)
