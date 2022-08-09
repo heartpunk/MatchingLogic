@@ -38,11 +38,14 @@ end
 inductive WellFormed {𝕊} : ∀ (φ : Pattern 𝕊) (depth : Nat := 0), Prop where 
 | mu {φ} {depth} : WellFormed φ (depth + 1) → ¬φ.hasNegativeOcc depth → WellFormed (μ φ) depth
 | implication {φ ψ} {depth} : WellFormed φ depth → WellFormed ψ depth → WellFormed (φ ⇒ ψ) depth 
-| application {φ ψ} {depth} : WellFormed φ depth → WellFormed ψ depth → WellFormed (φ ; ψ) depth 
+| application {φ ψ} {depth} : WellFormed φ depth → WellFormed ψ depth → WellFormed (φ ⋀ ψ) depth 
+| conjunction {φ ψ} {depth} : WellFormed φ depth → WellFormed ψ depth → WellFormed (φ ⋁ ψ) depth 
+| disjunction {φ ψ} {depth} : WellFormed φ depth → WellFormed ψ depth → WellFormed (φ ; ψ) depth 
 | existential {φ} {depth} : WellFormed φ depth → WellFormed (∃∃ φ) depth 
 | bottom {depth} : WellFormed ⊥ depth
 | svar {i} {depth} : WellFormed (svar i) depth 
 | evar {i} {depth} : WellFormed (evar i) depth
+| symbol {σ} {depth} : WellFormed (symbol σ) depth
 
 /-
   Compute if a pattern is well formed, as a decision procedure for `WellFormed`
@@ -59,7 +62,38 @@ match φ with
 /-
   TODO: Prove the compatibility between `WellFormed` and `wellFormed`.
 -/
-example {𝕊} {φ : Pattern 𝕊} {depth : ℕ} : φ.WellFormed depth ↔ φ.wellFormed depth := sorry
+example {𝕊} {φ : Pattern 𝕊} {depth : ℕ} : φ.WellFormed depth ↔ φ.wellFormed depth := by 
+  apply Iff.intro
+  . intros h 
+    induction h 
+    all_goals (simp [*])
+  . intros h 
+    induction φ generalizing depth with 
+    | mu φ' ih => 
+      constructor
+      . simp at h -- TODO: squeeze
+        exact ih h.1
+      . simp at h 
+        simp [*]
+    | implication ψ₁ ψ₂ ih₁ ih₂ => 
+      constructor 
+      . simp at h 
+        exact ih₁ h.1 
+      . simp at h 
+        exact ih₂ h.2
+    | application ψ₁ ψ₂ ih₁ ih₂ => 
+      constructor 
+      . simp at h 
+        exact ih₁ h.1 
+      . simp at h 
+        exact ih₂ h.2
+    | conjunction ψ₁ ψ₂ ih₁ ih₂ => sorry -- Not yet implemented 
+    | disjunction ψ₁ ψ₂ ih₁ ih₂ => sorry -- Not yet implemented 
+    | existential ψ ih => 
+      constructor 
+      simp at h 
+      exact ih h 
+    | _ => constructor
 
 /-
   Sanity checks
