@@ -11,8 +11,6 @@ inductive Pattern (Sign : Type) where
 | symbol : Sign → Pattern Sign 
 | application : Pattern Sign → Pattern Sign → Pattern Sign 
 | implication : Pattern Sign → Pattern Sign → Pattern Sign 
-| conjunction : Pattern Sign → Pattern Sign → Pattern Sign 
-| disjunction : Pattern Sign → Pattern Sign → Pattern Sign 
 | existential : Pattern Sign → Pattern Sign 
 | mu : Pattern Sign → Pattern Sign 
 deriving DecidableEq, Inhabited
@@ -24,8 +22,6 @@ section NotationsAndAbbreviations
 
   notation "⊥" => bottom 
   infixr:60 "⇒" => implication
-  infixl:65 "⋁" => disjunction
-  infixl:65 "⋀" => conjunction
   infixl:70 ";" => application
   notation "∃∃" => existential 
   prefix:72 "μ" => mu
@@ -34,6 +30,13 @@ section NotationsAndAbbreviations
 
   def negation := φ ⇒ ⊥
   prefix:69 "∼" => negation 
+
+  def disjunction := ∼(φ ⇒ ψ) 
+  infixl:65 "⋁" => disjunction
+
+  def conjunction := ∼(∼φ ⋁ ∼ψ)
+  infixl:65 "⋀" => conjunction
+
 
   def top : Pattern 𝕊 := ∼⊥
   notation "⊤" => top 
@@ -57,8 +60,6 @@ section Substitution
   | μ φ => φ.muCount + 1
   | φ;ψ => φ.muCount + ψ.muCount 
   | φ ⇒ ψ => φ.muCount + ψ.muCount 
-  | φ ⋀ ψ => φ.muCount + ψ.muCount  
-  | φ ⋁ ψ => φ.muCount + ψ.muCount   
   | ∃∃ φ => φ.muCount 
   | _ => 0
 
@@ -67,8 +68,6 @@ section Substitution
   | ∃∃ φ => φ.existCount + 1
   | φ;ψ => φ.existCount + ψ.existCount 
   | φ ⇒ ψ => φ.existCount + ψ.existCount 
-  | φ ⋀ ψ => φ.existCount + ψ.existCount  
-  | φ ⋁ ψ => φ.existCount + ψ.existCount   
   | μ φ => φ.existCount 
   | _ => 0
   
@@ -77,8 +76,6 @@ section Substitution
   | μ φ => φ.muDepth + 1 
   | φ;ψ => max φ.muDepth ψ.muDepth 
   | φ ⇒ ψ => max φ.muDepth ψ.muDepth 
-  | φ ⋀ ψ => max φ.muDepth ψ.muDepth 
-  | φ ⋁ ψ => max φ.muDepth ψ.muDepth 
   | ∃∃ φ => φ.muDepth 
   | _ => 0
 
@@ -87,8 +84,6 @@ section Substitution
   | ∃∃ φ => φ.existDepth + 1 
   | φ;ψ => max φ.existDepth ψ.existDepth 
   | φ ⇒ ψ => max φ.existDepth ψ.existDepth 
-  | φ ⋀ ψ => max φ.existDepth ψ.existDepth 
-  | φ ⋁ ψ => max φ.existDepth ψ.existDepth 
   | μ φ => φ.existDepth 
   | _ => 0  
 
@@ -106,8 +101,6 @@ section Substitution
   | μ φ => μ (φ.shiftEvar place cutoff)
   | φ ; ψ => (φ.shiftEvar place cutoff) ; (ψ.shiftEvar place cutoff)
   | φ ⇒ ψ => (φ.shiftEvar place cutoff) ⇒ (ψ.shiftEvar place cutoff)
-  | φ ⋀ ψ => (φ.shiftEvar place cutoff) ⋀ (ψ.shiftEvar place cutoff)
-  | φ ⋁ ψ => (φ.shiftEvar place cutoff) ⋁ (ψ.shiftEvar place cutoff)
   | φ@_ => φ
 
   def shiftSvar (φ : Pattern 𝕊) (place : ℕ := 1) (cutoff : ℕ := 0) := 
@@ -117,8 +110,6 @@ section Substitution
   | ∃∃ φ => ∃∃ (φ.shiftSvar place cutoff)
   | φ ; ψ => (φ.shiftSvar place cutoff) ; (ψ.shiftSvar place cutoff)
   | φ ⇒ ψ => (φ.shiftSvar place cutoff) ⇒ (ψ.shiftSvar place cutoff)
-  | φ ⋀ ψ => (φ.shiftSvar place cutoff) ⋀ (ψ.shiftSvar place cutoff)
-  | φ ⋁ ψ => (φ.shiftSvar place cutoff) ⋁ (ψ.shiftSvar place cutoff)
   | φ@_ => φ
 
   /-
@@ -138,8 +129,6 @@ section Substitution
   | μ φ, j, χ => μ (φ.substEvar j χ)
   | application φ ψ, j, χ => application (φ.substEvar j χ) (ψ.substEvar j χ)
   | φ ⇒ ψ, j, χ => (φ.substEvar j χ) ⇒ (ψ.substEvar j χ)
-  | φ ⋀ ψ, j, χ => (φ.substEvar j χ) ⋀ (ψ.substEvar j χ)
-  | φ ⋁ ψ, j, χ => (φ.substEvar j χ) ⋁ (ψ.substEvar j χ)
   | σ@(symbol _), _, _ => σ 
   | bottom, _, _ => bottom
 
@@ -150,8 +139,6 @@ section Substitution
   | μ φ, j, χ => μ (substSvar φ (j + 1) χ.shiftSvar)
   | application φ ψ, j, χ => application (φ.substSvar j χ) (ψ.substSvar j χ)
   | φ ⇒ ψ, j, χ => (φ.substSvar j χ) ⇒ (ψ.substSvar j χ)
-  | φ ⋀ ψ, j, χ => (φ.substSvar j χ) ⋀ (ψ.substSvar j χ)
-  | φ ⋁ ψ, j, χ => (φ.substSvar j χ) ⋁ (ψ.substSvar j χ)
   | σ@(symbol _), _, _ => σ 
   | bottom, _, _ => bottom
 
@@ -177,8 +164,6 @@ section BoundOccurrences
     | μ φ => φ.hasBoundOccSvar i (depth + 1)
     | φ ⇒ ψ => φ.hasBoundOccSvar i depth ∨ ψ.hasBoundOccSvar i depth
     | φ ; ψ => φ.hasBoundOccSvar i depth ∨ ψ.hasBoundOccSvar i depth
-    | φ ⋁ ψ => φ.hasBoundOccSvar i depth ∨ ψ.hasBoundOccSvar i depth
-    | φ ⋀ ψ => φ.hasBoundOccSvar i depth ∨ ψ.hasBoundOccSvar i depth
     | ∃∃ φ => φ.hasBoundOccSvar i depth   
     | _ => false 
 
@@ -189,8 +174,6 @@ section BoundOccurrences
     | ∃∃ φ => φ.hasBoundOccEvar i (depth + 1)
     | φ ⇒ ψ => φ.hasBoundOccEvar i depth ∨ ψ.hasBoundOccEvar i depth
     | φ ; ψ => φ.hasBoundOccEvar i depth ∨ ψ.hasBoundOccEvar i depth
-    | φ ⋁ ψ => φ.hasBoundOccEvar i depth ∨ ψ.hasBoundOccEvar i depth
-    | φ ⋀ ψ => φ.hasBoundOccEvar i depth ∨ ψ.hasBoundOccEvar i depth
     | μ φ => φ.hasBoundOccEvar i depth   
     | _ => false 
 
@@ -217,16 +200,6 @@ section BoundOccurrences
         have := @ih (depth + 1) (by rw [Nat.add_assoc] at h; assumption)
         simp [*]
       | implication ψ₁ ψ₂ ih₁ ih₂ => 
-        dsimp at h
-        specialize @ih₁ depth (by rw [Nat.add_comm ψ₁.muCount ψ₂.muCount, Nat.add_assoc, Nat.add_comm] at h; exact (lt_of_add_lt h).1)
-        specialize @ih₂ depth (by rw [Nat.add_assoc] at h; exact (lt_of_add_lt h).2)
-        simp [*]
-      | conjunction ψ₁ ψ₂ ih₁ ih₂ => 
-        dsimp at h
-        specialize @ih₁ depth (by rw [Nat.add_comm ψ₁.muCount ψ₂.muCount, Nat.add_assoc, Nat.add_comm] at h; exact (lt_of_add_lt h).1)
-        specialize @ih₂ depth (by rw [Nat.add_assoc] at h; exact (lt_of_add_lt h).2)
-        simp [*]
-      | disjunction ψ₁ ψ₂ ih₁ ih₂ => 
         dsimp at h
         specialize @ih₁ depth (by rw [Nat.add_comm ψ₁.muCount ψ₂.muCount, Nat.add_assoc, Nat.add_comm] at h; exact (lt_of_add_lt h).1)
         specialize @ih₂ depth (by rw [Nat.add_assoc] at h; exact (lt_of_add_lt h).2)
@@ -279,18 +252,6 @@ section BoundOccurrences
         have : ψ₂.muDepth + depth < i := (local_lemma h).2
         specialize ih₂ this 
         simp [*] 
-      | conjunction ψ₁ ψ₂ ih₁ ih₂ => 
-        have : ψ₁.muDepth + depth < i := (local_lemma h).1 
-        specialize ih₁ this 
-        have : ψ₂.muDepth + depth < i := (local_lemma h).2
-        specialize ih₂ this 
-        simp [*] 
-      | disjunction ψ₁ ψ₂ ih₁ ih₂ => 
-        have : ψ₁.muDepth + depth < i := (local_lemma h).1 
-        specialize ih₁ this 
-        have : ψ₂.muDepth + depth < i := (local_lemma h).2
-        specialize ih₂ this 
-        simp [*]
       | existential ψ ih => 
         specialize @ih depth h <;> simp [*]
       | _ => simp

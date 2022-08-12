@@ -4,7 +4,8 @@ set_option autoImplicit false
 
 namespace ML 
 
-def Premises (𝕊 : Type) : Type := List $ Pattern 𝕊  
+def Premises (𝕊 : Type) : Type := Set $ Pattern 𝕊  
+
 
 inductive AppContext (𝕊 : Type) : Type  
 | empty 
@@ -46,7 +47,9 @@ inductive Proof {𝕊 : Type} (Γ : Premises 𝕊) : Pattern 𝕊 → Type
 | propagationBottom {C : AppContext 𝕊} : Proof Γ $ C.insert ⊥ ⇒ ⊥ 
 | propagationDisj {φ ψ} {C : AppContext 𝕊} : Proof Γ $ (C.insert (φ ⋁ ψ)) ⇒ C.insert φ ⋁ C.insert ψ 
 | propagationExist {φ} {C : AppContext 𝕊} : Proof Γ $ C.insert (∃∃ φ) ⇒ ∃∃ (C.insert φ)
-| framing {φ ψ : Pattern _} {C: AppContext _}: Proof Γ (φ ⇒ ψ) → Proof Γ (C.insert φ ⇒ C.insert ψ)
+-- | framing {φ ψ : Pattern _} {C: AppContext _}: Proof Γ (φ ⇒ ψ) → Proof Γ (C.insert φ ⇒ C.insert ψ)
+| framingLeft {φ ψ χ : Pattern 𝕊} : Proof Γ (φ ⇒ ψ) → Proof Γ (φ ; χ ⇒ ψ ; χ) 
+| framingRight {φ ψ χ : Pattern 𝕊} : Proof Γ (φ ⇒ ψ) → Proof Γ (χ ; φ ⇒ χ ; ψ) 
 -- Fixed point reasoning 
 | substitution {φ} {ψ} {j} : Proof Γ φ → Proof Γ (φ.substSvar j ψ)
 | prefixpoint {φ} : Proof Γ $ (φ.substSvar 0 (μ φ)) ⇒ μ φ
@@ -70,7 +73,7 @@ def weaken {𝕊} {φ : Pattern 𝕊} {Γ Δ : Premises 𝕊} (h : Γ ⊆ Δ) : 
 | permutationConj => permutationConj
 | exFalso => exFalso 
 | modusPonens prf₁ prf₂ => modusPonens (prf₁.weaken h) (prf₂.weaken h)
-| syllogism prf₁ prf₂  => syllogism (prf₁.weaken h) (prf₂.weaken h) 
+| syllogism prf₁ prf₂ => syllogism (prf₁.weaken h) (prf₂.weaken h) 
 | importation prf => importation $ prf.weaken h 
 | exportation prf => exportation $ prf.weaken h 
 | existQuan => existQuan 
@@ -80,16 +83,39 @@ def weaken {𝕊} {φ : Pattern 𝕊} {Γ Δ : Premises 𝕊} (h : Γ ⊆ Δ) : 
 | propagationBottom => propagationBottom
 | propagationDisj => propagationDisj 
 | propagationExist => propagationExist 
-| framing prf => framing $ prf.weaken h 
+| framingLeft prf => framingLeft $ prf.weaken h 
+| framingRight prf => framingRight $ prf.weaken h 
 | substitution prf => substitution $ prf.weaken h 
 | prefixpoint => prefixpoint
 | knasterTarski prf => knasterTarski $ prf.weaken h
 
 
-
+/-
+  TODO: establish a naming convention for ML proofs
+-/
 
 section IntuitionisticTheorems 
 
+  variable {𝕊 : Type} {Γ : Premises 𝕊} {φ ψ χ : Pattern 𝕊}
 
+  def implProjLeft : Γ ⊢ φ ⇒ (ψ ⇒ φ) := 
+    exportation weakeningConj
+
+  def implSelf : Γ ⊢ φ ⇒ φ := 
+    syllogism contractionConj weakeningConj
+
+
+    
 
 end IntuitionisticTheorems
+
+
+
+section IntuitionisticRules 
+
+  variable {𝕊 : Type} {Γ : Premises 𝕊} {φ ψ : Pattern 𝕊}
+
+  def extraPremise : Γ ⊢ φ → Γ ⊢ ψ ⇒ φ := fun p => 
+    modusPonens p implProjLeft
+
+end IntuitionisticRules

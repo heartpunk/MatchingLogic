@@ -38,9 +38,7 @@ end
 inductive WellFormed {𝕊} : ∀ (φ : Pattern 𝕊) (depth : Nat := 0), Prop where 
 | mu {φ} {depth} : WellFormed φ (depth + 1) → ¬φ.hasNegativeOcc depth → WellFormed (μ φ) depth
 | implication {φ ψ} {depth} : WellFormed φ depth → WellFormed ψ depth → WellFormed (φ ⇒ ψ) depth 
-| application {φ ψ} {depth} : WellFormed φ depth → WellFormed ψ depth → WellFormed (φ ⋀ ψ) depth 
-| conjunction {φ ψ} {depth} : WellFormed φ depth → WellFormed ψ depth → WellFormed (φ ⋁ ψ) depth 
-| disjunction {φ ψ} {depth} : WellFormed φ depth → WellFormed ψ depth → WellFormed (φ ; ψ) depth 
+| application {φ ψ} {depth} : WellFormed φ depth → WellFormed ψ depth → WellFormed (φ ; ψ) depth 
 | existential {φ} {depth} : WellFormed φ depth → WellFormed (∃∃ φ) depth 
 | bottom {depth} : WellFormed ⊥ depth
 | svar {i} {depth} : WellFormed (svar i) depth 
@@ -87,8 +85,6 @@ example {𝕊} {φ : Pattern 𝕊} {depth : ℕ} : φ.WellFormed depth ↔ φ.we
         exact ih₁ h.1 
       . simp at h 
         exact ih₂ h.2
-    | conjunction ψ₁ ψ₂ ih₁ ih₂ => sorry -- Not yet implemented 
-    | disjunction ψ₁ ψ₂ ih₁ ih₂ => sorry -- Not yet implemented 
     | existential ψ ih => 
       constructor 
       simp at h 
