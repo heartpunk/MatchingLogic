@@ -17,8 +17,7 @@ mutual
   | φ ⇒ ψ => φ.hasNegativeOcc i ∨ ψ.hasPositiveOcc i
   | svar j => if j = i then true else false 
   | φ ; ψ => φ.hasPositiveOcc i ∨ ψ.hasPositiveOcc i
-  | ∃∃ φ => φ.hasPositiveOcc i 
-  | μ φ => φ.hasPositiveOcc i 
+  | μ φ | ∃∃ φ => φ.hasPositiveOcc i 
   | _ => false 
 
   @[simp] 
@@ -26,8 +25,7 @@ mutual
   match φ with 
   | φ ⇒ ψ => φ.hasPositiveOcc i ∨ ψ.hasNegativeOcc i 
   | φ ; ψ => φ.hasNegativeOcc i ∨ ψ.hasNegativeOcc i
-  | ∃∃ φ => φ.hasNegativeOcc i
-  | μ φ => φ.hasNegativeOcc i
+  | μ φ | ∃∃ φ => φ.hasNegativeOcc i
   | _ => false
 end 
 
@@ -52,8 +50,7 @@ inductive WellFormed {𝕊} : ∀ (φ : Pattern 𝕊) (depth : Nat := 0), Prop w
 def wellFormed {𝕊} (φ : Pattern 𝕊) (depth : ℕ := 0) : Bool := 
 match φ with 
 | μ φ => φ.wellFormed (depth + 1) ∧ ¬φ.hasNegativeOcc depth 
-| φ ⇒ ψ => φ.wellFormed depth ∧ ψ.wellFormed depth
-| φ ; ψ => φ.wellFormed depth ∧ ψ.wellFormed depth
+| φ ; ψ | φ ⇒ ψ => φ.wellFormed depth ∧ ψ.wellFormed depth
 | ∃∃ φ => φ.wellFormed depth
 | _ => true  
 
@@ -73,13 +70,7 @@ example {𝕊} {φ : Pattern 𝕊} {depth : ℕ} : φ.WellFormed depth ↔ φ.we
         exact ih h.1
       . simp at h 
         simp [*]
-    | implication ψ₁ ψ₂ ih₁ ih₂ => 
-      constructor 
-      . simp at h 
-        exact ih₁ h.1 
-      . simp at h 
-        exact ih₂ h.2
-    | application ψ₁ ψ₂ ih₁ ih₂ => 
+    | implication ψ₁ ψ₂ ih₁ ih₂ | application ψ₁ ψ₂ ih₁ ih₂ => 
       constructor 
       . simp at h 
         exact ih₁ h.1 

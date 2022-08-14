@@ -105,7 +105,7 @@ section IntuitionisticTheorems
     syllogism contractionConj weakeningConj
 
 
-    
+
 
 end IntuitionisticTheorems
 
