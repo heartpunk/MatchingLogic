@@ -2,8 +2,6 @@
 /lean_packages
 /MatchingLogic/AbstractPattern.lean 
 /MatchingLogic/AbstractProof.lean
-/MatchingLogic/DeductionTheorem.lean
-/MatchingLogic/Definedness.lean
 /MatchingLogic/GenericPattern.lean 
 /MatchingLogic/NamedPattern.lean
 /MatchingLogic/Playground.lean
