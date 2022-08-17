@@ -103,7 +103,7 @@ def weaken {𝕊} {φ : Pattern 𝕊} {Γ Δ : Premises 𝕊} (h : Γ ⊆ Δ) : 
 
 section TheoremsAndRules 
 
-  variable {𝕊 : Type} {Γ : Premises 𝕊} {φ ψ χ : Pattern 𝕊}
+  variable {𝕊 : Type} {Γ : Premises 𝕊} {φ ψ χ : Pattern 𝕊} {C : AppContext 𝕊}
 
   def syllogism : Proof Γ (φ ⇒ ψ) → Proof Γ (ψ ⇒ χ) → Proof Γ (φ ⇒ χ) := sorry 
   def importation : Proof Γ (φ ⇒ (ψ ⇒ χ)) → Proof Γ (φ ⋀ ψ ⇒ χ) := sorry 
@@ -120,11 +120,30 @@ section TheoremsAndRules
   def extraPremise : Γ ⊢ φ → Γ ⊢ ψ ⇒ φ := fun p => 
     modusPonens p implProjLeft
 
+  def doubleNegIntro : Γ ⊢ φ ⇒ ∼∼φ := sorry 
+
+  def equivSelf : Γ ⊢ φ ⇔ φ := sorry
 
   def modusPonensExtraHyp : 
     Γ ⊢ φ ⇒ ψ →
     Γ ⊢ φ ⇒ ψ ⇒ χ →  
     Γ ⊢ φ ⇒ χ := sorry 
+
+  def permutePremises : 
+    Γ ⊢ (φ ⇒ ψ ⇒ χ) ⇒ (ψ ⇒ φ ⇒ χ) := sorry 
+
+  def doubleNegCtx : 
+    Γ ⊢ φ → 
+    Γ ⊢ ∼C[∼φ] 
+    := 
+    fun l₁ : Γ ⊢ φ => 
+    let l₂ : Γ ⊢ ∼φ ⇒ ⊥ := modusPonens l₁ doubleNegIntro 
+    let l₃ : Γ ⊢ C[∼φ] ⇒ C[⊥] := framing l₂
+    let l₄ : Γ ⊢ C[⊥] ⇒ ⊥ := propagationBottom
+    let l₅ : Γ ⊢ C[∼φ] ⇒ ⊥ := syllogism l₃ l₄
+    let l₆ : Γ ⊢ ∼C[∼φ] := l₅
+    l₆
+  
 
 
 end TheoremsAndRules

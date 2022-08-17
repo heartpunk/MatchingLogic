@@ -67,7 +67,18 @@ noncomputable def deductionTheorem {Γ : Premises 𝕊} [HasDefinedness Γ] {φ 
   let l₇ : Γ ⊢ C[χ₁] ⇒ C[χ₂] ⇒ C[⌈∼ψ⌉] := sorry 
   let l₈ : Γ ⊢ ⌊ψ⌋ ⇒ C[χ₁] ⇒ C[χ₂] := sorry 
   l₈
-| existGen prf => sorry  
+| @existGen _ _ χ₁ χ₂ prf => 
+  let l₁ := deductionTheorem prf
+  let l₂ := modusPonens l₁ permutePremises
+  let l₃ := existGen l₂
+  let l₄ := modusPonens l₃ permutePremises
+  l₄  
 | knasterTarski prf => sorry  
-| substitution prf => sorry 
-
+| @substitution _ _ χ₁ χ₂ j prf => 
+  let l₁ := deductionTheorem prf 
+  let l₂ : Γ ⊢ (⌊ψ⌋ ⇒ χ₁).substSvar j χ₂ := @substitution _ _ _ _ j l₁
+  have : (⌊ψ⌋ ⇒ χ₁).substSvar j χ₂ = ⌊ψ⌋.substSvar j χ₂ ⇒ χ₁.substSvar j χ₂ := by rfl
+  let l₃ := this ▸ l₂ 
+  have : ⌊ψ⌋.substSvar j χ₂ = ⌊ψ⌋ := sorry -- TODO: impose conditions such that this holds
+  let l₄ := this ▸ l₃
+  l₄

@@ -131,10 +131,10 @@ section Substitution
   match φ with 
   | svar i => if i = j then χ else evar i 
   | v@(evar _) => v 
-  | μ φ => μ (substEvar φ (j + 1) χ.shiftEvar)  
-  | ∃∃ φ => ∃∃ (φ.substEvar j χ)
-  | φ ; ψ => application (φ.substEvar j χ) (ψ.substEvar j χ)
-  | φ ⇒ ψ => (φ.substEvar j χ) ⇒ (ψ.substEvar j χ)
+  | μ φ => μ (substSvar φ (j + 1) χ.shiftSvar)  
+  | ∃∃ φ => ∃∃ (φ.substSvar j χ)
+  | φ ; ψ => application (φ.substSvar j χ) (ψ.substSvar j χ)
+  | φ ⇒ ψ => (φ.substSvar j χ) ⇒ (ψ.substSvar j χ)
   | σ@(symbol _) => σ 
   | ⊥ => bottom
 
