@@ -21,10 +21,10 @@ section NotationsAndAbbreviations
   variable {𝕊 : Type} (φ ψ : Pattern 𝕊)
 
   notation "⊥" => bottom 
-  infixr:60 "⇒" => implication
-  infixl:70 ";" => application
-  notation "∃∃" => existential 
-  prefix:72 "μ" => mu
+  infixr:60 " ⇒ " => implication
+  infixl:70 " ; " => application
+  notation "∃∃ " => existential 
+  prefix:72 "μ " => mu
   notation:max index "ℰ" => evar index 
   notation:max index "𝒮" => svar index
 
@@ -32,20 +32,20 @@ section NotationsAndAbbreviations
   prefix:69 "∼" => negation 
 
   def disjunction := ∼(φ ⇒ ψ) 
-  infixl:65 "⋁" => disjunction
+  infixl:65 " ⋁ " => disjunction
 
   def conjunction := ∼(∼φ ⋁ ∼ψ)
-  infixl:65 "⋀" => conjunction
+  infixl:65 " ⋀ " => conjunction
 
 
   def top : Pattern 𝕊 := ∼⊥
   notation "⊤" => top 
 
   def equivalence := (φ ⇒ ψ) ⋀ (ψ ⇒ φ)
-  infix:50 "⇔" => equivalence
+  infix:50 " ⇔ " => equivalence
 
   def universal := ∼(∃∃ (∼φ))
-  notation "∀∀" => universal
+  notation "∀∀ " => universal
 
   -- We need substitution before defining ν 
 

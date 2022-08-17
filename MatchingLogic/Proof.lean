@@ -17,6 +17,12 @@ def AppContext.insert {𝕊 : Type} (φ : Pattern 𝕊) : AppContext 𝕊 → Pa
 | .left ψ => ψ;φ 
 | .right ψ => φ;ψ  
 
+notation C "[" φ "]" => AppContext.insert φ C
+
+#check dbgTrace
+open Lean PrettyPrinter Delaborator SubExpr 
+
+
 attribute [reducible] Premises in 
 instance {𝕊} : Membership (Pattern 𝕊) (Premises 𝕊) := inferInstance
 
@@ -24,6 +30,8 @@ instance {𝕊} : Membership (Pattern 𝕊) (Premises 𝕊) := inferInstance
 -- so that only `Γ ⊢ φ` implies `WellFormed φ`.
 inductive Proof {𝕊 : Type} (Γ : Premises 𝕊) : Pattern 𝕊 → Type 
 | premise {φ : Pattern 𝕊} : φ ∈ Γ → Proof Γ φ
+-- TODO: decide a precises formulation of FOL 
+--       until then we should leave FOL theorems and derived rules sorried.
 -- Propositional Axioms 
 | weakeningDisj {φ ψ} : Proof Γ $ φ ⇒ φ ⋁ ψ 
 | weakeningConj {φ ψ} : Proof Γ $ φ ⋀ ψ ⇒ φ 
@@ -32,11 +40,9 @@ inductive Proof {𝕊 : Type} (Γ : Premises 𝕊) : Pattern 𝕊 → Type
 | permutationDisj {φ ψ} : Proof Γ $ φ ⋁ ψ ⇒ ψ ⋁ φ 
 | permutationConj {φ ψ} : Proof Γ $ φ ⋀ ψ ⇒ ψ ⋀ φ
 | exFalso {φ} : Proof Γ $ ⊥ ⇒ φ
+| excluddedMiddle {φ} : Proof Γ $ φ ⋁ ∼φ
 -- Propositional rules 
 | modusPonens {φ ψ} : Proof Γ φ → Proof Γ (φ ⇒ ψ) → Proof Γ ψ 
-| syllogism {φ ψ χ} : Proof Γ (φ ⇒ ψ) → Proof Γ (ψ ⇒ χ) → Proof Γ (φ ⇒ χ)
-| importation {φ ψ χ} : Proof Γ (φ ⇒ (ψ ⇒ χ)) → Proof Γ (φ ⋀ ψ ⇒ χ)
-| exportation {φ ψ χ} : Proof Γ (φ ⋀ ψ ⇒ χ) → Proof Γ (φ ⇒ (ψ ⇒ χ))
 -- FOL 
 | existQuan {φ ψ} : Proof Γ $ φ.substEvar 0 ψ ⇒ ∃∃ φ 
 | existGen {φ ψ} : Proof Γ (φ ⇒ ψ) → Proof Γ ((∃∃ φ) ⇒ ψ)
@@ -47,16 +53,16 @@ inductive Proof {𝕊 : Type} (Γ : Premises 𝕊) : Pattern 𝕊 → Type
 | propagationBottom {C : AppContext 𝕊} : Proof Γ $ C.insert ⊥ ⇒ ⊥ 
 | propagationDisj {φ ψ} {C : AppContext 𝕊} : Proof Γ $ (C.insert (φ ⋁ ψ)) ⇒ C.insert φ ⋁ C.insert ψ 
 | propagationExist {φ} {C : AppContext 𝕊} : Proof Γ $ C.insert (∃∃ φ) ⇒ ∃∃ (C.insert φ)
--- | framing {φ ψ : Pattern _} {C: AppContext _}: Proof Γ (φ ⇒ ψ) → Proof Γ (C.insert φ ⇒ C.insert ψ)
-| framingLeft {φ ψ χ : Pattern 𝕊} : Proof Γ (φ ⇒ ψ) → Proof Γ (φ ; χ ⇒ ψ ; χ) 
-| framingRight {φ ψ χ : Pattern 𝕊} : Proof Γ (φ ⇒ ψ) → Proof Γ (χ ; φ ⇒ χ ; ψ) 
+| framing {φ ψ : Pattern _} {C: AppContext _}: Proof Γ (φ ⇒ ψ) → Proof Γ (C.insert φ ⇒ C.insert ψ)
+-- | framingLeft {φ ψ χ : Pattern 𝕊} : Proof Γ (φ ⇒ ψ) → Proof Γ (φ ; χ ⇒ ψ ; χ) 
+-- | framingRight {φ ψ χ : Pattern 𝕊} : Proof Γ (φ ⇒ ψ) → Proof Γ (χ ; φ ⇒ χ ; ψ) 
 -- Fixed point reasoning 
 | substitution {φ} {ψ} {j} : Proof Γ φ → Proof Γ (φ.substSvar j ψ)
 | prefixpoint {φ} : Proof Γ $ (φ.substSvar 0 (μ φ)) ⇒ μ φ
 | knasterTarski {φ ψ} : Proof Γ ((φ.substSvar 0 ψ) ⇒ ψ) → Proof Γ (μ φ ⇒ ψ)
 
 -- notation Γ "⊢" φ => Proof Γ φ
-infix:(arrow_precedence + 1) "⊢" => Proof
+infix:(arrow_precedence + 1) " ⊢ " => Proof
 
 namespace Proof 
 
@@ -72,10 +78,8 @@ def weaken {𝕊} {φ : Pattern 𝕊} {Γ Δ : Premises 𝕊} (h : Γ ⊆ Δ) : 
 | permutationDisj => permutationDisj
 | permutationConj => permutationConj
 | exFalso => exFalso 
+| excluddedMiddle => excluddedMiddle
 | modusPonens prf₁ prf₂ => modusPonens (prf₁.weaken h) (prf₂.weaken h)
-| syllogism prf₁ prf₂ => syllogism (prf₁.weaken h) (prf₂.weaken h) 
-| importation prf => importation $ prf.weaken h 
-| exportation prf => exportation $ prf.weaken h 
 | existQuan => existQuan 
 | existGen prf => existGen $ prf.weaken h 
 | existence => existence 
@@ -83,8 +87,9 @@ def weaken {𝕊} {φ : Pattern 𝕊} {Γ Δ : Premises 𝕊} (h : Γ ⊆ Δ) : 
 | propagationBottom => propagationBottom
 | propagationDisj => propagationDisj 
 | propagationExist => propagationExist 
-| framingLeft prf => framingLeft $ prf.weaken h 
-| framingRight prf => framingRight $ prf.weaken h 
+| framing prf => framing $ prf.weaken h 
+-- | framingLeft prf => framingLeft $ prf.weaken h 
+-- | framingRight prf => framingRight $ prf.weaken h 
 | substitution prf => substitution $ prf.weaken h 
 | prefixpoint => prefixpoint
 | knasterTarski prf => knasterTarski $ prf.weaken h
@@ -94,9 +99,17 @@ def weaken {𝕊} {φ : Pattern 𝕊} {Γ Δ : Premises 𝕊} (h : Γ ⊆ Δ) : 
   TODO: establish a naming convention for ML proofs
 -/
 
-section IntuitionisticTheorems 
+
+
+section TheoremsAndRules 
 
   variable {𝕊 : Type} {Γ : Premises 𝕊} {φ ψ χ : Pattern 𝕊}
+
+  def syllogism : Proof Γ (φ ⇒ ψ) → Proof Γ (ψ ⇒ χ) → Proof Γ (φ ⇒ χ) := sorry 
+  def importation : Proof Γ (φ ⇒ (ψ ⇒ χ)) → Proof Γ (φ ⋀ ψ ⇒ χ) := sorry 
+
+  def exportation : Proof Γ (φ ⋀ ψ ⇒ χ) → Proof Γ (φ ⇒ (ψ ⇒ χ)) := sorry 
+
 
   def implProjLeft : Γ ⊢ φ ⇒ (ψ ⇒ φ) := 
     exportation weakeningConj
@@ -104,18 +117,20 @@ section IntuitionisticTheorems
   def implSelf : Γ ⊢ φ ⇒ φ := 
     syllogism contractionConj weakeningConj
 
-
-
-
-end IntuitionisticTheorems
-
-
-
-section IntuitionisticRules 
-
-  variable {𝕊 : Type} {Γ : Premises 𝕊} {φ ψ : Pattern 𝕊}
-
   def extraPremise : Γ ⊢ φ → Γ ⊢ ψ ⇒ φ := fun p => 
     modusPonens p implProjLeft
 
-end IntuitionisticRules
+
+  def modusPonensExtraHyp : 
+    Γ ⊢ φ ⇒ ψ →
+    Γ ⊢ φ ⇒ ψ ⇒ χ →  
+    Γ ⊢ φ ⇒ χ := sorry 
+
+
+end TheoremsAndRules
+
+
+
+
+
+
