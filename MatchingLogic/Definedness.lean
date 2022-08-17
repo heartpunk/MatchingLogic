@@ -81,7 +81,7 @@ section
 
   variable {𝕊 : Type} [HasDefined 𝕊] {Γ : Premises 𝕊} {φ ψ χ : Pattern 𝕊} 
 
-  def definedImpl : Γ ⊢ ⌈φ⌉ ⇒ φ := sorry 
+  def implDefined : Γ ⊢ φ ⇒ ⌈φ⌉ := sorry 
 
   def totalImpl : Γ ⊢ ⌊φ⌋ ⇒ φ := sorry  
 
