@@ -27,4 +27,4 @@ theorem contraposition {p q : Prop} : p → q ↔ (¬q → ¬p) := by
     | inr h => exact False.elim (hnqnp h hp)
 
 
-macro "arrow_precedence" : prec => `(24)
+macro "arrow_precedence" : prec => `(24) 

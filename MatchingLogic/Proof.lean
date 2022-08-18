@@ -1,4 +1,5 @@
 import MatchingLogic.Pattern 
+import MatchingLogic.WellFormed
 
 set_option autoImplicit false
 
