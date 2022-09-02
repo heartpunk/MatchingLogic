@@ -3,8 +3,33 @@ import MatchingLogic.Util
 set_option autoImplicit false
 
 namespace ML 
+-- Very badly explained
+/--
+  The type of applicative matching logic patterns over a given signature.
+  It is defined as an inductive type parametrized by a `Type`.
+  The parameter represent the signature, which can be any `Type`.
 
-inductive Pattern (Sign : Type) where 
+  We use de Bruijn indices to represent variables. 
+  A bound variable is represented by a natural number. 
+  The binder corresponding to `i` is the `i`-th outermost binder, 
+  counting from the occurrence of `i` outside. 
+  For example 
+  `∃ x. ∃ y. ∃ z. x (y z)` corresponds to
+  `∃ ∃ ∃ 2 1 0`.
+
+  If an index occurrence is larger than the number of binders under which it occurrs
+  (with counting starting from `0`), then it represents a free variable. 
+  Free variable are to be understood in order: we talk the first free variable, 
+  second, and so on. Free variable occurrence are counted starting from the number of quantifiers 
+  under which they occurr.
+  # Example #
+  `0 ∃ (1 0 (∃ 2 0))` means `x ∃ y. x y ∃ z. x z` where we choses the name `x` for `0`-th free variable.
+  Thus, there is only *one* distinct free variable in the pattern above, 
+  although it is represent by `0`, `1` and `2` in different scopes. 
+  But in all the three scopes above, `0`, `1` and `2` are the *first* free de Bruijn index,
+  thus they all correspond to the same "zeroth free variable".
+-/
+inductive Pattern (Sign : Type) where
 | evar : ℕ → Pattern Sign 
 | svar : ℕ → Pattern Sign 
 | bottom : Pattern Sign 
@@ -18,43 +43,67 @@ deriving DecidableEq, Inhabited
 namespace Pattern
 
 section NotationsAndAbbreviations
+
   variable {𝕊 : Type} (φ ψ : Pattern 𝕊)
 
+  /-- Notation for `Pattern.bottom` -/
   notation "⊥" => bottom 
+
+  /-- Notation for `Pattern.implication` -/
   infixr:60 " ⇒ " => implication
+
+  /-- Notation for `Pattern.application` -/
   infixl:70 " ; " => application
+
+  /-- Notation for `Pattern.existential -/
   notation "∃∃ " => existential 
+
+  /-- Notation for `Pattern.mu` -/
   prefix:72 "μ " => mu
+
+  /-- Notation for `Pattern.evar i` -/
   notation:max index "ℰ" => evar index 
+
+  /-- Notation for `Pattern.svar i` -/
   notation:max index "𝒮" => svar index
 
+  /-- Negation of a pattern. -/
   def negation := φ ⇒ ⊥
   prefix:69 "∼" => negation 
 
-  def disjunction := ∼(φ ⇒ ψ) 
+  /-- Disjunction of two patterns. -/
+  def disjunction := ∼φ ⇒ ψ 
+  /-- Notation for `Pattern.disjunction -/
   infixl:65 " ⋁ " => disjunction
 
+  /-- Conjunction of two patterns. -/
   def conjunction := ∼(∼φ ⋁ ∼ψ)
+  /-- Notation for `Pattern.conjunction` -/
   infixl:65 " ⋀ " => conjunction
 
-
+  /-- The canonical "true" pattern, defined as the negation of `⊥`. -/
   def top : Pattern 𝕊 := ∼⊥
+  /-- Notation for `Pattern.top` -/
   notation "⊤" => top 
 
+  /-- The equivalence (or bidirectional implication) of two patterns. -/
   def equivalence := (φ ⇒ ψ) ⋀ (ψ ⇒ φ)
+  /-- Notation for `Pattern.equivalence` -/
   infix:50 " ⇔ " => equivalence
 
+  /-- Universal quantification over a pattern. -/
   def universal := ∼(∃∃ (∼φ))
+  /-- Notation for `Pattern.universal` -/
   notation "∀∀ " => universal
-
-  -- We need substitution before defining ν 
 
 end NotationsAndAbbreviations
 
-section Substitution 
+
+section 
 
   variable {𝕊 : Type}
 
+  /-- Returns the number of `μ`'s present in a pattern. -/
   @[simp]
   def muCount : Pattern 𝕊 → ℕ 
   | μ φ => φ.muCount + 1
@@ -62,6 +111,7 @@ section Substitution
   | ∃∃ φ => φ.muCount 
   | _ => 0
 
+  /-- Returns the number of `∃`'s present in a pattern. -/
   @[simp]
   def existCount : Pattern 𝕊 → ℕ 
   | ∃∃ φ => φ.existCount + 1
@@ -69,6 +119,7 @@ section Substitution
   | μ φ => φ.existCount 
   | _ => 0
   
+  /-- Returns the highest number of nested `μ`'s in a pattern. -/
   @[simp]
   def muDepth : Pattern 𝕊 → ℕ 
   | μ φ => φ.muDepth + 1 
@@ -76,174 +127,86 @@ section Substitution
   | ∃∃ φ => φ.muDepth 
   | _ => 0
 
+  /-- Returns the highest number of nested `∃`'s in a pattern. -/
   @[simp]
   def existDepth : Pattern 𝕊 → ℕ 
   | ∃∃ φ => φ.existDepth + 1 
   | φ ; ψ | φ ⇒ ψ => max φ.existDepth ψ.existDepth 
   | μ φ => φ.existDepth 
-  | _ => 0  
+  | _ => 0
+
+  /-- Returns the list of all set variables occurring in a pattern (ignoring scopes). -/
+  @[simp]
+  def svars : Pattern 𝕊 → List ℕ
+  | svar j => [j]
+  | φ ; ψ => φ.svars ++ ψ.svars
+  | φ ⇒ ψ => φ.svars ++ ψ.svars 
+  | μ φ => φ.svars 
+  | ∃∃ φ => φ.svars 
+  | _ => []
+
+  /-- Returns the list of all element variables occurring in a pattern (ignoring scopes). -/
+  @[simp]
+  def evars : Pattern 𝕊 → List ℕ
+  | evar j => [j]
+  | φ ; ψ => φ.evars ++ ψ.evars
+  | φ ⇒ ψ => φ.evars ++ ψ.evars 
+  | μ φ => φ.evars 
+  | ∃∃ φ => φ.evars 
+  | _ => []
+  /-- Returns the highest set variable occurring in a pattern. -/
+  @[simp]
+  def maxSvar : Pattern 𝕊 → Option ℕ := List.maximum? ∘ svars
+  
+  /-- Returns the highest element variable occurring in a pattern. -/
+  @[simp]
+  def maxEvar : Pattern 𝕊 → Option ℕ := List.maximum? ∘ evars
 
   -- This should be an easy result but tedious. We need some linear arithmetic automation.
   example {𝕊} (φ : Pattern 𝕊) : φ.muDepth < φ.muCount := sorry 
 
-  /-
-    Following `Benjamin Pierce. Types and Programming Languages`.
+end 
+
+section ConvertingToNamedRepresentation
+
+  /-- Determines the names of the free variables when converting from de Bruijn to named representation. -/
+  abbrev NamingContext := List String  
+
+  /-- 
+    Given a `NamingContext`, returns a name not present in it.
+    **DUMMY IMPLEMENTATION**, does not yet satisfy spec.
   -/
+  def NamingContext.generateFresh : NamingContext → String 
+  | ctx => "x" ++ toString ctx.length 
 
-  def shiftEvar (φ : Pattern 𝕊) (place : ℕ := 1) (cutoff : ℕ := 0) := 
-  match φ with 
-  | evar i => if i < cutoff then evar i else evar (i + place)
-  | ∃∃ φ => ∃∃ (φ.shiftEvar place (cutoff + 1))
-  | μ φ => μ (φ.shiftEvar place cutoff)
-  | φ ; ψ | φ ⇒ ψ => (φ.shiftEvar place cutoff) ; (ψ.shiftEvar place cutoff)
-  | φ@_ => φ
-
-  def shiftSvar (φ : Pattern 𝕊) (place : ℕ := 1) (cutoff : ℕ := 0) := 
-  match φ with 
-  | svar i => if i < cutoff then svar i else svar (i + place)
-  | μ φ => μ (φ.shiftSvar place (cutoff + 1))
-  | ∃∃ φ => ∃∃ (φ.shiftSvar place cutoff)
-  | φ ; ψ | φ ⇒ ψ => (φ.shiftSvar place cutoff) ; (ψ.shiftSvar place cutoff)
-  | φ@_ => φ
-
-  /-
-    There are two kinds of substitution: evar and svar substitution.
-    `φ.substEvar j χ` is the result of substituting (in a capture-avoiding manner) 
-    the `j`-th free element variable of `φ` by `ψ`.
-
-    Analogously for `substSvar`. 
-
-    Note that `evar`s and `svar`s do not interact in any way with one another.
+  /--
+    Inserts a fresh name at the head of a `NamingContext`.
   -/
+  def NamingContext.shift : NamingContext → NamingContext
+  | ctx => ctx.generateFresh :: ctx
 
-  def substEvar (φ : Pattern 𝕊) (j : ℕ) (χ : Pattern 𝕊) : Pattern 𝕊 := 
-  match φ with 
-  | evar i => if i = j then χ else evar i 
-  | v@(svar _) => v 
-  | ∃∃ φ => ∃∃ (substEvar φ (j + 1) χ.shiftEvar)  
-  | μ φ => μ (φ.substEvar j χ)
-  | φ ; ψ => application (φ.substEvar j χ) (ψ.substEvar j χ)
-  | φ ⇒ ψ => (φ.substEvar j χ) ⇒ (ψ.substEvar j χ)
-  | σ@(symbol _) => σ 
-  | ⊥ => bottom
+  -- might be useful when printing patterns over the empty signature
+  instance : ToString Empty := ⟨Empty.rec⟩
 
-  def substSvar (φ : Pattern 𝕊) (j : ℕ) (χ : Pattern 𝕊) : Pattern 𝕊 := 
-  match φ with 
-  | svar i => if i = j then χ else evar i 
-  | v@(evar _) => v 
-  | μ φ => μ (substSvar φ (j + 1) χ.shiftSvar)  
-  | ∃∃ φ => ∃∃ (φ.substSvar j χ)
-  | φ ; ψ => application (φ.substSvar j χ) (ψ.substSvar j χ)
-  | φ ⇒ ψ => (φ.substSvar j χ) ⇒ (ψ.substSvar j χ)
-  | σ@(symbol _) => σ 
-  | ⊥ => bottom
-
-end Substitution
-
-section NotationsAndAbbreviations
-
-  def nu {𝕊} (φ : Pattern 𝕊) := ∼μ (∼φ).substSvar 0 (∼0𝒮)
-  prefix:72 "ν" => nu 
-
-end NotationsAndAbbreviations
-
-
-
-section BoundOccurrences 
-  /-
-    De Bruijn index `i` has a bound occurrence in `φ` (svar and evar variants)
-  -/
-  @[simp] 
-  def hasBoundOccSvar {𝕊} (φ : Pattern 𝕊) (i : ℕ) (depth : ℕ := 0) : Bool :=
-    match φ with 
-    | svar j => if j = i  ∧ j < depth then true else false 
-    | μ φ => φ.hasBoundOccSvar i (depth + 1)
-    | φ ⇒ ψ => φ.hasBoundOccSvar i depth ∨ ψ.hasBoundOccSvar i depth
-    | φ ; ψ => φ.hasBoundOccSvar i depth ∨ ψ.hasBoundOccSvar i depth
-    | ∃∃ φ => φ.hasBoundOccSvar i depth   
-    | _ => false 
-
-  @[simp] 
-  def hasBoundOccEvar {𝕊} (φ : Pattern 𝕊) (i : ℕ) (depth : ℕ := 0) : Bool :=
-    match φ with 
-    | svar i => if i = i ∧ i < depth then true else false 
-    | ∃∃ φ => φ.hasBoundOccEvar i (depth + 1)
-    | φ ⇒ ψ => φ.hasBoundOccEvar i depth ∨ ψ.hasBoundOccEvar i depth
-    | φ ; ψ => φ.hasBoundOccEvar i depth ∨ ψ.hasBoundOccEvar i depth
-    | μ φ => φ.hasBoundOccEvar i depth   
-    | _ => false 
-
-    variable {𝕊 : Type} {φ ψ : Pattern 𝕊} {i : ℕ} {depth : ℕ} 
-
-    /-
-      Trivial theorems. Useful for rewriting, etc.
-    -/
-    theorem bound_occ_svar_impl : (φ ⇒ ψ).hasBoundOccSvar i depth ↔ φ.hasBoundOccSvar i depth ∨ ψ.hasBoundOccSvar i depth := by simp 
-    theorem bound_occ_svar_conj : (φ ⋀ ψ).hasBoundOccSvar i depth ↔ φ.hasBoundOccSvar i depth ∨ ψ.hasBoundOccSvar i depth := by simp 
-    theorem bound_occ_svar_disj : (φ ⋁ ψ).hasBoundOccSvar i depth ↔ φ.hasBoundOccSvar i depth ∨ ψ.hasBoundOccSvar i depth := by simp 
-    theorem bound_occ_svar_appl : (φ ; ψ).hasBoundOccSvar i depth ↔ φ.hasBoundOccSvar i depth ∨ ψ.hasBoundOccSvar i depth := by simp 
-    theorem bound_occ_svar_exist : (∃∃ φ).hasBoundOccSvar i depth ↔ φ.hasBoundOccSvar i depth := by simp 
-    theorem bound_occ_svar_mu : (μ φ).hasBoundOccSvar i depth ↔ φ.hasBoundOccSvar i (depth + 1) := by simp 
+  /-- 
+    Converts a pattern into a representation with named variables.
+    Needs two `NamingContext`'s (i.e. `List String`'s) in order to determine 
+    names for the free variables. 
     
-    theorem no_bound_occ_svar_of_gt_count_mu_aux {𝕊} {φ : Pattern 𝕊} {i : ℕ} {depth : ℕ} : φ.muCount + depth < i → ¬φ.hasBoundOccSvar i depth := by 
-      intros h 
-      induction φ generalizing depth with
-      | bottom => simp
-      | mu ψ ih => 
-        dsimp at h 
-        have : ∀ {x y : Nat}, x + 1 + y = x + y + 1 := by intros x y; rw [Nat.add_assoc, Nat.add_comm 1 y, ←Nat.add_assoc] 
-        rw [this] at h
-        have := @ih (depth + 1) (by rw [Nat.add_assoc] at h; assumption)
-        simp [*]
-      | implication ψ₁ ψ₂ ih₁ ih₂ | application ψ₁ ψ₂ ih₁ ih₂ => 
-        dsimp at h
-        specialize @ih₁ depth (by rw [Nat.add_comm ψ₁.muCount ψ₂.muCount, Nat.add_assoc, Nat.add_comm] at h; exact (lt_of_add_lt h).1)
-        specialize @ih₂ depth (by rw [Nat.add_assoc] at h; exact (lt_of_add_lt h).2)
-        simp [*]
-      | existential ψ ih => 
-        specialize @ih depth h <;> simp [*]
-      | svar k => 
-        by_cases h' : k = i 
-        . simp [*] at * <;> sorry 
-        . simp [*] at *   
-      | _ => simp
+    Names for bound variable are dummy-generated.
+  -/
+  def printWithNames {𝕊 : Type} [ToString 𝕊] (ctxEvar : NamingContext) (ctxSvar : NamingContext) : 
+    Pattern 𝕊 → String
+  | svar i => ctxSvar.get! i 
+  | evar i => ctxEvar.get! i 
+  | μ φ => "(μ " ++ ctxSvar.shift.get! 0 ++ ". " ++ (φ.printWithNames ctxEvar ctxSvar.shift) ++ ")"
+  | ∃∃ φ => "(∃∃" ++ ctxEvar.shift.get! 0 ++ ". " ++ (φ.printWithNames ctxEvar.shift ctxSvar) ++ ")"
+  | φ ; ψ => "(" ++ φ.printWithNames ctxEvar ctxSvar ++ " " ++ ψ.printWithNames ctxEvar ctxSvar ++ ")"
+  | φ ⇒ ψ => "(" ++ φ.printWithNames ctxEvar ctxSvar ++ " ⇒ " ++ ψ.printWithNames ctxEvar ctxSvar ++ ")"
+  | symbol σ => toString σ
+  | ⊥ => "⊥"
 
-    /-
-      If the variable index `i` is greater than the number of `μ` quantifiers in `φ`, 
-      then index `i` has no bound occurrences.
-    -/
-    theorem no_bound_occ_of_gt_count_mu {𝕊} {φ : Pattern 𝕊} {i : ℕ} : φ.muCount < i → ¬φ.hasBoundOccSvar i := 
-      no_bound_occ_svar_of_gt_count_mu_aux (depth := 0)
-    
+  def p : Pattern Unit := (2𝒮 ; μ (0𝒮 ; 3𝒮)) ⇒ 1𝒮
+  #eval ((2𝒮 ; μ (0𝒮 ; 3𝒮)) ⇒ 1𝒮 : Pattern Empty).printWithNames ["a", "b", "c"] ["A", "B", "C"]
 
-    theorem no_bound_occ_svar_of_gt_mu_depth_aux : φ.muDepth + depth < i → ¬φ.hasBoundOccSvar i depth := by
-      -- an very specific and boring result on natural numbers
-      have local_lemma : ∀ {x y z n: ℕ}, max x y + z < n → x + z < n ∧ y + z < n := sorry  
-      intros h 
-      induction φ generalizing depth with
-      | svar j => 
-        simp [*] at *
-        by_cases h' : j = i 
-        . simp [*]; sorry --easy 
-        . simp [*] 
-      | mu ψ ih => 
-        dsimp at h
-        have : ∀ {x y : Nat}, x + 1 + y = x + y + 1 := by intros x y; rw [Nat.add_assoc, Nat.add_comm 1 y, ←Nat.add_assoc] 
-        rw [this] at h
-        exact @ih (depth + 1) (by rw [Nat.add_assoc] at h; assumption)
-      | implication ψ₁ ψ₂ ih₁ ih₂ | application ψ₁ ψ₂ ih₁ ih₂ => 
-        have : ψ₁.muDepth + depth < i := (local_lemma h).1 
-        specialize ih₁ this 
-        have : ψ₂.muDepth + depth < i := (local_lemma h).2
-        specialize ih₂ this 
-        simp [*]
-      | existential ψ ih => 
-        specialize @ih depth h <;> simp [*]
-      | _ => simp
-
-    theorem no_bound_occ_svar_of_gt_mu_depth {𝕊} {φ : Pattern 𝕊} {i : ℕ} : φ.muDepth < i → ¬φ.hasBoundOccSvar i := 
-      no_bound_occ_svar_of_gt_mu_depth_aux (depth := 0)
-
-end BoundOccurrences
-
-
+end ConvertingToNamedRepresentation
