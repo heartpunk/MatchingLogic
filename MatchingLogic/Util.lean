@@ -2,7 +2,7 @@ import Mathlib
 
 set_option autoImplicit false
 
-macro "assert_eq" sig:declSig : command => `(example $sig := by rfl)
+macro "assert" sig:declSig : command => `(example $sig := by rfl)
 
 macro "ls" : tactic => `(library_search)
 
@@ -28,3 +28,6 @@ theorem contraposition {p q : Prop} : p → q ↔ (¬q → ¬p) := by
 
 
 macro "arrow_precedence" : prec => `(24) 
+
+attribute [simp] not_or
+
