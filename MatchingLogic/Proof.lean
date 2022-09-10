@@ -34,10 +34,12 @@ inductive Proof {𝕊 : Type} (Γ : Premises 𝕊) : Pattern 𝕊 → Type
 | expansion {φ ψ χ} : Proof Γ (φ ⇒ ψ) → Proof Γ (χ ⋁ φ ⇒ χ ⋁ ψ) 
 -- FOL 
 -- | existQuan {φ ψ} : Proof Γ $ φ.substEvar 0 ψ ⇒ ∃∃ φ 
+-- ** WARNING: ** the existential rule is probably unsound as it stands. 
+-- We need to figure out how to properly do it. 
 | existQuan {φ} {i} : Proof Γ $ φ.substEvar 0 (.evar i) ⇒ ∃∃ φ
 | existGen {φ ψ} : Proof Γ (φ ⇒ ψ.shiftEvar) → Proof Γ ((∃∃ φ) ⇒ ψ)
 -- it should probably be formulated as:
--- | existGen {φ ψ} : Proof Γ (φ ⇒ ψ) → Proof Γ ((∃∃ φ) ⇒ ψ.shiftEvar)
+-- | existGen {φ ψ} : Proof ⇑ᵉΓ (φ ⇒ ⇑ᵉψ) → Proof Γ (∃∃ φ ⇒ ψ)
 | univQuan {φ} {i} : Proof Γ $ ∀∀ φ ⇒ φ.substEvar 0 (.evar i)
 | univGen {φ ψ} : Proof Γ (ψ.shiftEvar ⇒ φ) → Proof Γ (ψ ⇒ (∀∀ φ))
 -- Technical rules 
@@ -94,7 +96,7 @@ match prf with
 -/  
 def weaken {𝕊} {φ : Pattern 𝕊} {Γ Δ : Premises 𝕊} (h : Γ ⊆ Δ) : Γ ⊢ φ → Δ ⊢ φ 
 | premise hmem => premise $ h hmem 
-| weakeningDisj => weakeningDisj
+| weakeningDisj => weakeningDisj 
 | weakeningConj => weakeningConj
 | contractionDisj => contractionDisj 
 | contractionConj => contractionConj
@@ -139,7 +141,9 @@ section TheoremsAndRules
 
   section Propositional
 
-    variable {𝕊 : Type} {Γ : Premises 𝕊} {φ ψ χ θ : Pattern 𝕊} 
+    variable {𝕊 : Type} {Γ : Premises 𝕊} {φ ψ χ θ : Pattern 𝕊} (wfφ : φ.WellFormed := by autowf)
+
+
 
     /--
       The same as `modusPonens`, but with the premises in a different order.
@@ -154,7 +158,7 @@ section TheoremsAndRules
       fun prf' prf'' => toRule (toRule prf prf') prf''
     
     def disjIntroLeft : Γ ⊢ φ ⇒ φ ⋁ ψ := 
-      weakeningDisj  
+      weakeningDisj 
 
     def disjIntroRight : Γ ⊢ φ ⇒ ψ ⋁ φ := 
       syllogism disjIntroLeft permutationDisj
@@ -424,12 +428,12 @@ section TheoremsAndRules
         rw [←h]
         exact l₄
 
-    /- This worked when the proof system was defined wrong -/
+    -- /- This worked when the proof system was defined wrong -/
     -- def propagationExistR {C : AppContext 𝕊} : Γ ⊢ (∃∃ (C.shiftEvar[φ])) ⇒ (C[∃∃ φ]) :=
     -- match h:C with 
     -- | .empty => implSelf 
     -- | .left χ C' => 
-    --   let l₁ : Γ ⊢ (∃∃ (C'[φ])) ⇒ (C'[∃∃ φ]) := @propagationExistR C' (by simp at not_fv ; simp [*])
+    --   let l₁ : Γ ⊢ (∃∃ (C'.shiftEvar[φ])) ⇒ (C'[∃∃ φ]) := @propagationExistR C' 
     --   let l₂ : Γ ⊢ (C'[φ]).substEvar 0 0ℰ ⇒ (∃∃ (C'[φ])) := existQuan
     --   let l₃ : Γ ⊢ (C'[φ]).substEvar 0 0ℰ ⇒ (C'[∃∃ φ]) := syllogism l₂ l₁
     --   let l₄ : Γ ⊢ χ ; (C'[φ]).substEvar 0 0ℰ ⇒ χ ; (C'[∃∃ φ]) := framingRight l₃
@@ -437,7 +441,7 @@ section TheoremsAndRules
     --     rw [Pattern.subst_self_evar] at l₄ ⊢
     --     simpa [*]
     --   let l₆ : Γ ⊢ (C[φ]) ⇒ (C[∃∃ φ]) := by rw [Pattern.subst_self_evar] at l₅ ; exact l₅
-    --   let l₇ : Γ ⊢ ∃∃ (C[φ]) ⇒ (C[∃∃ φ]) := existGen (by rw [←h] at not_fv ; assumption) l₆
+    --   let l₇ : Γ ⊢ ∃∃ (C[φ]) ⇒ (C[∃∃ φ]) := existGen l₆
     --   by rw [←h] ; exact l₇
     -- | .right χ C' => 
     --   let l₁ : Γ ⊢ (∃∃ (C'[φ])) ⇒ (C'[∃∃ φ]) := @propagationExistR C' (by simp at not_fv ; simp [*])
@@ -482,7 +486,6 @@ section TheoremsAndRules
 
 
 end TheoremsAndRules
-
 
 
 

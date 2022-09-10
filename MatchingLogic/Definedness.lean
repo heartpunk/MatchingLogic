@@ -7,14 +7,14 @@ namespace ML
 
 set_option autoImplicit false 
 
-/-
+/--
   Typeclass for signatures `𝕊` containing the definedness symbol, 
   we name it `defined`. 
 -/
 class HasDefined (𝕊 : Type) where 
   defined : 𝕊
 
-/-
+/--
   The canonical signature having `definedness` as its only symbol.
 -/
 inductive Definedness where 
@@ -22,6 +22,7 @@ inductive Definedness where
 
 instance : HasDefined Definedness := ⟨Definedness.defined⟩
 
+/-- Notation for `Pattern.symbol HasDefined.defined` -/
 notation "⌈" φ "⌉" => (Pattern.symbol HasDefined.defined) ; φ 
 
 /--
@@ -46,7 +47,7 @@ section variable {𝕊 : Type} [HasDefined 𝕊]
 
 end 
 
-/-
+/--
   A set of premises `Γ` over a signature `𝕊` that contains the 
   `defined` symbol satisfies `HasDefinedness` if the definedness axioms belogns to `Γ`.
 -/

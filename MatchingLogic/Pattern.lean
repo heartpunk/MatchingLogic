@@ -206,7 +206,4 @@ section ConvertingToNamedRepresentation
   | symbol σ => toString σ
   | ⊥ => "⊥"
 
-  def p : Pattern Unit := (2𝒮 ; μ (0𝒮 ; 3𝒮)) ⇒ 1𝒮
-  #eval ((2𝒮 ; μ (0𝒮 ; 3𝒮)) ⇒ 1𝒮 : Pattern Empty).printWithNames ["a", "b", "c"] ["A", "B", "C"]
-
 end ConvertingToNamedRepresentation

@@ -28,6 +28,13 @@ section
   | φ ; ψ | φ ⇒ ψ => (φ.shiftEvar place cutoff) ; (ψ.shiftEvar place cutoff)
   | φ@_ => φ
 
+  def downshiftEvar (φ : Pattern 𝕊) (cutoff : ℕ := 0) :=
+  match φ with 
+  | evar i => if i < cutoff then evar i else evar i.pred
+  | ∃∃ φ => ∃∃ (φ.downshiftEvar (cutoff + 1))
+  | μ φ => μ (φ.downshiftEvar cutoff)
+  | φ ; ψ | φ ⇒ ψ => (φ.downshiftEvar cutoff) ; (ψ.downshiftEvar cutoff)
+  | φ@_ => φ
 
   /-- Notation for `Pattern.shiftEvar -/
   prefix:max "⇑ᵉ" => shiftEvar 
