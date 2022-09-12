@@ -10,8 +10,12 @@ set_option autoImplicit false
 namespace ML 
 
 
--- We probably should add well-formedness condition on all involved patterns 
+-- **TODO**: add well-formedness condition on all involved patterns 
 -- so that only `Γ ⊢ φ` implies `WellFormed φ`.
+/--
+  `Proof Γ φ` is the type of proof of pattern `φ` from the set of premises `Γ`.
+  It is defined as an induction type, with constructors for each axiom and rule. 
+-/
 inductive Proof {𝕊 : Type} : Premises 𝕊 → Pattern 𝕊 → Type 
 | premise {Γ} {φ : Pattern 𝕊} : φ ∈ Γ → Proof Γ φ
 -- Propositional Axioms 
@@ -30,28 +34,25 @@ inductive Proof {𝕊 : Type} : Premises 𝕊 → Pattern 𝕊 → Type
 | exportation {Γ} {φ ψ χ} : Proof Γ (φ ⋀ ψ ⇒ χ) → Proof Γ (φ ⇒ ψ ⇒ χ) 
 | expansion {Γ} {φ ψ χ} : Proof Γ (φ ⇒ ψ) → Proof Γ (χ ⋁ φ ⇒ χ ⋁ ψ) 
 -- FOL 
--- | existQuan {φ ψ} : Proof Γ $ φ.substEvar 0 ψ ⇒ ∃∃ φ 
--- ** WARNING: ** the existential rule is probably unsound as it stands. 
+-- **WARNING:** the existential rule is probably unsound as it stands. 
 -- We need to figure out how to properly do it. 
 | existQuan {Γ} {φ} {i} : Proof Γ (φ[.evar i]ᵉ ⇒ ∃∃ φ)
 | existGen {Γ} {φ ψ} : Proof (⇑PᵉΓ) (φ ⇒ ⇑ᵉψ) → Proof Γ ((∃∃ φ) ⇒ ψ)
 -- it should probably be formulated as:
--- | existGen {φ ψ} : Proof ⇑ᵉΓ (φ ⇒ ⇑ᵉψ) → Proof Γ (∃∃ φ ⇒ ψ)
+-- **WARNING:** the universal axiom and rule are **wrong**. 
+-- We will fix them after fixing the existential counterparts, as their analogous.
 | univQuan {Γ} {φ} {i} : Proof Γ $ ∀∀ φ ⇒ φ.substEvar 0 (.evar i)
 | univGen {Γ} {φ ψ} : Proof Γ (ψ.shiftEvar ⇒ φ) → Proof Γ (ψ ⇒ (∀∀ φ))
 -- Technical rules 
 | existence {Γ} : Proof Γ $ ∃∃ (0ℰ) 
 | singleton {Γ} {C₁ C₂ : AppContext 𝕊} {i : ℕ} {φ} : Proof Γ $ ∼((C₁.insert $ .evar i ⋀ φ) ⋀ (C₂.insert $ .evar i ⋀ ∼φ))
 -- Frame reasoning
--- | propagationBottom {C : AppContext 𝕊} : Proof Γ $ C.insert ⊥ ⇒ ⊥ 
 | propagationBottomLeft {Γ} {c} : Proof Γ $ c ; ⊥ ⇒ ⊥ 
 | propagationBottomRight {Γ} {c} : Proof Γ $ ⊥ ; c ⇒ ⊥ 
 | propagationDisjLeft {Γ} {φ ψ} {c} : Proof Γ $ (c ; (φ ⋁ ψ)) ⇒ (c ; φ) ⋁ (c ; ψ) 
 | propagationDisjRight {Γ} {φ ψ} {c} : Proof Γ $ ((φ ⋁ ψ) ; c) ⇒ (φ ; c) ⋁ (ψ ; c) 
--- | propagationExist {φ} {C : AppContext 𝕊} : Proof Γ $ C.insert (∃∃ φ) ⇒ ∃∃ (C.insert φ)
 | propagationExistLeft {Γ} {φ} {c} : (Proof Γ $ c ; (∃∃ φ) ⇒ ∃∃ (⇑ᵉc ; φ))
 | propagationExistRight {Γ} {φ} {c} : (Proof Γ $ (∃∃ φ) ; c ⇒ ∃∃ (φ ; ⇑ᵉc))
--- | framing {φ ψ : Pattern _} {C: AppContext _}: Proof Γ (φ ⇒ ψ) → Proof Γ (C.insert φ ⇒ C.insert ψ)
 | framingLeft {Γ} {φ ψ χ : Pattern 𝕊} : Proof Γ (φ ⇒ ψ) → Proof Γ (φ ; χ ⇒ ψ ; χ) 
 | framingRight {Γ} {φ ψ χ : Pattern 𝕊} : Proof Γ (φ ⇒ ψ) → Proof Γ (χ ; φ ⇒ χ ; ψ) 
 -- Fixed point reasoning 
@@ -66,7 +67,7 @@ prefix:max "ᴹ" => Proof.modusPonens
 namespace Proof 
 
 /--
-  Returns `true` iff a proof uses the `knasterTarksi` rule.
+  Returns `true` iff a proof uses the the `knasterTarksi` rule.
 -/
 @[simp]
 def usesKnasterTarski {𝕊} {Γ : Premises 𝕊} {φ : Pattern 𝕊} (prf : Proof Γ φ) : Bool :=
@@ -339,6 +340,8 @@ section TheoremsAndRules
       let l₁ : Γ ⊢ (⇑ᵉφ)[0ℰ]ᵉ ⇒ ∃∃ ⇑ᵉφ := existQuan
       let l₂ : Γ ⊢ φ ⇒ ∃∃ ⇑ᵉφ := by rw [Pattern.instantiate_shift_zero_eq_self] at l₁ ; exact l₁
       l₂
+
+    def pushConjInExist : Γ ⊢ (∃∃ φ) ⋀ ψ ⇒ ∃∃ (φ ⋀ ⇑ᵉψ) := sorry 
 
   end FirstOrder 
 

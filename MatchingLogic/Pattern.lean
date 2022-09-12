@@ -5,9 +5,9 @@ set_option autoImplicit false
 namespace ML 
 -- Very badly explained
 /--
-  The type of applicative matching logic patterns over a given signature.
+  `Pattern 𝕊` is the type of applicative matching μ-logic patterns over a signature `𝕊`.
   It is defined as an inductive type parametrized by a `Type`.
-  The parameter represent the signature, which can be any `Type`.
+  The signature, `𝕊`, can thus be any `Type`, to be understood as the type of the symbols.
 
   We use de Bruijn indices to represent variables. 
   A bound variable is represented by a natural number. 
@@ -29,15 +29,25 @@ namespace ML
   But in all the three scopes above, `0`, `1` and `2` are the *first* free de Bruijn index,
   thus they all correspond to the same "zeroth free variable".
 -/
-inductive Pattern (Sign : Type) where
-| evar : ℕ → Pattern Sign 
-| svar : ℕ → Pattern Sign 
-| bottom : Pattern Sign 
-| symbol : Sign → Pattern Sign 
-| application : Pattern Sign → Pattern Sign → Pattern Sign 
-| implication : Pattern Sign → Pattern Sign → Pattern Sign 
-| existential : Pattern Sign → Pattern Sign 
-| mu : Pattern Sign → Pattern Sign 
+inductive Pattern (𝕊 : Type) where
+| /-- `Pattern.evar i` is a element variable with de Bruijn index `i`. -/
+  evar : ℕ → Pattern 𝕊 
+| /-- `Pattern.svar i` is a set variable with de Bruijn index `i`. -/
+  svar : ℕ → Pattern 𝕊 
+| /-- `Pattern.bottom` represents logical falsehood. -/
+  bottom : Pattern 𝕊 
+| /-- `Pattern.symbol σ` is the pattern over signature `𝕊` constructed from a symbol `σ`, where `σ : 𝕊` -/
+  symbol : 𝕊 → Pattern 𝕊 
+| /-- `Pattern.application φ ψ` is the application of `φ` in `ψ` -/
+  application : Pattern 𝕊 → Pattern 𝕊 → Pattern 𝕊 
+| /-- `Pattern.implication φ ψ` is the implication from `φ` to `ψ` -/
+  implication : Pattern 𝕊 → Pattern 𝕊 → Pattern 𝕊 
+| /-- `Pattern.existential φ` represents to existential quantification on pattern `φ` 
+  (where, as usual, the variable becoming bound is the free `evar` with de Bruijn index in `φ`)-/
+  existential : Pattern 𝕊 → Pattern 𝕊 
+| /-- `Pattern.mu φ` represents to existential quantification on pattern `φ` 
+  (where, as usual, the variable becoming bound is the free `svar` with de Bruijn index in `φ`)-/
+  mu : Pattern 𝕊 → Pattern 𝕊 
 deriving DecidableEq, Inhabited
 
 namespace Pattern
@@ -135,38 +145,45 @@ section
   | μ φ => φ.existDepth 
   | _ => 0
 
-  /-- Returns the list of all set variables occurring in a pattern (ignoring scopes). -/
-  @[simp]
-  def svars : Pattern 𝕊 → List ℕ
-  | svar j => [j]
-  | φ ; ψ => φ.svars ++ ψ.svars
-  | φ ⇒ ψ => φ.svars ++ ψ.svars 
-  | μ φ => φ.svars 
-  | ∃∃ φ => φ.svars 
-  | _ => []
+  -- /-- Returns the list of all set variables occurring in a pattern (ignoring scopes). -/
+  -- @[simp]
+  -- def svars : Pattern 𝕊 → List ℕ
+  -- | svar j => [j]
+  -- | φ ; ψ => φ.svars ++ ψ.svars
+  -- | φ ⇒ ψ => φ.svars ++ ψ.svars 
+  -- | μ φ => φ.svars 
+  -- | ∃∃ φ => φ.svars 
+  -- | _ => []
 
-  /-- Returns the list of all element variables occurring in a pattern (ignoring scopes). -/
-  @[simp]
-  def evars : Pattern 𝕊 → List ℕ
-  | evar j => [j]
-  | φ ; ψ => φ.evars ++ ψ.evars
-  | φ ⇒ ψ => φ.evars ++ ψ.evars 
-  | μ φ => φ.evars 
-  | ∃∃ φ => φ.evars 
-  | _ => []
-  /-- Returns the highest set variable occurring in a pattern. -/
-  @[simp]
-  def maxSvar : Pattern 𝕊 → Option ℕ := List.maximum? ∘ svars
+  -- /-- Returns the list of all element variables occurring in a pattern (ignoring scopes). -/
+  -- @[simp]
+  -- def evars : Pattern 𝕊 → List ℕ
+  -- | evar j => [j]
+  -- | φ ; ψ => φ.evars ++ ψ.evars
+  -- | φ ⇒ ψ => φ.evars ++ ψ.evars 
+  -- | μ φ => φ.evars 
+  -- | ∃∃ φ => φ.evars 
+  -- | _ => []
+
+  -- /-- Returns the highest set variable occurring in a pattern. -/
+  -- @[simp]
+  -- def maxSvar : Pattern 𝕊 → Option ℕ := List.maximum? ∘ svars
   
-  /-- Returns the highest element variable occurring in a pattern. -/
-  @[simp]
-  def maxEvar : Pattern 𝕊 → Option ℕ := List.maximum? ∘ evars
+  -- /-- Returns the highest element variable occurring in a pattern. -/
+  -- @[simp]
+  -- def maxEvar : Pattern 𝕊 → Option ℕ := List.maximum? ∘ evars
 
   -- This should be an easy result but tedious. We need some linear arithmetic automation.
   example {𝕊} (φ : Pattern 𝕊) : φ.muDepth < φ.muCount := sorry 
 
 end 
 
+
+/-
+  In this section we define a conversion from de Bruijn patterns to named pattern. 
+  It is only intended to be used didactically to understand de Bruijn indices. 
+  It won't be used in any further 
+-/
 section ConvertingToNamedRepresentation
 
   /-- Determines the names of the free variables when converting from de Bruijn to named representation. -/

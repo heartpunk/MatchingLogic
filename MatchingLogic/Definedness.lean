@@ -97,9 +97,6 @@ end PrettyPrinting
 section
   open Proof
   variable {𝕊 : Type} [HasDefined 𝕊] {Γ : Premises 𝕊} {φ ψ χ : Pattern 𝕊} {C : AppContext 𝕊}
-           (wfφ : φ.WellFormed := by autowf) 
-           (wfψ : ψ.WellFormed := by autowf)
-           (wfχ : χ.WellFormed := by autowf)
 
   def equivImplEqual : 
     Γ ⊢ φ ⇔ ψ → 
@@ -123,50 +120,52 @@ section
     let l₂ : Γ ⊢ ∀∀ ⌈0ℰ⌉ ⇒ ⌈.evar i⌉ := univQuan 
     modusPonens l₁ l₂ 
 
-  def memberIntro : 
-    Γ ⊢ φ → 
-    Γ ⊢ ∀∀ (0 ∈∈ φ) 
-    := 
-    fun l₁ : Γ ⊢ φ => 
-    let l₂ : Γ ⊢ 0ℰ ⇒ φ := extraPremise l₁
-    let l₃ : Γ ⊢ 0ℰ ⇒ 0ℰ := implSelf
-    let l₄ : Γ ⊢ 0ℰ ⇒ 0ℰ ⋀ φ := toRule (toRule conjIntro l₃) l₂
-    let l₅ : Γ ⊢ ⌈0ℰ⌉ ⇒ ⌈0ℰ ⋀ φ⌉ := framing (C := .left _ .empty) l₄
-    let l₆ : Γ ⊢ ⌈0ℰ⌉ := definedness' 
-    let l₇ : Γ ⊢ ⌈0ℰ ⋀ φ⌉ := modusPonens l₆ l₅ 
-    let l₈ : Γ ⊢ 0 ∈∈ φ := l₇ 
-    let l₈ : Γ ⊢ ∀∀ (0 ∈∈ φ) := univGeneralization l₈ 
-    l₈
+  -- def memberIntro : 
+  --   Γ ⊢ φ → 
+  --   Γ ⊢ ∀∀ (0 ∈∈ φ) 
+  --   := 
+  --   fun l₁ : Γ ⊢ φ => 
+  --   let l₂ : Γ ⊢ 0ℰ ⇒ φ := extraPremise l₁
+  --   let l₃ : Γ ⊢ 0ℰ ⇒ 0ℰ := implSelf
+  --   let l₄ : Γ ⊢ 0ℰ ⇒ 0ℰ ⋀ φ := toRule (toRule conjIntro l₃) l₂
+  --   let l₅ : Γ ⊢ ⌈0ℰ⌉ ⇒ ⌈0ℰ ⋀ φ⌉ := framing (C := .left _ .empty) l₄
+  --   let l₆ : Γ ⊢ ⌈0ℰ⌉ := definedness' 
+  --   let l₇ : Γ ⊢ ⌈0ℰ ⋀ φ⌉ := modusPonens l₆ l₅ 
+  --   let l₈ : Γ ⊢ 0 ∈∈ φ := l₇ 
+  --   let l₈ : Γ ⊢ ∀∀ (0 ∈∈ φ) := univGeneralization l₈ 
+  --   l₈
 
-  def ctxImplDefined : Γ ⊢ C[φ] ⇒ ⌈φ⌉ :=  
-    let l₁ : Γ ⊢ ⌈0ℰ⌉ := definedness' 
-    let l₂ : Γ ⊢ ⌈0ℰ⌉ ⋁ ⌈⇑ᵉφ⌉ := modusPonens l₁ disjIntroLeft
-    let l₃ : Γ ⊢ ⌈0ℰ ⋁ ⇑ᵉφ⌉ := toRule (propagtionDisjR (C := .CtxDefined)) l₂ 
-    let l₄ : Γ ⊢ ⌈(0ℰ ⋀ ∼⇑ᵉφ) ⋁ ⇑ᵉφ⌉ := 
-      let l₁' : Γ ⊢ ⌈0ℰ ⋁ ⇑ᵉφ ⇒ (0ℰ ⋀ ∼⇑ᵉφ) ⋁ ⇑ᵉφ⌉ := sorry --fol l₃
-      sorry 
-    let l₅ : Γ ⊢ ⌈0ℰ ⋀ ∼⇑ᵉφ⌉ ⋁ ⌈⇑ᵉφ⌉ := toRule (propagationDisj (C := .CtxDefined)) l₄ 
-    let l₆ : Γ ⊢ C.shiftEvar[0ℰ ⋀ ⇑ᵉφ] ⇒ ∼⌈0ℰ ⋀ ∼⇑ᵉφ⌉ := 
-      let l₁' : Γ ⊢ ∼(C.shiftEvar[0ℰ ⋀ ⇑ᵉφ] ⋀ ⌈0ℰ ⋀ ∼⇑ᵉφ⌉) := singleton (C₁ := C.shiftEvar) (C₂ := .CtxDefined)
-      let l₂' : Γ ⊢ C.shiftEvar[0ℰ ⋀ ⇑ᵉφ] ⇒ ∼⌈0ℰ ⋀ ∼⇑ᵉφ⌉ := sorry -- fol l₁'
-      l₂'
-    let l₇ : Γ ⊢ ∼⌈0ℰ ⋀ ∼⇑ᵉφ⌉ ⇒ ⌈⇑ᵉφ⌉ := sorry -- fol l₅
-    let l₈ : Γ ⊢ C.shiftEvar[0ℰ ⋀ ⇑ᵉφ] ⇒ ⌈⇑ᵉφ⌉ := syllogism l₆ l₇ 
-    let l₉ : Γ ⊢ C.shiftEvar[0ℰ ⋀ ⇑ᵉφ] ⇒ ⇑ᵉ⌈φ⌉ := l₈
-    let l₁₀ : Γ ⊢ ∃∃ (C.shiftEvar[0ℰ ⋀ ⇑ᵉφ]) ⇒ ⌈φ⌉ := existGen l₉ 
-    let l₁₁ : Γ ⊢ φ ⇒ (∃∃ 0ℰ) ⋀ φ := 
-      let l₁' : Γ ⊢ φ ⇒ φ := implSelf 
-      let l₂' : Γ ⊢ ∃∃ 0ℰ := existence 
-      let l₃' : Γ ⊢ φ ⇒ ∃∃ 0ℰ := extraPremise l₂'
-      let l₄' : Γ ⊢ φ ⇒ (∃∃ 0ℰ) ⋀ φ := conjIntroRule l₃' l₁' 
-      l₄'
-    let l₁₂ : Γ ⊢ φ ⇒ ∃∃ (0ℰ ⋀ ⇑ᵉφ) := sorry  -- fol l₁₁
-    let l₁₃ : Γ ⊢ C[φ] ⇒ C[(∃∃ (0ℰ ⋀ ⇑ᵉφ))] := framing l₁₂
-    let l₁₄ : Γ ⊢ C[(∃∃ (0ℰ ⋀ ⇑ᵉφ))] ⇒ ⌈φ⌉ := 
-      let l₁' : Γ ⊢ C[(∃∃ (0ℰ ⋀ ⇑ᵉφ))] ⇒ ∃∃ (C.shiftEvar[0ℰ ⋀ ⇑ᵉφ]) := propagationExist 
-      syllogism l₁' l₁₀ 
-    let l₁₅ : Γ ⊢ C[φ] ⇒ ⌈φ⌉ := syllogism l₁₃ l₁₄
-    l₁₅
+  -- this take very long to typecheck and even crashes vscode
+  -- recommend to left sorried at the moment, unless one wants to to work on its proof
+  def ctxImplDefined : Γ ⊢ C[φ] ⇒ ⌈φ⌉ := sorry 
+    -- let l₁ : ⇑ᵉPΓ ⊢ ⌈0ℰ⌉ := definedness' 
+    -- let l₂ : ⇑ᵉPΓ ⊢ ⌈0ℰ⌉ ⋁ ⌈⇑ᵉφ⌉ := modusPonens l₁ disjIntroLeft
+    -- let l₃ : ⇑ᵉPΓ ⊢ ⌈0ℰ ⋁ ⇑ᵉφ⌉ := toRule (propagtionDisjR (C := .CtxDefined)) l₂ 
+    -- let l₄ : ⇑ᵉPΓ ⊢ ⌈(0ℰ ⋀ ∼⇑ᵉφ) ⋁ ⇑ᵉφ⌉ := 
+    --   let l₁' : ⇑ᵉPΓ ⊢ ⌈0ℰ ⋁ ⇑ᵉφ ⇒ (0ℰ ⋀ ∼⇑ᵉφ) ⋁ ⇑ᵉφ⌉ := sorry --fol l₃
+    --   sorry 
+    -- let l₅ : ⇑ᵉPΓ ⊢ ⌈0ℰ ⋀ ∼⇑ᵉφ⌉ ⋁ ⌈⇑ᵉφ⌉ := toRule (propagationDisj (C := .CtxDefined)) l₄ 
+    -- let l₆ : ⇑ᵉPΓ ⊢ C.shiftEvar[0ℰ ⋀ ⇑ᵉφ] ⇒ ∼⌈0ℰ ⋀ ∼⇑ᵉφ⌉ := 
+    --   let l₁' : ⇑ᵉPΓ ⊢ ∼(C.shiftEvar[0ℰ ⋀ ⇑ᵉφ] ⋀ ⌈0ℰ ⋀ ∼⇑ᵉφ⌉) := singleton (C₁ := C.shiftEvar) (C₂ := .CtxDefined)
+    --   let l₂' : ⇑ᵉPΓ ⊢ C.shiftEvar[0ℰ ⋀ ⇑ᵉφ] ⇒ ∼⌈0ℰ ⋀ ∼⇑ᵉφ⌉ := sorry -- fol l₁'
+    --   l₂'
+    -- let l₇ : ⇑ᵉPΓ ⊢ ∼⌈0ℰ ⋀ ∼⇑ᵉφ⌉ ⇒ ⌈⇑ᵉφ⌉ := sorry -- fol l₅
+    -- let l₈ : ⇑ᵉPΓ ⊢ C.shiftEvar[0ℰ ⋀ ⇑ᵉφ] ⇒ ⌈⇑ᵉφ⌉ := syllogism l₆ l₇ 
+    -- let l₉ : ⇑ᵉPΓ ⊢ C.shiftEvar[0ℰ ⋀ ⇑ᵉφ] ⇒ ⇑ᵉ⌈φ⌉ := l₈
+    -- let l₁₀ : Γ ⊢ ∃∃ (C.shiftEvar[0ℰ ⋀ ⇑ᵉφ]) ⇒ ⌈φ⌉ := existGen l₉ 
+    -- let l₁₁ : Γ ⊢ φ ⇒ (∃∃ 0ℰ) ⋀ φ := 
+    --   let l₁' : Γ ⊢ φ ⇒ φ := implSelf 
+    --   let l₂' : Γ ⊢ ∃∃ 0ℰ := existence 
+    --   let l₃' : Γ ⊢ φ ⇒ ∃∃ 0ℰ := extraPremise l₂'
+    --   let l₄' : Γ ⊢ φ ⇒ (∃∃ 0ℰ) ⋀ φ := conjIntroRule l₃' l₁' 
+    --   l₄'
+    -- let l₁₂ : Γ ⊢ φ ⇒ ∃∃ (0ℰ ⋀ ⇑ᵉφ) := syllogism l₁₁ pushConjInExist
+    -- let l₁₃ : Γ ⊢ C[φ] ⇒ C[(∃∃ (0ℰ ⋀ ⇑ᵉφ))] := framing l₁₂
+    -- let l₁₄ : Γ ⊢ C[(∃∃ (0ℰ ⋀ ⇑ᵉφ))] ⇒ ⌈φ⌉ := 
+    --   let l₁' : Γ ⊢ C[(∃∃ (0ℰ ⋀ ⇑ᵉφ))] ⇒ ∃∃ (C.shiftEvar[0ℰ ⋀ ⇑ᵉφ]) := propagationExist 
+    --   syllogism l₁' l₁₀ 
+    -- let l₁₅ : Γ ⊢ C[φ] ⇒ ⌈φ⌉ := syllogism l₁₃ l₁₄
+    -- l₁₅
      
 
   def implDefined : Γ ⊢ φ ⇒ ⌈φ⌉ := ctxImplDefined (C := .empty)

@@ -1,3 +1,4 @@
+/- **WARNING** We will probably do a big refactoring of substitution, so this file will change a lot. -/
 import MatchingLogic.Pattern 
 
 set_option autoImplicit false 
