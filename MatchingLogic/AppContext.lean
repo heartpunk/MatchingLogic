@@ -82,6 +82,9 @@ def shiftSvar : AppContext 𝕊 → AppContext 𝕊
 prefix:max "⇑ᵉ'" => shiftEvar 
 prefix:max "⇑ˢ" => shiftSvar
 
+@[simp] 
+theorem shift_insert_evar : (C[φ]).shiftEvar = C.shiftEvar[φ.shiftEvar] := by 
+  induction C <;> simp [*]
 
 /--
   `hasFreeOccEvar C j` returns `true` iff `C` has a pattern `φ` containing a free occurrence of `j`.

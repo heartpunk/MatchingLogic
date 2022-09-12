@@ -30,4 +30,4 @@ theorem contraposition {p q : Prop} : p → q ↔ (¬q → ¬p) := by
 macro "arrow_precedence" : prec => `(24) 
 
 attribute [simp] not_or
-
+attribute [simp] Nat.not_lt_zero 

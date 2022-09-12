@@ -13,6 +13,10 @@ section
     Following `Benjamin Pierce. Types and Programming Languages`.
   -/
 
+  /-
+    Do we ever need to substitute a variable other than `0`.
+  -/
+
   /--
     `φ.shiftEvar place cutoff` raises all free element variables with index higher than `cutoff` in a pattern by `place`.
     `place` has default value `1` and `cutoff` has default value `0`,
@@ -25,19 +29,50 @@ section
   | evar i => if i < cutoff then evar i else evar (i + place)
   | ∃∃ φ => ∃∃ (φ.shiftEvar place (cutoff + 1))
   | μ φ => μ (φ.shiftEvar place cutoff)
-  | φ ; ψ | φ ⇒ ψ => (φ.shiftEvar place cutoff) ; (ψ.shiftEvar place cutoff)
+  | φ ; ψ =>  (φ.shiftEvar place cutoff) ; (ψ.shiftEvar place cutoff)
+  | φ ⇒ ψ => (φ.shiftEvar place cutoff) ⇒ (ψ.shiftEvar place cutoff)
   | φ@_ => φ
 
+  theorem shift_impl_evar {φ ψ : Pattern 𝕊} (place : ℕ := 1) (cutoff : ℕ := 0) :
+    (φ ⇒ ψ).shiftEvar place cutoff = φ.shiftEvar place cutoff ⇒ ψ.shiftEvar place cutoff := by simp
+
+  @[simp]
   def downshiftEvar (φ : Pattern 𝕊) (cutoff : ℕ := 0) :=
   match φ with 
   | evar i => if i < cutoff then evar i else evar i.pred
   | ∃∃ φ => ∃∃ (φ.downshiftEvar (cutoff + 1))
   | μ φ => μ (φ.downshiftEvar cutoff)
-  | φ ; ψ | φ ⇒ ψ => (φ.downshiftEvar cutoff) ; (ψ.downshiftEvar cutoff)
+  | φ ; ψ => (φ.downshiftEvar cutoff) ; (ψ.downshiftEvar cutoff)
+  | φ ⇒ ψ => (φ.downshiftEvar cutoff) ⇒ (ψ.downshiftEvar cutoff)
   | φ@_ => φ
 
   /-- Notation for `Pattern.shiftEvar -/
-  prefix:max "⇑ᵉ" => shiftEvar 
+  prefix:max "⇑ᵉ" => shiftEvar
+  prefix:max "⇑ᵉ₁" => shiftEvar (cutoff := 1)
+  /-- Notation for `Pattern.downshiftEvar` -/
+  prefix:max "⇓ᵉ" => downshiftEvar 
+
+
+  @[simp]
+  theorem shift_downshift_evar {φ : Pattern 𝕊} {c : ℕ} : (φ.shiftEvar (cutoff := c)).downshiftEvar (cutoff := c) = φ := by 
+    induction φ generalizing c with 
+    | evar i => 
+      by_cases h : i < c 
+      . simp [*]
+      . have : ¬(i + 1 < c) := not_lt_of_ge $ le_of_not_ge h
+        simp [*]
+    | existential φ' ih => 
+      specialize @ih (c + 1)
+      simpa
+    | _ => simp [*]
+
+  @[simp]
+  theorem shift_cutoff_succ_evar {φ : Pattern 𝕊} (cutoff : ℕ := 0)
+    : (φ.shiftEvar (cutoff := cutoff)).shiftEvar (cutoff := cutoff + 1) = (φ.shiftEvar (cutoff := cutoff)).shiftEvar (cutoff := cutoff) := sorry 
+
+  @[simp]
+  theorem shift_cutoff_zero_one_evar {φ : Pattern 𝕊} 
+    : (φ.shiftEvar).shiftEvar (cutoff := 1) = φ.shiftEvar.shiftEvar := sorry 
 
   /--
     `φ.shiftSvar place cutoff` raises all free element variables with index higher than `cutoff` in a pattern by `place`.
@@ -95,10 +130,19 @@ section
   | σ@(symbol _) => σ 
   | ⊥ => bottom
 
-  namespace Test1
-    def φ : Pattern Empty := ∃∃ (∃∃ (0ℰ ; 3ℰ)) ⇒ ∃∃ 2ℰ
-    assert : φ.substEvar 1 ⊥ = ∃∃ (∃∃ (0ℰ ; ⊥)) ⇒ ∃∃ ⊥
-  end Test1
+  @[simp]
+  def substEvar' (φ : Pattern 𝕊) (j : ℕ) (χ : Pattern 𝕊) : Pattern 𝕊 :=
+  match φ with 
+  | evar i => if i < j then evar i else if j < i then evar (i - 1) else χ.shiftEvar i
+  | svar j => svar j 
+  | ∃∃ φ => ∃∃ (φ.substEvar' (j + 1) χ)
+  | μ φ => μ (φ.substEvar' j χ)
+  | φ ⇒ ψ => φ.substEvar' j χ ⇒ ψ.substEvar' j χ
+  | φ ; ψ => φ.substEvar' j χ ; ψ.substEvar' j χ
+  | symbol σ => symbol σ 
+  | ⊥ => ⊥
+
+
   
   /--
     `substSvar φ j χ` substitutes in a capture-avoiding manner all free occurrences of the relatively `j`-th 
@@ -127,11 +171,51 @@ section
   | φ ⇒ ψ => (φ.substSvar j χ) ⇒ (ψ.substSvar j χ)
   | σ@(symbol _) => σ 
   | ⊥ => bottom
+        
+
 
   namespace Test2 
     def φ : Pattern Empty := μ (μ (0𝒮 ; 3𝒮)) ⇒ μ 2𝒮
     assert : φ.substSvar 1 ⊥ = μ (μ (0𝒮 ; ⊥)) ⇒ μ ⊥
   end Test2
+
+  /- This definition follows Benjaming Pierce.
+     An alternative way seems to exists of defining substitution such that 
+     instantiation is simply subsitution of the variable `0`, with no shiftinf required.
+     This how it is done in 
+     * flypitch: https://github.com/flypitch/flypitch/blob/master/src/fol.lean
+     * la girafe sportive: https://github.com/knuton/la-girafe-sportive/blob/master/src/Subst.v
+
+     Maybe we should switch to that approach (if not for other reasons, simply because we have those larger projects as examples of how to use it) 
+   -/
+  @[simp]  
+  def instantiateEvar (φ ψ : Pattern 𝕊) :=
+    (φ.substEvar 0 ψ.shiftEvar).downshiftEvar
+  -- spec for this: 
+  -- if φ ∈ 0...n+1 and ψ ∈ 0...n, then φ[ψ] ∈ 0...n 
+
+  /-- Notation for `Pattern.instantiateEvar -/
+  notation φ "[" ψ "]ᵉ" => instantiateEvar φ ψ
+
+  @[simp]
+  theorem instantiate_shift_zero_eq_self {φ : Pattern 𝕊} : (⇑ᵉφ)[0ℰ]ᵉ = φ := by 
+    induction φ with 
+    | evar i => simp 
+    | existential φ' ih => 
+      have : (φ'.shiftEvar (cutoff := 1)).substEvar 1 2ℰ = φ'.shiftEvar (cutoff := 1) := sorry -- to extract into a theorem
+      simp -- why does `simp [*]` not solve it?
+      rw [this]
+      rw [shift_downshift_evar]
+    | implication φ₁ φ₂ ih₁ ih₂ | application φ₁ φ₂ ih₁ ih₂ => 
+      simp [*] at *
+      rw [ih₁, ih₂]
+      trivial
+    | mu => simpa [*] 
+    | _ => simp [*]
+
+
+
+
 
   /--
     `hasFreeOccSvar φ j` return `true` if a **relatively** `j`-th free set variable 
@@ -244,3 +328,18 @@ section
     | _ => simp [*]
 
 end
+
+  namespace Test1
+    def φ : Pattern Empty := ∃∃ (∃∃ (0ℰ ; 1ℰ ; 2ℰ ; 3ℰ)) ⇒ ∃∃ 2ℰ
+    -- assert : φ.substEvar 1 ⊥ = ∃∃ (∃∃ (0ℰ ; ⊥)) ⇒ ∃∃ ⊥
+    def ψ : Pattern Empty := ∃∃ 1ℰ ⇒ ∃∃ 2ℰ
+
+    #reduce φ.substEvar' 0 ψ
+    #reduce φ.substEvar 0 ψ   
+    #reduce φ.instantiateEvar ψ  
+
+    assert : φ.substEvar' 0 ψ = φ.instantiateEvar ψ
+    #reduce ⇑ᵉ(φ.instantiateEvar 0ℰ)
+    #reduce ((⇑ᵉφ).instantiateEvar 0ℰ)
+    #reduce φ
+  end Test1
