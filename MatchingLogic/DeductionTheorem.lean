@@ -106,7 +106,7 @@ match prf with
     let l₅' : Γ ⊢ ⌈∼ψ⌉ ⋁ ∼⌈∼ψ⌉ ⇒ (χ₁ ⇒ χ₂ ⋁ ⌈∼ψ⌉) := disjIntroAtHyp l₃' l₄' 
     let l₆' : Γ ⊢ χ₁ ⇒ χ₂ ⋁ ⌈∼ψ⌉ := modusPonens l₁' l₅' 
     l₆'
-  let l₃_aux := @ctxImplDefined _ _ Γ (∼ψ) (AppContext.left c .CtxDefined) _
+  let l₃_aux := @ctxImplDefined _ _ Γ (∼ψ) (AppContext.left c .CtxDefined) 
   let l₃ : Γ ⊢ c ; ⌈∼ψ⌉ ⇒ ⌈∼ψ⌉ := l₃_aux
   let l₄ : Γ ⊢ c ; χ₁ ⇒ c ; (χ₂ ⋁ ⌈∼ψ⌉) := framingRight l₂  
   let l₅ : Γ ⊢ c ; χ₁ ⇒ c ; χ₂ ⋁ c ; ⌈∼ψ⌉ := syllogism l₄ propagationDisjLeft 
@@ -140,7 +140,7 @@ match prf with
     let l₅' : Γ ⊢ ⌈∼ψ⌉ ⋁ ∼⌈∼ψ⌉ ⇒ (χ₁ ⇒ χ₂ ⋁ ⌈∼ψ⌉) := disjIntroAtHyp l₃' l₄' 
     let l₆' : Γ ⊢ χ₁ ⇒ χ₂ ⋁ ⌈∼ψ⌉ := modusPonens l₁' l₅' 
     l₆'
-  let l₃_aux := @ctxImplDefined _ _ Γ (∼ψ) (AppContext.right c .CtxDefined) _
+  let l₃_aux := @ctxImplDefined _ _ Γ (∼ψ) (AppContext.right c .CtxDefined) 
   let l₃ : Γ ⊢ ⌈∼ψ⌉ ; c ⇒ ⌈∼ψ⌉ := l₃_aux
   let l₄ : Γ ⊢ χ₁ ; c ⇒ (χ₂ ⋁ ⌈∼ψ⌉) ; c := framingLeft l₂  
   let l₅ : Γ ⊢ χ₁ ; c ⇒ χ₂ ; c ⋁ ⌈∼ψ⌉ ; c := syllogism l₄ propagationDisjRight
@@ -154,7 +154,8 @@ match prf with
     l₄'
   l₈
 | @existGen _ _ χ₁ χ₂ prf => 
-  let l₁ : Γ ⊢ ⌊ψ⌋ ⇒ χ₁ ⇒ ⇑ᵉχ₂ := deductionTheorem hψ_mu hψ_exist prf (by simp [*] at * ; assumption)
+  let prf' : (⇑PᵉΓ ∪ {⇑ᵉψ}) ⊢ χ₁ ⇒ ⇑ᵉχ₂ := sorry  
+  let l₁ : ⇑Pᵉ Γ ⊢ ⇑ᵉ⌊ψ⌋ ⇒ χ₁ ⇒ ⇑ᵉχ₂ := deductionTheorem sorry sorry prf' (sorry)
   let l₂ : Γ ⊢ χ₁ ⇒ ⌊ψ⌋ ⇒ ⇑ᵉχ₂ := permuteHyps l₁
   let l₂' : Γ ⊢ χ₁ ⇒ ⇑ᵉ(⌊ψ⌋ ⇒ χ₂) := by 
     have : ⇑ᵉψ = ψ := sorry 
