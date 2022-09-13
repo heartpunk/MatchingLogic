@@ -1,0 +1,192 @@
+import MatchingLogic.Util
+import MatchingLogic.Pattern
+import MatchingLogic.Proof 
+import MatchingLogic.PrettyPrinterOptions
+
+namespace ML
+
+set_option autoImplicit false 
+
+
+structure Interpretation (𝕊 : Type) (M : Type) where 
+  evalSymb : 𝕊 → Set M 
+  evalApp : M → M → Set M 
+
+structure Valuation (M : Type) where 
+  evalEvar : ℕ → M 
+  evalSvar : ℕ → Set M 
+  
+variable {𝕊 : Type} {M : Type}
+
+def lfp { M : Type } : (Set M → Set M) → Set M := sorry 
+def raiseFunction { M : Type } (f : M → M → Set M) : Set M → Set M → Set M := 
+  fun A B m => ∃ a ∈ A, ∃ b ∈ B, f a b m
+
+@[simp]
+def Pattern.interpret (I : Interpretation 𝕊 M) (eval : Valuation M) (φ : Pattern 𝕊) : Set M :=
+match φ with 
+| evar i => { eval.evalEvar i }
+| ∃∃ φ => fun m => ∃ a : M, φ.interpret I ⟨(shiftSequence a eval.evalEvar), eval.evalSvar⟩ m
+| μ φ => lfp $ (fun A : Set M => φ.interpret I ⟨eval.evalEvar, (shiftSequence A eval.evalSvar)⟩)
+| φ ⇒ ψ => fun m => (φ.interpret I eval m) → (ψ.interpret I eval m)
+| symbol σ => I.evalSymb σ
+| svar i => eval.evalSvar i
+| p₁;p₂ => fun m => ∃ a ∈ (p₁.interpret I eval), ∃ b ∈ (p₂.interpret I eval), I.evalApp a b m -- bypass the explicit use of `raiseFunction`, maybe is easier
+| ⊥ => fun _ => False
+
+/-- 
+  Notation for `Pattern.interpret` which purposefully hides all the other parameters beyond the pattern
+  (like the interpretation, variable valuation, etc.) as in most cases those are fixed and only obscure the view. 
+  The notation is never to be typed; it is just for printing purposes. 
+  Use `set_option pp_interpret_hiding false` to disable this pretty printing.   
+-/
+notation "∥" φ "∥" => _ 
+open Lean PrettyPrinter Delaborator SubExpr in 
+@[delab app.ML.Pattern.interpret] 
+def delabInterpret : Delab := do 
+  let e ← getExpr 
+  guard $ e.getAppNumArgs == 6 -- careful: `Pattern.interpret` has actually `6` arguments, because `Set M` means `M → Prop`.
+  let ppInterpretHiding ← getBoolOption Pattern.pp_interpret_hiding.name
+  guard ppInterpretHiding 
+  let pattern ← withAppFn $ withAppArg delab --the second last argument 
+  `(∥$pattern∥)
+
+variable (φ : Pattern Empty)
+
+def Valuation.satifies (I : Interpretation 𝕊 M) (eval : Valuation M) : Pattern 𝕊 → Prop := 
+  fun φ => ∀ m : M, φ.interpret I eval m
+
+notation I "_at_" eval "⊧ᴵ" φ => Valuation.satifies I eval φ
+
+@[simp]
+def Interpretation.satisfies (I : Interpretation 𝕊 M) : Pattern 𝕊 → Prop :=
+  fun φ => ∀ eval : Valuation M, I _at_ eval ⊧ᴵ φ
+
+infix:(arrow_precedence + 1) " ⊧ᴵ " => Interpretation.satisfies
+
+@[simp]
+def Interpretation.satisfiesAll (I : Interpretation 𝕊 M) : Premises 𝕊 → Prop := 
+  fun Γ => ∀ γ ∈ Γ, I ⊧ᴵ γ
+
+infix:(arrow_precedence + 1) " ⊧ᴵP " => Interpretation.satisfiesAll
+
+-- todo: better names 
+
+@[simp]
+def entails (Γ : Premises 𝕊) (φ : Pattern 𝕊) : Prop := 
+  ∀ {M : Type} [Inhabited M] {I : Interpretation 𝕊 M}, I ⊧ᴵP Γ → I ⊧ᴵ φ
+
+infix:(arrow_precedence + 1) " ⊧ " => entails 
+
+attribute [simp] or_def_imp_neg in
+section 
+
+  variable {Γ : Premises 𝕊} {φ ψ : Pattern 𝕊} {M : Type} {I : Interpretation 𝕊 M} {e : Valuation M}
+
+  set_option Pattern.pp_interpret_hiding true  
+
+  @[simp] 
+  theorem interpret_bottom : ∀ {m : M}, ⊥.interpret I e m ↔ False := by simp
+
+  
+  @[simp]
+  theorem interpret_neg : ∀ {m : M}, (∼φ).interpret I e m ↔ ¬φ.interpret I e m := by 
+    intros m ; apply Iff.intro <;> (intros h ; simpa)
+
+  @[simp]
+  theorem interpret_impl : ∀ {m : M}, (φ ⇒ ψ).interpret I e m ↔ (φ.interpret I e m → ψ.interpret I e m) := by simp
+
+  @[simp]
+  theorem interpret_disj: ∀ {m : M}, (φ ⋁ ψ).interpret I e m ↔ φ.interpret I e m ∨ ψ.interpret I e m := by 
+    intros m
+    apply Iff.intro <;> intros h 
+    . simpa 
+    . rw [or_def_imp_neg] at h
+      exact h
+
+  -- all these kind of trivialities were very easy to solve Lean 3
+  @[simp]
+  theorem interpret_conj : ∀ {m : M}, (φ ⋀ ψ).interpret I e m ↔ φ.interpret I e m ∧ ψ.interpret I e m := sorry  
+
+  theorem weakening_disj_sound : Γ ⊧ φ ⇒ φ ⋁ ψ := by 
+    intros _ _ _ _ _ _ _
+    simp [*]
+
+  theorem contraction_disj_sound : Γ ⊧ φ ⋁ φ ⇒ φ := by 
+    intros _ _ _ _ _ _ h 
+    rw [interpret_disj] at h 
+    cases h <;> assumption 
+  
+  theorem permutation_disj_sound : Γ ⊧ φ ⋁ ψ ⇒ ψ ⋁ φ := by 
+    intros _ _ _ _ _ _ h 
+    rw [interpret_disj]  
+    rwa [interpret_disj, Or.comm] at h
+    
+  theorem modus_ponens_sound : Γ ⊧ φ → Γ ⊧ φ ⇒ ψ → Γ ⊧ ψ := by 
+    intros h₁ h₂ M _ I hΓ e m 
+    specialize h₁ hΓ e m 
+    specialize h₂ hΓ e m 
+    rw [interpret_impl] at h₂
+    exact h₂ h₁
+
+  set_option Pattern.pp_interpret_hiding false in 
+  theorem framing_right_sound {χ} : Γ ⊧ φ ⇒ ψ → Γ ⊧ χ ; φ ⇒ χ ; ψ := by 
+    intros h 
+    intros M _ I hΓ e m hφ
+    dsimp at hφ ⊢
+    cases hφ with | _ a ha => 
+    cases ha with | _ ha hb => 
+    cases hb with | _ b hb => 
+    skip
+    cases hb with | _ hb happ => 
+    use a 
+    apply And.intro 
+    . exact ha 
+    . use b 
+      dsimp at h 
+      specialize h hΓ e b
+      rw [interpret_impl] at h
+      exact ⟨h hb, happ⟩
+
+
+
+
+    
+
+end 
+
+
+
+theorem Proof.soundness {Γ : Premises 𝕊} {φ : Pattern 𝕊} : Γ ⊢ φ → Γ ⊧ φ 
+| premise _ => sorry 
+| weakeningDisj => weakening_disj_sound 
+| weakeningConj => sorry 
+| contractionDisj => contraction_disj_sound 
+| contractionConj => sorry 
+| permutationDisj => permutation_disj_sound 
+| permutationConj => sorry 
+| exFalso => sorry 
+| excluddedMiddle => sorry 
+| modusPonens prf₁ prf₂ => modus_ponens_sound prf₁.soundness prf₂.soundness 
+| syllogism prf₁ prf₂ => sorry 
+| importation prf => sorry 
+| exportation prf => sorry 
+| expansion prf => sorry 
+| existQuan => sorry 
+| @existGen _ Γ φ' φ'' prf => sorry 
+| univQuan => sorry 
+| univGen prf => sorry 
+| existence => sorry 
+| singleton => sorry 
+| propagationBottomLeft => sorry 
+| propagationBottomRight => sorry 
+| propagationDisjLeft => sorry 
+| propagationDisjRight => sorry 
+| propagationExistLeft => sorry 
+| propagationExistRight => sorry 
+-- | framing prf => sorry 
+| framingLeft prf => sorry  
+| framingRight prf => framing_right_sound prf.soundness 
+| substitution prf => sorry 
+| prefixpoint => sorry 
+| knasterTarski prf => sorry 

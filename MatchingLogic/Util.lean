@@ -31,3 +31,19 @@ macro "arrow_precedence" : prec => `(24)
 
 attribute [simp] not_or
 attribute [simp] Nat.not_lt_zero 
+
+def shiftSequence {α : Type} (a : α) (f : ℕ → α) : ℕ → α 
+| 0 => a  
+| n + 1 => f n
+
+theorem or_def_imp_neg {p q : Prop} : p ∨ q ↔ (¬p → q) := by 
+  apply Iff.intro
+  . intros h h' 
+    cases h with 
+    | inl h'' => exact False.elim (h' h'')
+    | inr _ => assumption
+  . intros h 
+    have := Classical.em p 
+    cases this with 
+    | inl h' => exact .inl h'
+    | inr h' => exact .inr (h h')
