@@ -16,8 +16,6 @@ namespace ML.Pattern
   let arg ← withAppArg delab 
   `(∃∃ $arg)
 
-#check @Pattern.shiftEvar
-#check Syntax.mkNumLit "1"
 
 -- @[delab app.ML.Pattern.shiftEvar] def delabShiftEvar : Delab := do 
 --   let e ← getExpr 
@@ -32,8 +30,3 @@ namespace ML.Pattern
 --     `(⇑ᵉ₁$pattern)
 --   else
 --     `(⇑ᵉ$pattern $place $cutoff)
-
-
-variable (φ : Pattern Empty)
-
-#check φ.shiftEvar 1 0

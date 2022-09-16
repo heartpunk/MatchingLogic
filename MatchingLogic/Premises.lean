@@ -17,9 +17,3 @@ variable {𝕊 : Type}
 @[simp]
 def map (f : Pattern 𝕊 → Pattern 𝕊) : Premises 𝕊 → Premises 𝕊 := Set.image f
 
-@[simp]
-def shiftEvar (Γ : Premises 𝕊) (place : ℕ := 1) (cutoff : ℕ := 0): Premises 𝕊 := 
-  Γ.map $ Pattern.shiftEvar (place := place) (cutoff := cutoff)
-
-/-- Notation for `Premises.shiftEvar` -/
-prefix:max "⇑Pᵉ" => Premises.shiftEvar

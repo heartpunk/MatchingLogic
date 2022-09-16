@@ -5,4 +5,4 @@ import MatchingLogic.Proof
 import MatchingLogic.WellFormed
 import MatchingLogic.Definedness 
 import MatchingLogic.DeductionTheorem
-import MatchingLogic.Semantics
+import MatchingLogic.Soundness

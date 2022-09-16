@@ -1,4 +1,4 @@
-import MatchingLogic.Util
+import MatchingLogic.EVar
 
 set_option autoImplicit false
 
@@ -31,9 +31,9 @@ namespace ML
 -/
 inductive Pattern (𝕊 : Type) where
 | /-- `Pattern.evar i` is a element variable with de Bruijn index `i`. -/
-  evar : ℕ → Pattern 𝕊 
+  evar : EVar → Pattern 𝕊 
 | /-- `Pattern.svar i` is a set variable with de Bruijn index `i`. -/
-  svar : ℕ → Pattern 𝕊 
+  svar : SVar → Pattern 𝕊 
 | /-- `Pattern.bottom` represents logical falsehood. -/
   bottom : Pattern 𝕊 
 | /-- `Pattern.symbol σ` is the pattern over signature `𝕊` constructed from a symbol `σ`, where `σ : 𝕊` -/
@@ -44,10 +44,10 @@ inductive Pattern (𝕊 : Type) where
   implication : Pattern 𝕊 → Pattern 𝕊 → Pattern 𝕊 
 | /-- `Pattern.existential φ` represents to existential quantification on pattern `φ` 
   (where, as usual, the variable becoming bound is the free `evar` with de Bruijn index in `φ`)-/
-  existential : Pattern 𝕊 → Pattern 𝕊 
+  existential : EVar → Pattern 𝕊 → Pattern 𝕊 
 | /-- `Pattern.mu φ` represents to existential quantification on pattern `φ` 
   (where, as usual, the variable becoming bound is the free `svar` with de Bruijn index in `φ`)-/
-  mu : Pattern 𝕊 → Pattern 𝕊 
+  mu : SVar → Pattern 𝕊 → Pattern 𝕊 
 deriving DecidableEq, Inhabited
 
 namespace Pattern
@@ -66,16 +66,16 @@ section NotationsAndAbbreviations
   infixl:70 " ; " => application
 
   /-- Notation for `Pattern.existential -/
-  notation "∃∃ " => existential 
+  notation "∃∃" => existential
 
   /-- Notation for `Pattern.mu` -/
-  prefix:72 "μ " => mu
+  notation "μ " => mu
 
-  /-- Notation for `Pattern.evar i` -/
-  notation:max index "ℰ" => evar index 
+  -- /-- Notation for `Pattern.evar i` -/
+  -- notation:max index "ℰ" => evar index 
 
-  /-- Notation for `Pattern.svar i` -/
-  notation:max index "𝒮" => svar index
+  -- /-- Notation for `Pattern.svar i` -/
+  -- notation:max index "𝒮" => svar index
 
   /-- Negation of a pattern. -/
   def negation := φ ⇒ ⊥
@@ -102,9 +102,13 @@ section NotationsAndAbbreviations
   infix:50 " ⇔ " => equivalence
 
   /-- Universal quantification over a pattern. -/
-  def universal := ∼(∃∃ (∼φ))
+  def universal (x : EVar) (φ : Pattern 𝕊) := ∼(∃∃ x (∼φ))
   /-- Notation for `Pattern.universal` -/
   notation "∀∀ " => universal
+
+  instance : Coe EVar (Pattern 𝕊) := ⟨evar⟩
+
+  instance : Coe SVar (Pattern 𝕊) := ⟨svar⟩
 
 end NotationsAndAbbreviations
 
@@ -113,114 +117,93 @@ section
 
   variable {𝕊 : Type}
 
+  @[simp]
+  def evars : Pattern 𝕊 → List EVar 
+  | evar x => [x]
+  | svar _ => []
+  | ∃∃ _ φ => φ.evars  
+  | μ _ φ => φ.evars 
+  | φ ⇒ ψ | φ ; ψ => φ.evars ++ ψ.evars 
+  | _ => [] 
+
+  @[simp]
+  def freeEvars : Pattern 𝕊 → List EVar 
+  | evar x => [x]
+  | svar _ => []
+  | ∃∃ x φ => φ.freeEvars.remove x 
+  | μ _ φ => φ.freeEvars 
+  | φ ⇒ ψ | φ ; ψ => φ.freeEvars ++ ψ.freeEvars 
+  | _ => [] 
+
+  @[simp]
+  def isFreeEvar (φ : Pattern 𝕊) (x : EVar) : Bool :=
+  match φ with 
+  | evar y => if x = y then true else false 
+  | svar _ => false 
+  | ∃∃ y φ => if x = y then false else φ.isFreeEvar x 
+  | μ _ φ => φ.isFreeEvar x
+  | φ ⇒ ψ | φ ; ψ => φ.isFreeEvar x ∨ ψ.isFreeEvar x 
+  | _ => false
+
+  instance {φ : Pattern Empty} {x : EVar} : Decidable (isFreeEvar φ x) := inferInstance
+
+  @[simp]
+  theorem not_free_evar_exist (φ : Pattern 𝕊) (x : EVar) : ¬(∃∃ x φ).isFreeEvar x := by 
+    intros h 
+    induction φ <;> simp at h  
+
+  @[simp]
+  def freeSvars : Pattern 𝕊 → List SVar 
+  | evar _ => []
+  | svar X => [X]
+  | ∃∃ _ φ => φ.freeSvars 
+  | μ X φ => φ.freeSvars.remove X
+  | φ ⇒ ψ | φ ; ψ => φ.freeSvars ++ ψ.freeSvars 
+  | _ => [] 
+
+  @[simp]
+  def getFreshEvar : Pattern 𝕊 → EVar 
+  | φ => .getFresh φ.evars 
+
+  @[simp]
+  def existClosed : Pattern 𝕊 → Bool 
+  | φ => φ.freeEvars.isEmpty
+
+  @[simp]
+  def muClosed : Pattern 𝕊 → Bool 
+  | φ => φ.freeSvars.isEmpty
+
   /-- Returns the number of `μ`'s present in a pattern. -/
   @[simp]
   def muCount : Pattern 𝕊 → ℕ 
-  | μ φ => φ.muCount + 1
+  | μ _ φ => φ.muCount + 1
   | φ ; ψ | φ ⇒ ψ => φ.muCount + ψ.muCount 
-  | ∃∃ φ => φ.muCount 
+  | ∃∃ _ φ => φ.muCount 
   | _ => 0
 
   /-- Returns the number of `∃`'s present in a pattern. -/
   @[simp]
   def existCount : Pattern 𝕊 → ℕ 
-  | ∃∃ φ => φ.existCount + 1
+  | ∃∃ _ φ => φ.existCount + 1
   | φ;ψ | φ ⇒ ψ => φ.existCount + ψ.existCount 
-  | μ φ => φ.existCount 
+  | μ _ φ => φ.existCount 
   | _ => 0
   
   /-- Returns the highest number of nested `μ`'s in a pattern. -/
   @[simp]
   def muDepth : Pattern 𝕊 → ℕ 
-  | μ φ => φ.muDepth + 1 
+  | μ _ φ => φ.muDepth + 1 
   | φ ; ψ | φ ⇒ ψ => max φ.muDepth ψ.muDepth 
-  | ∃∃ φ => φ.muDepth 
+  | ∃∃ _ φ => φ.muDepth 
   | _ => 0
 
   /-- Returns the highest number of nested `∃`'s in a pattern. -/
   @[simp]
   def existDepth : Pattern 𝕊 → ℕ 
-  | ∃∃ φ => φ.existDepth + 1 
+  | ∃∃ _ φ => φ.existDepth + 1 
   | φ ; ψ | φ ⇒ ψ => max φ.existDepth ψ.existDepth 
-  | μ φ => φ.existDepth 
+  | μ _ φ => φ.existDepth 
   | _ => 0
-
-  -- /-- Returns the list of all set variables occurring in a pattern (ignoring scopes). -/
-  -- @[simp]
-  -- def svars : Pattern 𝕊 → List ℕ
-  -- | svar j => [j]
-  -- | φ ; ψ => φ.svars ++ ψ.svars
-  -- | φ ⇒ ψ => φ.svars ++ ψ.svars 
-  -- | μ φ => φ.svars 
-  -- | ∃∃ φ => φ.svars 
-  -- | _ => []
-
-  -- /-- Returns the list of all element variables occurring in a pattern (ignoring scopes). -/
-  -- @[simp]
-  -- def evars : Pattern 𝕊 → List ℕ
-  -- | evar j => [j]
-  -- | φ ; ψ => φ.evars ++ ψ.evars
-  -- | φ ⇒ ψ => φ.evars ++ ψ.evars 
-  -- | μ φ => φ.evars 
-  -- | ∃∃ φ => φ.evars 
-  -- | _ => []
-
-  -- /-- Returns the highest set variable occurring in a pattern. -/
-  -- @[simp]
-  -- def maxSvar : Pattern 𝕊 → Option ℕ := List.maximum? ∘ svars
-  
-  -- /-- Returns the highest element variable occurring in a pattern. -/
-  -- @[simp]
-  -- def maxEvar : Pattern 𝕊 → Option ℕ := List.maximum? ∘ evars
-
-  -- This should be an easy result but tedious. We need some linear arithmetic automation.
-  example {𝕊} (φ : Pattern 𝕊) : φ.muDepth < φ.muCount := sorry 
 
 end 
 
-
-/-
-  In this section we define a conversion from de Bruijn patterns to named pattern. 
-  It is only intended to be used didactically to understand de Bruijn indices. 
-  It won't be used in any further 
--/
-section ConvertingToNamedRepresentation
-
-  /-- Determines the names of the free variables when converting from de Bruijn to named representation. -/
-  abbrev NamingContext := List String  
-
-  /-- 
-    Given a `NamingContext`, returns a name not present in it.
-    **DUMMY IMPLEMENTATION**, does not yet satisfy spec.
-  -/
-  def NamingContext.generateFresh : NamingContext → String 
-  | ctx => "x" ++ toString ctx.length 
-
-  /--
-    Inserts a fresh name at the head of a `NamingContext`.
-  -/
-  def NamingContext.shift : NamingContext → NamingContext
-  | ctx => ctx.generateFresh :: ctx
-
-  -- might be useful when printing patterns over the empty signature
-  instance : ToString Empty := ⟨Empty.rec⟩
-
-  /-- 
-    Converts a pattern into a representation with named variables.
-    Needs two `NamingContext`'s (i.e. `List String`'s) in order to determine 
-    names for the free variables. 
-    
-    Names for bound variable are dummy-generated.
-  -/
-  def printWithNames {𝕊 : Type} [ToString 𝕊] (ctxEvar : NamingContext) (ctxSvar : NamingContext) : 
-    Pattern 𝕊 → String
-  | svar i => ctxSvar.get! i 
-  | evar i => ctxEvar.get! i 
-  | μ φ => "(μ " ++ ctxSvar.shift.get! 0 ++ ". " ++ (φ.printWithNames ctxEvar ctxSvar.shift) ++ ")"
-  | ∃∃ φ => "(∃∃" ++ ctxEvar.shift.get! 0 ++ ". " ++ (φ.printWithNames ctxEvar.shift ctxSvar) ++ ")"
-  | φ ; ψ => "(" ++ φ.printWithNames ctxEvar ctxSvar ++ " " ++ ψ.printWithNames ctxEvar ctxSvar ++ ")"
-  | φ ⇒ ψ => "(" ++ φ.printWithNames ctxEvar ctxSvar ++ " ⇒ " ++ ψ.printWithNames ctxEvar ctxSvar ++ ")"
-  | symbol σ => toString σ
-  | ⊥ => "⊥"
-
-end ConvertingToNamedRepresentation

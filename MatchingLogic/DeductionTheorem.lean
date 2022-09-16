@@ -153,26 +153,26 @@ match prf with
     let l₄' : Γ ⊢ ⌊ψ⌋ ⇒ χ₁ ; c ⇒ χ₂ ; c := l₃'
     l₄'
   l₈
-| @existGen _ _ χ₁ χ₂ prf => 
-  let prf' : (⇑PᵉΓ ∪ {⇑ᵉψ}) ⊢ χ₁ ⇒ ⇑ᵉχ₂ := sorry  
-  let l₁ : ⇑Pᵉ Γ ⊢ ⇑ᵉ⌊ψ⌋ ⇒ χ₁ ⇒ ⇑ᵉχ₂ := deductionTheorem sorry sorry prf' (sorry)
-  let l₂ : Γ ⊢ χ₁ ⇒ ⌊ψ⌋ ⇒ ⇑ᵉχ₂ := permuteHyps l₁
-  let l₂' : Γ ⊢ χ₁ ⇒ ⇑ᵉ(⌊ψ⌋ ⇒ χ₂) := by 
-    have : ⇑ᵉψ = ψ := sorry 
-    rw [←this] at l₂
-    sorry -- easy
-  let l₃ := existGen l₂'
-  let l₄ := permuteHyps l₃
-  l₄  
+| existGen _ prf => sorry
+  -- let prf' : (⇑PᵉΓ ∪ {⇑ᵉψ}) ⊢ χ₁ ⇒ ⇑ᵉχ₂ := sorry  
+  -- let l₁ : ⇑Pᵉ Γ ⊢ ⇑ᵉ⌊ψ⌋ ⇒ χ₁ ⇒ ⇑ᵉχ₂ := deductionTheorem sorry sorry prf' (sorry)
+  -- let l₂ : Γ ⊢ χ₁ ⇒ ⌊ψ⌋ ⇒ ⇑ᵉχ₂ := permuteHyps l₁
+  -- let l₂' : Γ ⊢ χ₁ ⇒ ⇑ᵉ(⌊ψ⌋ ⇒ χ₂) := by 
+  --   have : ⇑ᵉψ = ψ := sorry 
+  --   rw [←this] at l₂
+  --   sorry -- easy
+  -- let l₃ := existGen l₂'
+  -- let l₄ := permuteHyps l₃
+  -- l₄  
 | knasterTarski prf => False.elim (by simp at no_kt)
-| @substitution _ _ χ₁ χ₂ j prf => 
-  let l₁ := deductionTheorem hψ_mu hψ_exist prf (by simp [*] at * ; assumption)
-  let l₂ : Γ ⊢ (⌊ψ⌋ ⇒ χ₁).substSvar j χ₂ := @substitution _ _ _ _ j l₁
-  have : (⌊ψ⌋ ⇒ χ₁).substSvar j χ₂ = ⌊ψ⌋.substSvar j χ₂ ⇒ χ₁.substSvar j χ₂ := by rfl
-  let l₃ := this ▸ l₂ 
-  have : ⌊ψ⌋.substSvar j χ₂ = ⌊ψ⌋ := by
-    have : ⌊ψ⌋.muClosed := by dsimp at hψ_mu hψ_exist ; simp [hψ_mu]
-    exact Pattern.subst_neg_free_occ ⌊ψ⌋ χ₂ j (this j)
-  let l₄ := this ▸ l₃
-  l₄
+| @substitution _ _ χ₁ χ₂ j prf => sorry 
+  -- let l₁ := deductionTheorem hψ_mu hψ_exist prf (by simp [*] at * ; assumption)
+  -- let l₂ : Γ ⊢ (⌊ψ⌋ ⇒ χ₁).substSvar j χ₂ := @substitution _ _ _ _ j l₁
+  -- have : (⌊ψ⌋ ⇒ χ₁).substSvar j χ₂ = ⌊ψ⌋.substSvar j χ₂ ⇒ χ₁.substSvar j χ₂ := by rfl
+  -- let l₃ := this ▸ l₂ 
+  -- have : ⌊ψ⌋.substSvar j χ₂ = ⌊ψ⌋ := by
+  --   have : ⌊ψ⌋.muClosed := by dsimp at hψ_mu hψ_exist ; simp [hψ_mu]
+  --   exact Pattern.subst_neg_free_occ ⌊ψ⌋ χ₂ j (this j)
+  -- let l₄ := this ▸ l₃
+  -- l₄
 | _ => sorry 

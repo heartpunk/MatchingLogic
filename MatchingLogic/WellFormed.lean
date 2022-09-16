@@ -13,20 +13,20 @@ namespace ML.Pattern
 -/
 mutual 
   @[simp] 
-  def hasPositiveOcc {𝕊} (φ : Pattern 𝕊) (i : ℕ) : Bool :=
+  def hasPositiveOcc {𝕊} (φ : Pattern 𝕊) (X : SVar) : Bool :=
   match φ with 
-  | φ ⇒ ψ => φ.hasNegativeOcc i ∨ ψ.hasPositiveOcc i
-  | svar j => if j = i then true else false 
-  | φ ; ψ => φ.hasPositiveOcc i ∨ ψ.hasPositiveOcc i
-  | μ φ | ∃∃ φ => φ.hasPositiveOcc i 
+  | φ ⇒ ψ => φ.hasNegativeOcc X ∨ ψ.hasPositiveOcc X
+  | svar Y => if X = Y then true else false 
+  | φ ; ψ => φ.hasPositiveOcc X ∨ ψ.hasPositiveOcc X
+  | μ _ φ | ∃∃ _ φ => φ.hasPositiveOcc X 
   | _ => false 
 
   @[simp] 
-  def hasNegativeOcc {𝕊} (φ : Pattern 𝕊) (i : ℕ) : Bool :=
+  def hasNegativeOcc {𝕊} (φ : Pattern 𝕊) (X : SVar) : Bool :=
   match φ with 
-  | φ ⇒ ψ => φ.hasPositiveOcc i ∨ ψ.hasNegativeOcc i 
-  | φ ; ψ => φ.hasNegativeOcc i ∨ ψ.hasNegativeOcc i
-  | μ φ | ∃∃ φ => φ.hasNegativeOcc i
+  | φ ⇒ ψ => φ.hasPositiveOcc X ∨ ψ.hasNegativeOcc X 
+  | φ ; ψ => φ.hasNegativeOcc X ∨ ψ.hasNegativeOcc X
+  | μ _ φ | ∃∃ _ φ => φ.hasNegativeOcc X
   | _ => false
 end 
 
@@ -34,58 +34,58 @@ end
   Inductive definition of well formedness. 
   A pattern is well formed iff no bound set variable occurs under an odd number of implications.
 -/
-inductive WellFormed {𝕊} : ∀ (φ : Pattern 𝕊) (depth : Nat := 0), Prop where 
-| mu {φ} {depth} : WellFormed φ (depth + 1) → ¬φ.hasNegativeOcc depth → WellFormed (μ φ) depth
-| implication {φ ψ} {depth} : WellFormed φ depth → WellFormed ψ depth → WellFormed (φ ⇒ ψ) depth 
-| application {φ ψ} {depth} : WellFormed φ depth → WellFormed ψ depth → WellFormed (φ ; ψ) depth 
-| existential {φ} {depth} : WellFormed φ depth → WellFormed (∃∃ φ) depth 
-| bottom {depth} : WellFormed ⊥ depth
-| svar {i} {depth} : WellFormed (svar i) depth 
-| evar {i} {depth} : WellFormed (evar i) depth
-| symbol {σ} {depth} : WellFormed (symbol σ) depth
+inductive WellFormed {𝕊} : Pattern 𝕊 → Prop where 
+| mu {X} {φ} : WellFormed φ → ¬φ.hasNegativeOcc X → WellFormed (μ X φ) 
+| implication {φ ψ} : WellFormed φ → WellFormed ψ → WellFormed (φ ⇒ ψ) 
+| application {φ ψ} : WellFormed φ → WellFormed ψ → WellFormed (φ ; ψ) 
+| existential {x} {φ} : WellFormed φ → WellFormed (∃∃ x φ) 
+| bottom : WellFormed ⊥
+| svar {i} : WellFormed (svar i) 
+| evar {i} : WellFormed (evar i)
+| symbol {σ} : WellFormed (symbol σ)
 
 /-
   Compute if a pattern is well formed, as a decision procedure for `WellFormed`
 -/
 @[simp]
-def wellFormed {𝕊} (φ : Pattern 𝕊) (depth : ℕ := 0) : Bool := 
+def wellFormed {𝕊} (φ : Pattern 𝕊) : Bool := 
 match φ with 
-| μ φ => φ.wellFormed (depth + 1) ∧ ¬φ.hasNegativeOcc depth 
-| φ ; ψ | φ ⇒ ψ => φ.wellFormed depth ∧ ψ.wellFormed depth
-| ∃∃ φ => φ.wellFormed depth
+| μ X φ => φ.wellFormed ∧ ¬φ.hasNegativeOcc X 
+| φ ; ψ | φ ⇒ ψ => φ.wellFormed ∧ ψ.wellFormed
+| ∃∃ x φ => φ.wellFormed 
 | _ => true  
 
 /-
   TODO: Prove the compatibility between `WellFormed` and `wellFormed`.
 -/
-theorem wf_equivalent {𝕊} {φ : Pattern 𝕊} {depth : ℕ} : φ.WellFormed depth ↔ φ.wellFormed depth := by 
-  apply Iff.intro
-  . intros h 
-    induction h 
-    all_goals (simp [*])
-  . intros h 
-    induction φ generalizing depth with 
-    | mu φ' ih => 
-      constructor
-      . simp at h -- TODO: squeeze
-        exact ih h.1
-      . simp at h 
-        simp [*]
-    | implication ψ₁ ψ₂ ih₁ ih₂ | application ψ₁ ψ₂ ih₁ ih₂ => 
-      constructor 
-      . simp at h 
-        exact ih₁ h.1 
-      . simp at h 
-        exact ih₂ h.2
-    | existential ψ ih => 
-      constructor 
-      simp at h 
-      exact ih h 
-    | _ => constructor
+-- theorem wf_equivalent {𝕊} {φ : Pattern 𝕊} {depth : ℕ} : φ.WellFormed depth ↔ φ.wellFormed depth := by 
+--   apply Iff.intro
+--   . intros h 
+--     induction h 
+--     all_goals (simp [*])
+--   . intros h 
+--     induction φ generalizing depth with 
+--     | mu φ' ih => 
+--       constructor
+--       . simp at h -- TODO: squeeze
+--         exact ih h.1
+--       . simp at h 
+--         simp [*]
+--     | implication ψ₁ ψ₂ ih₁ ih₂ | application ψ₁ ψ₂ ih₁ ih₂ => 
+--       constructor 
+--       . simp at h 
+--         exact ih₁ h.1 
+--       . simp at h 
+--         exact ih₂ h.2
+--     | existential ψ ih => 
+--       constructor 
+--       simp at h 
+--       exact ih h 
+--     | _ => constructor
 
 
 section 
-  variable {𝕊 : Type} {φ ψ χ : Pattern 𝕊} (hφ : φ.WellFormed) (hψ : ψ.WellFormed)
+  variable {𝕊 : Type} {φ ψ χ : Pattern 𝕊} {x y : EVar} {X Y : SVar} (hφ : φ.WellFormed) (hψ : ψ.WellFormed)
 
   /--
     Like `repeat` but with an upper limit.
@@ -114,13 +114,13 @@ section
 
   theorem wf_application : WellFormed (φ ; ψ) := by autowf 
 
-  theorem wf_existential : WellFormed (∃∃ φ) := by autowf 
+  theorem wf_existential : WellFormed (∃∃ x φ) := by autowf 
 
   theorem wf_symbol {σ : 𝕊} : WellFormed (symbol σ) := by autowf 
 
-  theorem wf_evar {i : ℕ} : WellFormed (@evar 𝕊 i) := by autowf
+  theorem wf_evar : WellFormed (@evar 𝕊 x) := by autowf
 
-  theorem wf_svar {i : ℕ} : WellFormed (@svar 𝕊 i) := by autowf
+  theorem wf_svar : WellFormed (@svar 𝕊 X) := by autowf
 
   theorem wf_bottom : WellFormed (⊥ : Pattern 𝕊) := by autowf
   
@@ -132,15 +132,15 @@ end
 /-
   Sanity checks
 -/
-namespace Hidden 
-  def φ₀ : Pattern Empty := μ 0𝒮 
-  def φ₁ : Pattern Empty := μ (0𝒮 ⇒ ⊥)
-  def φ₂ : Pattern Empty := (μ (0𝒮 ⇒ ⊥)) ⇒ ⊥
-  def φ₃ : Pattern Empty := μ (μ (1𝒮 ⇒ 0𝒮))
+-- namespace Hidden 
+--   def φ₀ : Pattern Empty := μ 0𝒮 
+--   def φ₁ : Pattern Empty := μ (0𝒮 ⇒ ⊥)
+--   def φ₂ : Pattern Empty := (μ (0𝒮 ⇒ ⊥)) ⇒ ⊥
+--   def φ₃ : Pattern Empty := μ (μ (1𝒮 ⇒ 0𝒮))
 
-  assert : φ₀.wellFormed = true
-  assert : φ₁.wellFormed = false 
-  assert : φ₂.wellFormed = false  
-  assert : φ₃.wellFormed = false 
-end Hidden 
+--   assert : φ₀.wellFormed = true
+--   assert : φ₁.wellFormed = false 
+--   assert : φ₂.wellFormed = false  
+--   assert : φ₃.wellFormed = false 
+-- end Hidden 
 

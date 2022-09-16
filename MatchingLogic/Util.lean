@@ -47,3 +47,4 @@ theorem or_def_imp_neg {p q : Prop} : p ∨ q ↔ (¬p → q) := by
     cases this with 
     | inl h' => exact .inl h'
     | inr h' => exact .inr (h h')
+

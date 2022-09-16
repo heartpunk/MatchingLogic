@@ -3,7 +3,7 @@ import MatchingLogic.Substitution
 import MatchingLogic.WellFormed
 import MatchingLogic.AppContext
 import MatchingLogic.Premises
-import MatchingLogic.PrettyPrinterPattern
+-- import MatchingLogic.PrettyPrinterPattern
 
 set_option autoImplicit false
 
@@ -36,29 +36,29 @@ inductive Proof {𝕊 : Type} : Premises 𝕊 → Pattern 𝕊 → Type
 -- FOL 
 -- **WARNING:** the existential rule is probably unsound as it stands. 
 -- We need to figure out how to properly do it. 
-| existQuan {Γ} {φ} {i} : Proof Γ (φ[.evar i]ᵉ ⇒ ∃∃ φ)
-| existGen {Γ} {φ ψ} : Proof (⇑PᵉΓ) (φ ⇒ ⇑ᵉψ) → Proof Γ ((∃∃ φ) ⇒ ψ)
+| existQuan {Γ} {φ} {x y} : Proof Γ (φ.substEvar x (.evar y) ⇒ ∃∃ x φ)
+| existGen {Γ} {φ ψ} {x} (not_fv : ¬ψ.isFreeEvar x) : Proof (Γ) (φ ⇒ ψ) → Proof Γ ((∃∃ x φ) ⇒ ψ)
 -- it should probably be formulated as:
 -- **WARNING:** the universal axiom and rule are **wrong**. 
 -- We will fix them after fixing the existential counterparts, as their analogous.
-| univQuan {Γ} {φ} {i} : Proof Γ $ ∀∀ φ ⇒ φ.substEvar 0 (.evar i)
-| univGen {Γ} {φ ψ} : Proof Γ (ψ.shiftEvar ⇒ φ) → Proof Γ (ψ ⇒ (∀∀ φ))
+| univQuan {Γ} {φ : Pattern 𝕊} {x y} : Proof Γ $ ∀∀ x φ ⇒ φ.substEvar x (.evar y)
+| univGen {Γ} {φ ψ} {x} (not_fv : ¬φ.isFreeEvar x) : Proof Γ (ψ ⇒ φ) → Proof Γ (ψ ⇒ (∀∀ x φ))
 -- Technical rules 
-| existence {Γ} : Proof Γ $ ∃∃ (0ℰ) 
-| singleton {Γ} {C₁ C₂ : AppContext 𝕊} {i : ℕ} {φ} : Proof Γ $ ∼((C₁.insert $ .evar i ⋀ φ) ⋀ (C₂.insert $ .evar i ⋀ ∼φ))
+| existence {Γ} {x} : Proof Γ $ ∃∃ x (.evar x) 
+| singleton {Γ} {C₁ C₂ : AppContext 𝕊} {x : EVar} {φ} : Proof Γ $ ∼((C₁.insert $ .evar x ⋀ φ) ⋀ (C₂.insert $ .evar x ⋀ ∼φ))
 -- Frame reasoning
 | propagationBottomLeft {Γ} {c} : Proof Γ $ c ; ⊥ ⇒ ⊥ 
 | propagationBottomRight {Γ} {c} : Proof Γ $ ⊥ ; c ⇒ ⊥ 
 | propagationDisjLeft {Γ} {φ ψ} {c} : Proof Γ $ (c ; (φ ⋁ ψ)) ⇒ (c ; φ) ⋁ (c ; ψ) 
 | propagationDisjRight {Γ} {φ ψ} {c} : Proof Γ $ ((φ ⋁ ψ) ; c) ⇒ (φ ; c) ⋁ (ψ ; c) 
-| propagationExistLeft {Γ} {φ} {c} : (Proof Γ $ c ; (∃∃ φ) ⇒ ∃∃ (⇑ᵉc ; φ))
-| propagationExistRight {Γ} {φ} {c} : (Proof Γ $ (∃∃ φ) ; c ⇒ ∃∃ (φ ; ⇑ᵉc))
+| propagationExistLeft {Γ} {φ} {x} {c} : (Proof Γ $ c ; (∃∃ x φ) ⇒ ∃∃ x (c ; φ))
+| propagationExistRight {Γ} {φ} {x} {c} : (Proof Γ $ (∃∃ x φ) ; c ⇒ ∃∃ x (φ ; c))
 | framingLeft {Γ} {φ ψ χ : Pattern 𝕊} : Proof Γ (φ ⇒ ψ) → Proof Γ (φ ; χ ⇒ ψ ; χ) 
 | framingRight {Γ} {φ ψ χ : Pattern 𝕊} : Proof Γ (φ ⇒ ψ) → Proof Γ (χ ; φ ⇒ χ ; ψ) 
 -- Fixed point reasoning 
 | substitution {Γ} {φ} {ψ} {j} : Proof Γ φ → Proof Γ (φ.substSvar j ψ)
-| prefixpoint {Γ} {φ} : Proof Γ $ (φ.substSvar 0 (μ φ)) ⇒ μ φ
-| knasterTarski {Γ} {φ ψ} : Proof Γ ((φ.substSvar 0 ψ) ⇒ ψ) → Proof Γ (μ φ ⇒ ψ)
+| prefixpoint {Γ} {φ} {X} : Proof Γ $ (φ.substSvar X (μ X φ)) ⇒ μ X φ
+| knasterTarski {Γ} {φ ψ} {X} : Proof Γ ((φ.substSvar X ψ) ⇒ ψ) → Proof Γ (μ X φ ⇒ ψ)
 
 infix:(arrow_precedence + 1) " ⊢ " => Proof
 
@@ -84,88 +84,47 @@ match prf with
   => prf₁.usesKnasterTarski ∨ prf₂.usesKnasterTarski 
 -- Unary rules
 | importation prf | exportation prf | expansion prf 
-| existGen prf | univGen prf | framingLeft prf | framingRight prf 
+| existGen _ prf | univGen _ prf | framingLeft prf | framingRight prf 
 | substitution prf 
   => prf.usesKnasterTarski
 | knasterTarski _ => true 
 
-def shiftEvar {𝕊} {Γ : Premises 𝕊} {φ : Pattern 𝕊} (place : ℕ := 1) (cutoff : ℕ := 0) : 
-  Γ ⊢ φ → Γ.shiftEvar place cutoff ⊢ φ.shiftEvar place cutoff := sorry  
--- fun prf => match prf with 
--- | premise _ => premise $ _
--- | weakeningDisj => weakeningDisj 
--- | weakeningConj => weakeningConj
--- | contractionDisj => contractionDisj 
--- | contractionConj => contractionConj
--- | permutationDisj => permutationDisj
--- | permutationConj => permutationConj
--- | exFalso => exFalso 
--- | excluddedMiddle => excluddedMiddle
--- | modusPonens prf₁ prf₂ => modusPonens (prf₁.shiftEvar place cutoff) (prf₂.shiftEvar place cutoff)
--- | syllogism prf₁ prf₂ => syllogism (prf₁.shiftEvar place cutoff) (prf₂.shiftEvar place cutoff)
--- | importation prf => importation $ prf.shiftEvar place cutoff 
--- | exportation prf => exportation $ prf.shiftEvar place cutoff 
--- | expansion prf => expansion $ prf.shiftEvar place cutoff 
--- | existQuan => sorry
--- | @existGen _ Γ φ' φ'' prf => 
---   let prf' := prf.shiftEvar place (cutoff + 1)
---   by 
---     rw [Pattern.shift_impl_evar] at prf'
---     rw [Pattern.shift_cutoff_succ_evar] at prf'
--- | univQuan => univQuan 
--- | univGen prf => univGen $ prf.shiftEvar place cutoff
--- | existence => existence 
--- | singleton => singleton 
--- | propagationBottomLeft => propagationBottomLeft
--- | propagationBottomRight => propagationBottomRight
--- | propagationDisjLeft => propagationDisjLeft
--- | propagationDisjRight => propagationDisjRight
--- | propagationExistLeft => propagationExistLeft 
--- | propagationExistRight => propagationExistRight 
--- -- | framing prf => framing $ prf.shiftEvar place cutoff 
--- | framingLeft prf => framingLeft $ prf.shiftEvar place cutoff 
--- | framingRight prf => framingRight $ prf.shiftEvar place cutoff 
--- | substitution prf => substitution $ prf.shiftEvar place cutoff 
--- | prefixpoint => prefixpoint
--- | knasterTarski prf => knasterTarski $ prf.shiftEvar place cutoff
-
-
--- /--
---   If `Γ ⊢ φ` and `Γ ⊆ Δ`, then `Δ ⊢ φ`
--- -/  
--- def weaken {𝕊} {φ : Pattern 𝕊} {Γ Δ : Premises 𝕊} (h : Γ ⊆ Δ) : Γ ⊢ φ → Δ ⊢ φ 
--- | premise hmem => premise $ h hmem 
--- | weakeningDisj => weakeningDisj 
--- | weakeningConj => weakeningConj
--- | contractionDisj => contractionDisj 
--- | contractionConj => contractionConj
--- | permutationDisj => permutationDisj
--- | permutationConj => permutationConj
--- | exFalso => exFalso 
--- | excluddedMiddle => excluddedMiddle
--- | modusPonens prf₁ prf₂ => modusPonens (prf₁.weaken h) (prf₂.weaken h)
--- | syllogism prf₁ prf₂ => syllogism (prf₁.weaken h) (prf₂.weaken h)
--- | importation prf => importation $ prf.weaken h 
--- | exportation prf => exportation $ prf.weaken h 
--- | expansion prf => expansion $ prf.weaken h 
--- | existQuan => existQuan 
--- | existGen prf => existGen $ prf.weaken _
--- | univQuan => univQuan 
--- | univGen prf => univGen $ prf.weaken h
--- | existence => existence 
--- | singleton => singleton 
--- | propagationBottomLeft => propagationBottomLeft
--- | propagationBottomRight => propagationBottomRight
--- | propagationDisjLeft => propagationDisjLeft
--- | propagationDisjRight => propagationDisjRight
--- | propagationExistLeft => propagationExistLeft 
--- | propagationExistRight => propagationExistRight 
--- -- | framing prf => framing $ prf.weaken h 
--- | framingLeft prf => framingLeft $ prf.weaken h 
--- | framingRight prf => framingRight $ prf.weaken h 
--- | substitution prf => substitution $ prf.weaken h 
--- | prefixpoint => prefixpoint
--- | knasterTarski prf => knasterTarski $ prf.weaken h
+/--
+  If `Γ ⊢ φ` and `Γ ⊆ Δ`, then `Δ ⊢ φ`
+-/  
+def weaken {𝕊} {φ : Pattern 𝕊} {Γ Δ : Premises 𝕊} (h : Γ ⊆ Δ) : Γ ⊢ φ → Δ ⊢ φ 
+| premise hmem => premise $ h hmem 
+| weakeningDisj => weakeningDisj 
+| weakeningConj => weakeningConj
+| contractionDisj => contractionDisj 
+| contractionConj => contractionConj
+| permutationDisj => permutationDisj
+| permutationConj => permutationConj
+| exFalso => exFalso 
+| excluddedMiddle => excluddedMiddle
+| modusPonens prf₁ prf₂ => modusPonens (prf₁.weaken h) (prf₂.weaken h)
+| syllogism prf₁ prf₂ => syllogism (prf₁.weaken h) (prf₂.weaken h)
+| importation prf => importation $ prf.weaken h 
+| exportation prf => exportation $ prf.weaken h 
+| expansion prf => expansion $ prf.weaken h 
+| existQuan => existQuan 
+| existGen not_fv prf => existGen not_fv (prf.weaken h)
+| univQuan => univQuan 
+| univGen not_fv prf => univGen not_fv (prf.weaken h)
+| existence => existence 
+| singleton => singleton 
+| propagationBottomLeft => propagationBottomLeft
+| propagationBottomRight => propagationBottomRight
+| propagationDisjLeft => propagationDisjLeft
+| propagationDisjRight => propagationDisjRight
+| propagationExistLeft => propagationExistLeft 
+| propagationExistRight => propagationExistRight 
+-- | framing prf => framing $ prf.weaken h 
+| framingLeft prf => framingLeft $ prf.weaken h 
+| framingRight prf => framingRight $ prf.weaken h 
+| substitution prf => substitution $ prf.weaken h 
+| prefixpoint => prefixpoint
+| knasterTarski prf => knasterTarski $ prf.weaken h
 
 
 /-
@@ -249,6 +208,12 @@ section TheoremsAndRules
       let l₁₁ : Γ ⊢ φ ⋀ φ ⇒ ψ ⋀ χ := importation l₁₀
       syllogism contractionConj l₁₁
 
+    def conjIntroHypConcLeft : Γ ⊢ φ ⇒ ψ → Γ ⊢ φ ⋀ χ ⇒ ψ ⋀ χ := 
+      fun l₁ : Γ ⊢ φ ⇒ ψ => 
+      let l₂ : Γ ⊢ φ ⋀ χ ⇒ χ := conjElimRight
+      let l₃ : Γ ⊢ φ ⋀ χ ⇒ ψ := syllogism conjElimLeft l₁
+      conjIntroRule l₃ l₂ 
+
 
     def modusPonensExtraHyp : Γ ⊢ φ ⇒ ψ → Γ ⊢ φ ⇒ ψ ⇒ χ → Γ ⊢ φ ⇒ χ := 
       fun l₁ l₂ => syllogism (conjIntroRule implSelf l₁) (importation l₂)  
@@ -330,18 +295,24 @@ section TheoremsAndRules
 
   section FirstOrder 
 
-    variable {𝕊 : Type} {Γ : Premises 𝕊} {φ ψ χ θ : Pattern 𝕊} 
+    variable {𝕊 : Type} {Γ : Premises 𝕊} {φ ψ χ θ : Pattern 𝕊} {x y : EVar}
 
-    def existShiftImplSelf : Γ ⊢ ∃∃ ⇑ᵉφ ⇒ φ := 
-      let l₁ : ⇑PᵉΓ ⊢ ⇑ᵉφ ⇒ ⇑ᵉφ := implSelf 
-      existGen l₁
-    
-    def selfImplExistShift : Γ ⊢ φ ⇒ ∃∃ ⇑ᵉφ :=   
-      let l₁ : Γ ⊢ (⇑ᵉφ)[0ℰ]ᵉ ⇒ ∃∃ ⇑ᵉφ := existQuan
-      let l₂ : Γ ⊢ φ ⇒ ∃∃ ⇑ᵉφ := by rw [Pattern.instantiate_shift_zero_eq_self] at l₁ ; exact l₁
-      l₂
+    def implExistSelf : Γ ⊢ φ ⇒ ∃∃ x φ :=
+      let l₁ : Γ ⊢ φ[x ⇐ x]ᵉ ⇒ ∃∃ x φ := existQuan
+      by rw [Pattern.subst_var_var_eq_self_evar] at l₁ ; exact l₁
 
-    def pushConjInExist : Γ ⊢ (∃∃ φ) ⋀ ψ ⇒ ∃∃ (φ ⋀ ⇑ᵉψ) := sorry 
+    def existSelfImpl (not_fv : ¬φ.isFreeEvar x) : Γ ⊢ ∃∃ x φ ⇒ φ := 
+      let l₁ : Γ ⊢ φ ⇒ φ := implSelf
+      existGen not_fv l₁
+
+    def univGeneralization : Γ ⊢ φ → Γ ⊢ ∀∀ x φ := sorry
+
+    def pushExistInConj (not_fv : ¬ψ.isFreeEvar x): Γ ⊢ ∃∃ x (φ ⋀ ψ) ⇒ ∃∃ x φ ⋀ ψ :=
+      let l₁ : Γ ⊢ φ ⇒ ∃∃ x φ := implExistSelf
+      let l₂ : Γ ⊢ φ ⋀ ψ ⇒ ∃∃ x φ ⋀ ψ := conjIntroHypConcLeft l₁ 
+      existGen (by simp [*] at *) l₂
+
+    def pushConjInExist (not_fv : ¬ψ.isFreeEvar x) : Γ ⊢ ∃∃ x φ ⋀ ψ ⇒ ∃∃ x (φ ⋀ ψ) := sorry 
 
   end FirstOrder 
 
@@ -351,7 +322,7 @@ section TheoremsAndRules
 
   section ContextReasoning
 
-    variable {𝕊 : Type} {Γ : Premises 𝕊} {φ ψ χ θ : Pattern 𝕊} {C : AppContext 𝕊}
+    variable {𝕊 : Type} {Γ : Premises 𝕊} {φ ψ χ θ : Pattern 𝕊} {C : AppContext 𝕊} {x : EVar}
 
 
     def propagationBottom {C : AppContext 𝕊} : Γ ⊢ C[⊥] ⇒ ⊥ := 
@@ -442,64 +413,62 @@ section TheoremsAndRules
         rw [←h]
         exact disjIntroAtHyp l₄ l₄'
 
-    def propagationExist {C : AppContext 𝕊} : Γ ⊢ (C[∃∃ φ]) ⇒ (∃∃ (C.shiftEvar [φ])) :=  
+    def propagationExist {C : AppContext 𝕊} (not_fv : ¬C.isFreeEvar x) : Γ ⊢ (C[∃∃ x φ]) ⇒ (∃∃ x (C [φ])) :=  
     match h:C with 
     | .empty => implSelf
     | .left χ C' => 
-      let l₁ : Γ ⊢ (C'[∃∃ φ]) ⇒ (∃∃ (C'.shiftEvar[φ])) := @propagationExist C' 
-      let l₂ : Γ ⊢ χ ; (C'[∃∃ φ]) ⇒ χ ; (∃∃ (C'.shiftEvar[φ])) := framingRight l₁
-      let l₃ : Γ ⊢ χ ; (∃∃ (C'.shiftEvar[φ])) ⇒ (∃∃ (χ.shiftEvar ; C'.shiftEvar[φ])) := propagationExistLeft 
-      let l₄ : Γ ⊢ χ ; (C'[∃∃ φ]) ⇒ (∃∃ (χ.shiftEvar ; C'.shiftEvar[φ])) := syllogism l₂ l₃
+      let l₁ : Γ ⊢ (C'[∃∃ x φ]) ⇒ (∃∃ x (C'[φ])) := @propagationExist C' (by simp [h] at not_fv ; simp [not_fv.2]) 
+      let l₂ : Γ ⊢ χ ; (C'[∃∃ x φ]) ⇒ χ ; (∃∃ x (C'[φ])) := framingRight l₁
+      let l₃ : Γ ⊢ χ ; (∃∃ x (C'[φ])) ⇒ (∃∃ x (χ ; C'[φ])) := propagationExistLeft 
+      let l₄ : Γ ⊢ χ ; (C'[∃∃ x φ]) ⇒ (∃∃ x (χ ; C'[φ])) := syllogism l₂ l₃
       by 
-        have : χ.shiftEvar ; C'.shiftEvar[φ] = C.shiftEvar[φ] := by rw [h] ; rfl
+        have : χ ; C'[φ] = C[φ] := by rw [h] ; rfl
         rw [this] at l₄
-        have : χ ; C'[∃∃ φ] = C[∃∃ φ] := by rw[h] ; rfl 
+        have : χ ; C'[∃∃ x φ] = C[∃∃ x φ] := by rw[h] ; rfl 
         rw [this] at l₄
         rw [←h]
         exact l₄
     | .right χ C' => 
-      let l₁ : Γ ⊢ (C'[∃∃ φ]) ⇒ (∃∃ (C'.shiftEvar[φ])) := @propagationExist C' 
-      let l₂ : Γ ⊢ (C'[∃∃ φ]) ; χ ⇒ (∃∃ (C'.shiftEvar[φ])) ; χ := framingLeft l₁
-      let l₃ : Γ ⊢ (∃∃ (C'.shiftEvar[φ])) ; χ ⇒ (∃∃ (C'.shiftEvar[φ] ; χ.shiftEvar)) := propagationExistRight 
-      let l₄ : Γ ⊢ (C'[∃∃ φ]) ; χ ⇒ (∃∃ (C'.shiftEvar[φ] ; χ.shiftEvar)) := syllogism l₂ l₃
+      let l₁ : Γ ⊢ (C'[∃∃ x φ]) ⇒ (∃∃ x (C'[φ])) := @propagationExist C' (by simp [h] at not_fv ; simp [not_fv.2])
+      let l₂ : Γ ⊢ (C'[∃∃ x φ]) ; χ ⇒ (∃∃ x (C'[φ])) ; χ := framingLeft l₁
+      let l₃ : Γ ⊢ (∃∃ x (C'[φ])) ; χ ⇒ (∃∃ x (C'[φ] ; χ)) := propagationExistRight 
+      let l₄ : Γ ⊢ (C'[∃∃ x φ]) ; χ ⇒ (∃∃ x (C'[φ] ; χ)) := syllogism l₂ l₃
       by 
-        have : C'.shiftEvar[φ] ; χ.shiftEvar = C.shiftEvar[φ] := by rw [h] ; rfl
+        have : C'[φ] ; χ = C[φ] := by rw [h] ; rfl
         rw [this] at l₄
-        have : C'[∃∃ φ] ; χ = C[∃∃ φ] := by rw[h] ; rfl 
+        have : C'[∃∃ x φ] ; χ = C[∃∃ x φ] := by rw[h] ; rfl 
         rw [this] at l₄
         rw [←h]
         exact l₄
 
     -- /- This worked when the proof system was defined wrong -/
-    -- def propagationExistR {C : AppContext 𝕊} : Γ ⊢ (∃∃ (C.shiftEvar[φ])) ⇒ (C[∃∃ φ]) :=
-    -- match h:C with 
-    -- | .empty => implSelf 
-    -- | .left χ C' => 
-    --   let l₁ : Γ ⊢ (∃∃ (C'.shiftEvar[φ])) ⇒ (C'[∃∃ φ]) := @propagationExistR C' 
-    --   let l₂ : Γ ⊢ C'.shiftEvar[φ][0ℰ]ᵉ ⇒ ∃∃ (C'.shiftEvar[φ]) := existQuan
-    --   let l₃ : Γ ⊢ C'.shiftEvar[φ][0ℰ]ᵉ ⇒ (C'[∃∃ φ]) := syllogism l₂ l₁
-    --   let l₄ : Γ ⊢ C'[φ[0ℰ]ᵉ] ⇒ (C'[∃∃ φ]) := sorry 
-    --   let l₅ : ⇑PᵉΓ ⊢ ⇑ᵉ(C'[φ[0ℰ]ᵉ]) ⇒ ⇑ᵉ(C'[∃∃ φ]) :=  
-    --     let l₁' : ⇑PᵉΓ ⊢ ⇑ᵉ(C'[φ[0ℰ]ᵉ] ⇒ C'[∃∃ φ]) := l₄.shiftEvar
-    --     by rw [Pattern.shift_impl_evar] at l₁'; exact l₁'
-    --   let l₆ : ⇑PᵉΓ ⊢ ⇑ᵉχ ; ⇑ᵉ(C'[φ[0ℰ]ᵉ]) ⇒ ⇑ᵉχ ; ⇑ᵉ(C'[∃∃ φ]) := framingRight l₅ 
-    --   let l₇ : ⇑PᵉΓ ⊢ ⇑ᵉ(C[φ[0ℰ]ᵉ]) ⇒ ⇑ᵉ(C[∃∃ φ]) := by simpa [*] -- to prove more elementary 
-    --   let l₈ : ⇑PᵉΓ ⊢ (C.shiftEvar[φ]) ⇒ ⇑ᵉ(C[∃∃ φ]) :=
-    --     let l₁' : ⇑PᵉΓ ⊢ (C.shiftEvar[φ.shiftEvar[0ℰ]ᵉ]) ⇒ ⇑ᵉ(C[∃∃ φ]) := sorry
-    --     by rw [Pattern.instantiate_shift_zero_eq_self] at l₁' ; exact l₁'
-    --   let l₉ : Γ ⊢ ∃∃ (C.shiftEvar[φ]) ⇒ (C[∃∃ φ]) := existGen l₈
-    --   by rw [←h]; exact l₉  -- this is stupid, we just rewrite left to then rewrite right 
-    -- | .right χ C' => 
-    --   let l₁ : Γ ⊢ (∃∃ (C'[φ])) ⇒ (C'[∃∃ φ]) := @propagationExistR C' (by simp at not_fv ; simp [*])
-    --   let l₂ : Γ ⊢ (C'[φ]).substEvar 0 0ℰ ⇒ (∃∃ (C'[φ])) := existQuan
-    --   let l₃ : Γ ⊢ (C'[φ]).substEvar 0 0ℰ ⇒ (C'[∃∃ φ]) := syllogism l₂ l₁
-    --   let l₄ : Γ ⊢ (C'[φ]).substEvar 0 0ℰ ; χ ⇒ (C'[∃∃ φ]) ; χ := framingLeft l₃
-    --   let l₅ : Γ ⊢ (C[φ]).substEvar 0 0ℰ ⇒ (C[∃∃ φ]) := by 
-    --     rw [Pattern.subst_self_evar] at l₄ ⊢
-    --     simpa [*]
-    --   let l₆ : Γ ⊢ (C[φ]) ⇒ (C[∃∃ φ]) := by rw [Pattern.subst_self_evar] at l₅ ; exact l₅
-    --   let l₇ : Γ ⊢ ∃∃ (C[φ]) ⇒ (C[∃∃ φ]) := existGen (by rw [←h] at not_fv ; assumption) l₆
-    --   by rw [←h] ; exact l₇
+    def propagationExistR {C : AppContext 𝕊} (not_fv : ¬C.isFreeEvar x) : Γ ⊢ (∃∃ x (C[φ])) ⇒ (C[∃∃ x φ]) :=
+    match h:C with 
+    | .empty => implSelf 
+    | .left χ C' => 
+      let l₁ : Γ ⊢ (∃∃ x (C'[φ])) ⇒ (C'[∃∃ x φ]) := @propagationExistR C' (by simp [h] at not_fv ; simp [not_fv.2])
+      let l₂ : Γ ⊢ C'[φ][x ⇐ .evar x]ᵉ ⇒ ∃∃ x (C'[φ]) := existQuan
+      let l₃ : Γ ⊢ C'[φ][x ⇐ .evar x]ᵉ ⇒ C'[∃∃ x φ] := syllogism l₂ l₁
+      let l₄ : Γ ⊢ (C'.substEvar x (.evar x))[φ[x ⇐ .evar x]ᵉ] ⇒ C'[∃∃ x φ] := by 
+        rw [AppContext.app_context_subst_evar] at l₃ ; exact l₃
+      let l₄ : Γ ⊢ C'[φ[x ⇐ .evar x]ᵉ] ⇒ C'[∃∃ x φ] := sorry 
+      let l₅ : Γ ⊢ C'[φ] ⇒ C'[∃∃ x φ] := by rw [Pattern.subst_var_var_eq_self_evar] at l₄ ; exact l₄
+      let l₆ : Γ ⊢ χ ; (C'[φ]) ⇒ χ ; (C'[∃∃ x φ]) := framingRight l₅ 
+      let l₇ : Γ ⊢ C[φ] ⇒ C[∃∃ x φ] := by simpa [*] -- to prove more elementary 
+      let l₉ : Γ ⊢ ∃∃ x (C[φ]) ⇒ C[∃∃ x φ] := existGen sorry l₇  
+      by rw [←h]; exact l₉  -- this is stupid, we just rewrite left to then rewrite right 
+    | .right χ C' => 
+      let l₁ : Γ ⊢ (∃∃ x (C'[φ])) ⇒ (C'[∃∃ x φ]) := @propagationExistR C' (by simp [h] at not_fv ; simp [not_fv.2])
+      let l₂ : Γ ⊢ C'[φ][x ⇐ .evar x]ᵉ ⇒ ∃∃ x (C'[φ]) := existQuan
+      let l₃ : Γ ⊢ C'[φ][x ⇐ .evar x]ᵉ ⇒ C'[∃∃ x φ] := syllogism l₂ l₁
+      let l₄ : Γ ⊢ (C'.substEvar x (.evar x))[φ[x ⇐ .evar x]ᵉ] ⇒ C'[∃∃ x φ] := by 
+        rw [AppContext.app_context_subst_evar] at l₃ ; exact l₃
+      let l₄ : Γ ⊢ C'[φ[x ⇐ .evar x]ᵉ] ⇒ C'[∃∃ x φ] := sorry 
+      let l₅ : Γ ⊢ C'[φ] ⇒ C'[∃∃ x φ] := by rw [Pattern.subst_var_var_eq_self_evar] at l₄ ; exact l₄
+      let l₆ : Γ ⊢ (C'[φ]) ; χ ⇒ (C'[∃∃ x φ]) ; χ := framingLeft l₅ 
+      let l₇ : Γ ⊢ C[φ] ⇒ C[∃∃ x φ] := by simpa [*] -- to prove more elementary 
+      let l₉ : Γ ⊢ ∃∃ x (C[φ]) ⇒ C[∃∃ x φ] := existGen sorry l₇  
+      by rw [←h]; exact l₉  -- this is stupid, we just rewrite left to then rewrite right 
 
     def framing {C : AppContext 𝕊} : Γ ⊢ φ ⇒ ψ → Γ ⊢ C[φ] ⇒ C[ψ] := 
     fun l₁ : Γ ⊢ φ ⇒ ψ => 

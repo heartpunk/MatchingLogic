@@ -13,8 +13,8 @@ structure Interpretation (𝕊 : Type) (M : Type) where
   evalApp : M → M → Set M 
 
 structure Valuation (M : Type) where 
-  evalEvar : ℕ → M 
-  evalSvar : ℕ → Set M 
+  evalEvar : EVar → M 
+  evalSvar : SVar → Set M 
   
 variable {𝕊 : Type} {M : Type}
 
@@ -22,12 +22,13 @@ def lfp { M : Type } : (Set M → Set M) → Set M := sorry
 def raiseFunction { M : Type } (f : M → M → Set M) : Set M → Set M → Set M := 
   fun A B m => ∃ a ∈ A, ∃ b ∈ B, f a b m
 
+
 @[simp]
 def Pattern.interpret (I : Interpretation 𝕊 M) (eval : Valuation M) (φ : Pattern 𝕊) : Set M :=
 match φ with 
-| evar i => { eval.evalEvar i }
-| ∃∃ φ => fun m => ∃ a : M, φ.interpret I ⟨(shiftSequence a eval.evalEvar), eval.evalSvar⟩ m
-| μ φ => lfp $ (fun A : Set M => φ.interpret I ⟨eval.evalEvar, (shiftSequence A eval.evalSvar)⟩)
+| evar x => { eval.evalEvar x }
+| ∃∃ x φ => fun m => ∃ a : M, φ.interpret I ⟨(Function.update eval.evalEvar x a), eval.evalSvar⟩ m
+| μ X φ => lfp $ (fun A : Set M => φ.interpret I ⟨eval.evalEvar, (Function.update eval.evalSvar X A)⟩)
 | φ ⇒ ψ => fun m => (φ.interpret I eval m) → (ψ.interpret I eval m)
 | symbol σ => I.evalSymb σ
 | svar i => eval.evalSvar i
@@ -40,6 +41,7 @@ match φ with
   The notation is never to be typed; it is just for printing purposes. 
   Use `set_option pp_interpret_hiding false` to disable this pretty printing.   
 -/
+notation "∥" φ "//" e ", " I "∥" => Pattern.interpret I e φ
 notation "∥" φ "∥" => _ 
 open Lean PrettyPrinter Delaborator SubExpr in 
 @[delab app.ML.Pattern.interpret] 
@@ -149,6 +151,17 @@ section
       exact ⟨h hb, happ⟩
 
 
+  set_option Pattern.pp_interpret_hiding false 
+  example (e₁ e₂ : Valuation M) : (∀ x : EVar, Pattern.isFreeEvar φ x → e₁.evalEvar x = e₂.evalEvar x) → φ.interpret I e₁ = φ.interpret I e₂ := by 
+    intros h 
+    induction φ with 
+    | evar x => simp 
+    | existential x φ' ih => 
+      dsimp
+      ext m
+      simp at h
+      have : ∀ a, Function.update e₁.evalEvar a = Function.update e₂.evalEvar a := sorry 
+      
 
 
     
@@ -173,9 +186,9 @@ theorem Proof.soundness {Γ : Premises 𝕊} {φ : Pattern 𝕊} : Γ ⊢ φ →
 | exportation prf => sorry 
 | expansion prf => sorry 
 | existQuan => sorry 
-| @existGen _ Γ φ' φ'' prf => sorry 
+| existGen _ prf => sorry 
 | univQuan => sorry 
-| univGen prf => sorry 
+| univGen _ prf => sorry 
 | existence => sorry 
 | singleton => sorry 
 | propagationBottomLeft => sorry 

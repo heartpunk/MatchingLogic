@@ -60,40 +60,7 @@ def map (f : Pattern 𝕊 → Pattern 𝕊) : AppContext 𝕊 → AppContext �
 | left ψ C => left (f ψ) (map f C)
 | right ψ C => right (f ψ) (map f C)
 
-/--
-  Applies `shiftEvar` to all patterns that compose an application context.
--/
-@[simp]
-def shiftEvar : AppContext 𝕊 → AppContext 𝕊
-| empty => empty 
-| left χ C => left χ.shiftEvar C.shiftEvar
-| right χ C => right χ.shiftEvar C.shiftEvar 
--- We could alternatively define `AppContext.shiftEvar := Pattern.shiftEvar`. TO DECIDE. Same for `shiftSvar`.
 
-/--
-  Applies `shiftSvar` to all patterns that compose an application context.
--/
-@[simp]
-def shiftSvar : AppContext 𝕊 → AppContext 𝕊
-| empty => empty 
-| left χ C => left χ.shiftEvar C.shiftEvar
-| right χ C => right χ.shiftEvar C.shiftEvar 
-
-prefix:max "⇑ᵉ'" => shiftEvar 
-prefix:max "⇑ˢ" => shiftSvar
-
-@[simp] 
-theorem shift_insert_evar : (C[φ]).shiftEvar = C.shiftEvar[φ.shiftEvar] := by 
-  induction C <;> simp [*]
-
-/--
-  `hasFreeOccEvar C j` returns `true` iff `C` has a pattern `φ` containing a free occurrence of `j`.
--/
-@[simp]
-def hasFreeOccEvar (C : AppContext 𝕊) (j : ℕ) : Bool :=
-match C with 
-| empty => false 
-| left χ C' | right χ C' => χ.hasFreeOccEvar j ∨ C'.hasFreeOccEvar j
 
 /--
   Return all patterns that compose an application context, as a list.
@@ -101,3 +68,23 @@ match C with
 def toList : AppContext 𝕊 → List (Pattern 𝕊) 
 | empty => []
 | left χ C | right χ C => χ :: C.toList 
+
+@[simp]
+def isFreeEvar (C : AppContext 𝕊) (x : EVar) : Bool :=
+match C with 
+| □ => false 
+| left φ C | right φ C => φ.isFreeEvar x ∨ C.isFreeEvar x
+
+
+@[simp]
+def substEvar (C : AppContext 𝕊) (x : EVar) (ψ : Pattern 𝕊) : AppContext 𝕊 := 
+match C with 
+| empty => empty  
+| left χ C' => left (χ.substEvar x ψ) (C'.substEvar x ψ)
+| right χ C' => right (χ.substEvar x ψ) (C'.substEvar x ψ)
+
+notation C "[" x "⇐ᵉ" ψ "]ᶜ" => substEvar C x ψ
+
+
+theorem app_context_subst_evar {C : AppContext 𝕊} {x : EVar} {φ : Pattern 𝕊} {ψ : Pattern 𝕊} : C[φ][x ⇐ ψ]ᵉ = C[x ⇐ᵉ ψ]ᶜ[φ[x ⇐ ψ]ᵉ] := by 
+  induction C <;> simp [*]
