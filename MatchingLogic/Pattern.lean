@@ -3,31 +3,10 @@ import MatchingLogic.EVar
 set_option autoImplicit false
 
 namespace ML 
--- Very badly explained
 /--
   `Pattern 𝕊` is the type of applicative matching μ-logic patterns over a signature `𝕊`.
   It is defined as an inductive type parametrized by a `Type`.
   The signature, `𝕊`, can thus be any `Type`, to be understood as the type of the symbols.
-
-  We use de Bruijn indices to represent variables. 
-  A bound variable is represented by a natural number. 
-  The binder corresponding to `i` is the `i`-th outermost binder, 
-  counting from the occurrence of `i` outside. 
-  For example 
-  `∃ x. ∃ y. ∃ z. x (y z)` corresponds to
-  `∃ ∃ ∃ 2 1 0`.
-
-  If an index occurrence is larger than the number of binders under which it occurrs
-  (with counting starting from `0`), then it represents a free variable. 
-  Free variable are to be understood in order: we talk the first free variable, 
-  second, and so on. Free variable occurrence are counted starting from the number of quantifiers 
-  under which they occurr.
-  # Example #
-  `0 ∃ (1 0 (∃ 2 0))` means `x ∃ y. x y ∃ z. x z` where we choses the name `x` for `0`-th free variable.
-  Thus, there is only *one* distinct free variable in the pattern above, 
-  although it is represent by `0`, `1` and `2` in different scopes. 
-  But in all the three scopes above, `0`, `1` and `2` are the *first* free de Bruijn index,
-  thus they all correspond to the same "zeroth free variable".
 -/
 inductive Pattern (𝕊 : Type) where
 | /-- `Pattern.evar i` is a element variable with de Bruijn index `i`. -/
@@ -127,6 +106,14 @@ section
   | _ => [] 
 
   @[simp]
+  def isEvar (φ : Pattern 𝕊) (x : EVar) : Bool := 
+  match φ with 
+  | evar y => if x = y then true else false 
+  | ∃∃ _ φ | μ _ φ => φ.isEvar x 
+  | φ ; ψ | φ ⇒ ψ => φ.isEvar x ∨ ψ.isEvar x
+  | _ => false 
+
+  @[simp]
   def freeEvars : Pattern 𝕊 → List EVar 
   | evar x => [x]
   | svar _ => []
@@ -145,12 +132,76 @@ section
   | φ ⇒ ψ | φ ; ψ => φ.isFreeEvar x ∨ ψ.isFreeEvar x 
   | _ => false
 
+  theorem evar_of_free_evar {φ : Pattern 𝕊} {x : EVar} : φ.isFreeEvar x → φ.isEvar x := by 
+    intros h 
+    induction φ with 
+    | evar y => 
+      by_cases h' : x = y <;> simp [*] at * 
+    | existential y φ' ih => 
+      by_cases h' : x = y
+      . simp [*] at * 
+      . simp [*] at h 
+        specialize ih h 
+        simp [*]
+    | implication φ₁ φ₂ ih₁ ih₂ | application φ₁ φ₂ ih₁ ih₂ => 
+      simp at h 
+      cases h with 
+      | inl h => 
+        specialize ih₁ h
+        simp [*]
+      | inr h =>
+        specialize ih₂ h 
+        simp [*]
+    | mu _ φ ih => 
+      simp at h 
+      specialize ih h 
+      simp [*]
+    | _ => simp [*] at *
+      
+
+
+
+
+  @[simp]
+  def hasBinderOnEvar (φ : Pattern 𝕊) (x : EVar) : Bool := 
+  match φ with 
+  | ∃∃ y φ => if x = y then true else φ.hasBinderOnEvar x 
+  | μ _ φ => φ.hasBinderOnEvar x
+  | φ ; ψ | φ ⇒ ψ => φ.hasBinderOnEvar x ∨ ψ.hasBinderOnEvar x 
+  | _ => false 
+
+  -- we could also give a recursive definition for this, 
+  -- but that's a somewhat complicated definition.
+  -- TO DECIDE
+  @[simp]
+  def isBoundEvar (φ : Pattern 𝕊) (x : EVar) : Bool := φ.isEvar x ∧ ¬φ.isFreeEvar x 
+
   instance {φ : Pattern Empty} {x : EVar} : Decidable (isFreeEvar φ x) := inferInstance
 
   @[simp]
   theorem not_free_evar_exist (φ : Pattern 𝕊) (x : EVar) : ¬(∃∃ x φ).isFreeEvar x := by 
     intros h 
     induction φ <;> simp at h  
+
+
+
+  @[simp]
+  def svars : Pattern 𝕊 → List SVar 
+  | evar _ => []
+  | svar X => [X]
+  | ∃∃ _ φ | μ _ φ => φ.svars  
+  | φ ⇒ ψ | φ ; ψ => φ.svars ++ ψ.svars 
+  | _ => [] 
+
+  @[simp]
+  def isSvar (φ : Pattern 𝕊) (X : SVar) : Bool := 
+  match φ with 
+  | svar Y => if X = Y then true else false 
+  | ∃∃ _ φ | μ _ φ => φ.isSvar X 
+  | φ ; ψ | φ ⇒ ψ => φ.isSvar X ∨ ψ.isSvar X
+  | _ => false 
+
+
 
   @[simp]
   def freeSvars : Pattern 𝕊 → List SVar 
@@ -162,16 +213,58 @@ section
   | _ => [] 
 
   @[simp]
+  def isFreeSvar (φ : Pattern 𝕊) (X : SVar) : Bool :=
+  match φ with 
+  | svar Y => if X = Y then true else false 
+  | evar _ => false 
+  | μ Y φ => if X = Y then false else φ.isFreeSvar X
+  | ∃∃ _ φ => φ.isFreeSvar X
+  | φ ⇒ ψ | φ ; ψ => φ.isFreeSvar X ∨ ψ.isFreeSvar X
+  | _ => false
+
+  @[simp]
+  theorem not_free_svar_mu (φ : Pattern 𝕊) (X : SVar) : ¬(μ X φ).isFreeSvar X := by 
+    intros h 
+    induction φ <;> simp at h 
+
+  theorem svar_of_free_svar {φ : Pattern 𝕊} {X : SVar} : φ.isFreeSvar X → φ.isSvar X := by 
+  intros h 
+  induction φ with 
+  | svar Y => 
+    by_cases h' : X = Y <;> simp [*] at * 
+  | mu Y φ' ih => 
+    by_cases h' : X = Y
+    . simp [*] at * 
+    . simp [*] at h 
+      specialize ih h 
+      simp [*]
+  | implication φ₁ φ₂ ih₁ ih₂ | application φ₁ φ₂ ih₁ ih₂ => 
+    simp at h 
+    cases h with 
+    | inl h => 
+      specialize ih₁ h
+      simp [*]
+    | inr h =>
+      specialize ih₂ h 
+      simp [*]
+  | existential _ φ ih => 
+    simp at h 
+    specialize ih h 
+    simp [*]
+  | _ => simp [*] at *
+
+  @[simp]
   def getFreshEvar : Pattern 𝕊 → EVar 
   | φ => .getFresh φ.evars 
 
+  -- there are various equivalent definitions of closedness that can be given.
   @[simp]
-  def existClosed : Pattern 𝕊 → Bool 
-  | φ => φ.freeEvars.isEmpty
+  def existClosed : Pattern 𝕊 → Prop 
+  | φ => ∀ x : EVar, ¬φ.isFreeEvar x 
 
   @[simp]
-  def muClosed : Pattern 𝕊 → Bool 
-  | φ => φ.freeSvars.isEmpty
+  def muClosed : Pattern 𝕊 → Prop 
+  | φ => ∀ X : SVar, ¬φ.isFreeSvar X
 
   /-- Returns the number of `μ`'s present in a pattern. -/
   @[simp]

@@ -139,7 +139,7 @@ section
   -- this take very long to typecheck and even crashes vscode
   -- recommend to left sorried at the moment, unless one wants to to work on its proof
   def ctxImplDefined : Γ ⊢ C[φ] ⇒ ⌈φ⌉ := 
-    let x : EVar := sorry -- fresh 
+    let x : EVar := EVar.getFresh (φ.evars ++ C.evars)
     have not_fv_φ : ¬φ.isFreeEvar x := sorry  
     have not_fv_C : ¬C.isFreeEvar x := sorry 
     let l₁ : Γ ⊢ ⌈x⌉ := definedness' 
@@ -156,7 +156,7 @@ section
     let l₇ : Γ ⊢ ∼⌈x ⋀ ∼φ⌉ ⇒ ⌈φ⌉ := sorry -- fol l₅
     let l₈ : Γ ⊢ C[x ⋀ φ] ⇒ ⌈φ⌉ := syllogism l₆ l₇ 
     let l₉ : Γ ⊢ C[x ⋀ φ] ⇒ ⌈φ⌉ := l₈
-    let l₁₀ : Γ ⊢ ∃∃ x (C[x ⋀ φ]) ⇒ ⌈φ⌉ := existGen (by simp [*]) l₉ 
+    let l₁₀ : Γ ⊢ ∃∃ x (C[x ⋀ φ]) ⇒ ⌈φ⌉ := existGen (sorry) l₉ 
     let l₁₁ : Γ ⊢ φ ⇒ (∃∃ x (x)) ⋀ φ := 
       let l₁' : Γ ⊢ φ ⇒ φ := implSelf 
       let l₂' : Γ ⊢ ∃∃ x (x) := existence 

@@ -1,5 +1,6 @@
 import MatchingLogic.Pattern 
 import MatchingLogic.Substitution
+import MatchingLogic.WellFormed
 
 set_option autoImplicit false 
 
@@ -70,6 +71,13 @@ def toList : AppContext 𝕊 → List (Pattern 𝕊)
 | left χ C | right χ C => χ :: C.toList 
 
 @[simp]
+def evars (C : AppContext 𝕊) : List EVar :=
+match C with 
+| □ => []
+| left φ C | right φ C => φ.evars ++ C.evars
+
+
+@[simp]
 def isFreeEvar (C : AppContext 𝕊) (x : EVar) : Bool :=
 match C with 
 | □ => false 
@@ -88,3 +96,23 @@ notation C "[" x "⇐ᵉ" ψ "]ᶜ" => substEvar C x ψ
 
 theorem app_context_subst_evar {C : AppContext 𝕊} {x : EVar} {φ : Pattern 𝕊} {ψ : Pattern 𝕊} : C[φ][x ⇐ ψ]ᵉ = C[x ⇐ᵉ ψ]ᶜ[φ[x ⇐ ψ]ᵉ] := by 
   induction C <;> simp [*]
+
+
+section ContextWellFormedness
+
+  inductive WellFormed : AppContext 𝕊 → Prop where 
+  | empty : WellFormed empty 
+  | left (φ : Pattern 𝕊) (C) : φ.WellFormed → WellFormed C → WellFormed (left φ C)
+  | right (φ : Pattern 𝕊) (C) : φ.WellFormed → WellFormed C → WellFormed (right φ C)
+
+  theorem wf_insert {C : AppContext 𝕊} {φ} :
+    C.WellFormed → φ.WellFormed → C[φ].WellFormed := by 
+    intros wfC wfφ 
+    induction C with 
+    | empty => simp [*]
+    | left χ C ih | right χ C ih => 
+      cases wfC 
+      specialize ih (by assumption)      
+      constructor <;> assumption
+
+end ContextWellFormedness

@@ -34,6 +34,7 @@ end
   Inductive definition of well formedness. 
   A pattern is well formed iff no bound set variable occurs under an odd number of implications.
 -/
+@[class]
 inductive WellFormed {𝕊} : Pattern 𝕊 → Prop where 
 | mu {X} {φ} : WellFormed φ → ¬φ.hasNegativeOcc X → WellFormed (μ X φ) 
 | implication {φ ψ} : WellFormed φ → WellFormed ψ → WellFormed (φ ⇒ ψ) 
@@ -85,7 +86,7 @@ match φ with
 
 
 section 
-  variable {𝕊 : Type} {φ ψ χ : Pattern 𝕊} {x y : EVar} {X Y : SVar} (hφ : φ.WellFormed) (hψ : ψ.WellFormed)
+  variable {𝕊 : Type} {φ ψ χ : Pattern 𝕊} {x y : EVar} {X Y : SVar} [hφ : φ.WellFormed] [hψ : ψ.WellFormed]
 
   /--
     Like `repeat` but with an upper limit.
@@ -106,41 +107,45 @@ section
     Tries to prove the well-formedness of a pattern by brute-force, unintelligent means.
   -/
   syntax "autowf" : tactic
-  macro_rules | `(tactic| autowf) => `(tactic| repeat_bounded 10 (constructor <;> try assumption))
+  macro_rules | `(tactic| autowf) => `(tactic| repeat_bounded 100 (constructor <;> try assumption))
   macro_rules | `(tactic| autowf) => `(tactic| assumption)
 
 
-  theorem wf_implication : WellFormed (φ ⇒ ψ) := by autowf 
+  @[instance] theorem wf_implication : WellFormed (φ ⇒ ψ) := by autowf 
 
-  theorem wf_application : WellFormed (φ ; ψ) := by autowf 
+  @[instance] theorem wf_application : WellFormed (φ ; ψ) := by autowf 
 
-  theorem wf_existential : WellFormed (∃∃ x φ) := by autowf 
+  @[instance] theorem wf_existential : WellFormed (∃∃ x φ) := by autowf 
 
-  theorem wf_symbol {σ : 𝕊} : WellFormed (symbol σ) := by autowf 
+  @[instance] theorem wf_symbol {σ : 𝕊} : WellFormed (symbol σ) := by autowf 
 
-  theorem wf_evar : WellFormed (@evar 𝕊 x) := by autowf
+  @[instance] theorem wf_evar : WellFormed (@evar 𝕊 x) := by autowf
 
-  theorem wf_svar : WellFormed (@svar 𝕊 X) := by autowf
+  @[instance] theorem wf_svar : WellFormed (@svar 𝕊 X) := by autowf
 
-  theorem wf_bottom : WellFormed (⊥ : Pattern 𝕊) := by autowf
+  @[instance] theorem wf_bottom : WellFormed (⊥ : Pattern 𝕊) := by autowf
   
-  theorem wf_disjunction : WellFormed (φ ⋁ ψ) := by autowf
+  @[instance] theorem wf_disjunction : WellFormed (φ ⋁ ψ) := by autowf
 
-  theorem wf_conjunction : WellFormed (φ ⋀ ψ) := by autowf
+  @[instance] theorem wf_conjunction : WellFormed (φ ⋀ ψ) := by autowf
+
 end 
 
 /-
   Sanity checks
 -/
--- namespace Hidden 
---   def φ₀ : Pattern Empty := μ 0𝒮 
---   def φ₁ : Pattern Empty := μ (0𝒮 ⇒ ⊥)
---   def φ₂ : Pattern Empty := (μ (0𝒮 ⇒ ⊥)) ⇒ ⊥
---   def φ₃ : Pattern Empty := μ (μ (1𝒮 ⇒ 0𝒮))
+namespace Hidden 
+  def X : SVar := ⟨0⟩
+  def Y : SVar := ⟨1⟩
 
---   assert : φ₀.wellFormed = true
---   assert : φ₁.wellFormed = false 
---   assert : φ₂.wellFormed = false  
---   assert : φ₃.wellFormed = false 
--- end Hidden 
+  def φ₀ : Pattern Empty := μ X X
+  def φ₁ : Pattern Empty := μ X (X ⇒ ⊥)
+  def φ₂ : Pattern Empty := (μ X (X ⇒ ⊥)) ⇒ ⊥
+  def φ₃ : Pattern Empty := μ X (μ Y (Y ⇒ X))
+
+  assert : φ₀.wellFormed = true
+  assert : φ₁.wellFormed = false 
+  assert : φ₂.wellFormed = false  
+  assert : φ₃.wellFormed = false 
+end Hidden 
 

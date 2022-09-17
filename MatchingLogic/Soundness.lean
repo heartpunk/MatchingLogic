@@ -161,7 +161,8 @@ section
       ext m
       simp at h
       have : ∀ a, Function.update e₁.evalEvar a = Function.update e₂.evalEvar a := sorry 
-      
+      rw [this]
+
 
 
     

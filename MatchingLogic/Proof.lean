@@ -19,7 +19,9 @@ namespace ML
 inductive Proof {𝕊 : Type} : Premises 𝕊 → Pattern 𝕊 → Type 
 | premise {Γ} {φ : Pattern 𝕊} : φ ∈ Γ → Proof Γ φ
 -- Propositional Axioms 
-| weakeningDisj {Γ} {φ ψ} : Proof Γ $ φ ⇒ φ ⋁ ψ 
+| weakeningDisj {Γ} {φ ψ} 
+  -- (wfφ : φ.WellFormed := by autowf) (wfψ : ψ.WellFormed := by autowf) 
+  : Proof Γ $ φ ⇒ φ ⋁ ψ 
 | weakeningConj {Γ} {φ ψ} : Proof Γ $ φ ⋀ ψ ⇒ φ 
 | contractionDisj {Γ} {φ} : Proof Γ $ φ ⋁ φ ⇒ φ 
 | contractionConj {Γ} {φ} : Proof Γ $ φ ⇒ φ ⋀ φ  
@@ -56,9 +58,12 @@ inductive Proof {𝕊 : Type} : Premises 𝕊 → Pattern 𝕊 → Type
 | framingLeft {Γ} {φ ψ χ : Pattern 𝕊} : Proof Γ (φ ⇒ ψ) → Proof Γ (φ ; χ ⇒ ψ ; χ) 
 | framingRight {Γ} {φ ψ χ : Pattern 𝕊} : Proof Γ (φ ⇒ ψ) → Proof Γ (χ ; φ ⇒ χ ; ψ) 
 -- Fixed point reasoning 
-| substitution {Γ} {φ} {ψ} {j} : Proof Γ φ → Proof Γ (φ.substSvar j ψ)
-| prefixpoint {Γ} {φ} {X} : Proof Γ $ (φ.substSvar X (μ X φ)) ⇒ μ X φ
-| knasterTarski {Γ} {φ ψ} {X} : Proof Γ ((φ.substSvar X ψ) ⇒ ψ) → Proof Γ (μ X φ ⇒ ψ)
+| substitution {Γ} {φ} {ψ} {X} 
+  : ψ.substitutableForSvarIn X φ → Proof Γ φ → Proof Γ (φ.substSvar X ψ)
+| prefixpoint {Γ} {φ} {X} 
+  : Proof Γ $ (φ.substSvar X (μ X φ)) ⇒ μ X φ
+| knasterTarski {Γ} {φ ψ} {X} 
+  : ψ.substitutableForSvarIn X φ → Proof Γ ((φ.substSvar X ψ) ⇒ ψ) → Proof Γ (μ X φ ⇒ ψ)
 
 infix:(arrow_precedence + 1) " ⊢ " => Proof
 
@@ -85,9 +90,9 @@ match prf with
 -- Unary rules
 | importation prf | exportation prf | expansion prf 
 | existGen _ prf | univGen _ prf | framingLeft prf | framingRight prf 
-| substitution prf 
+| substitution _ prf 
   => prf.usesKnasterTarski
-| knasterTarski _ => true 
+| knasterTarski _ _ => true 
 
 /--
   If `Γ ⊢ φ` and `Γ ⊆ Δ`, then `Δ ⊢ φ`
@@ -122,9 +127,9 @@ def weaken {𝕊} {φ : Pattern 𝕊} {Γ Δ : Premises 𝕊} (h : Γ ⊆ Δ) : 
 -- | framing prf => framing $ prf.weaken h 
 | framingLeft prf => framingLeft $ prf.weaken h 
 | framingRight prf => framingRight $ prf.weaken h 
-| substitution prf => substitution $ prf.weaken h 
+| substitution sfi prf => substitution sfi $ prf.weaken h 
 | prefixpoint => prefixpoint
-| knasterTarski prf => knasterTarski $ prf.weaken h
+| knasterTarski sfi prf => knasterTarski sfi $ prf.weaken h
 
 
 /-
@@ -139,7 +144,9 @@ section TheoremsAndRules
 
   section Propositional
 
-    variable {𝕊 : Type} {Γ : Premises 𝕊} {φ ψ χ θ : Pattern 𝕊} (wfφ : φ.WellFormed := by autowf)
+    variable {𝕊 : Type} {Γ : Premises 𝕊} {φ ψ χ θ : Pattern 𝕊} 
+      (wfφ : φ.WellFormed := by autowf)
+      (wfψ : ψ.WellFormed := by autowf)
 
 
 
@@ -323,7 +330,9 @@ section TheoremsAndRules
   section ContextReasoning
 
     variable {𝕊 : Type} {Γ : Premises 𝕊} {φ ψ χ θ : Pattern 𝕊} {C : AppContext 𝕊} {x : EVar}
-
+      (wfφ : φ.WellFormed := by autowf)
+      (wfψ : ψ.WellFormed := by autowf)
+      
 
     def propagationBottom {C : AppContext 𝕊} : Γ ⊢ C[⊥] ⇒ ⊥ := 
     match h:C with 
@@ -372,7 +381,7 @@ section TheoremsAndRules
     | .empty => implSelf 
     | .left χ C' => 
       let l₁ : Γ ⊢ C'[φ] ⋁ C'[ψ] ⇒ C'[φ ⋁ ψ] := @propagtionDisjR C'
-      let l₂ : Γ ⊢ C'[φ] ⇒ C'[φ ⋁ ψ] := syllogism disjIntroLeft l₁ 
+      let l₂ : Γ ⊢ C'[φ] ⇒ C'[φ ⋁ ψ] := syllogism (disjIntroLeft) l₁ 
       let l₃ : Γ ⊢ χ ; C'[φ] ⇒ χ ; C'[φ ⋁ ψ] := framingRight l₂
       let l₄ : Γ ⊢ C[φ] ⇒ C[φ ⋁ ψ] := by 
         have : χ ; C'[φ] = C[φ] := by rw [h] ; rfl
@@ -380,7 +389,7 @@ section TheoremsAndRules
         have : χ ; C'[φ ⋁ ψ] = C[φ ⋁ ψ] := by rw [h] ; rfl  
         rw [this] at l₃
         exact l₃
-      let l₂' : Γ ⊢ C'[ψ] ⇒ C'[φ ⋁ ψ] := syllogism disjIntroRight l₁ 
+      let l₂' : Γ ⊢ C'[ψ] ⇒ C'[φ ⋁ ψ] := syllogism (disjIntroRight) l₁ 
       let l₃' : Γ ⊢ χ ; C'[ψ] ⇒ χ ; C'[φ ⋁ ψ] := framingRight l₂'
       let l₄' : Γ ⊢ C[ψ] ⇒ C[φ ⋁ ψ] := by 
         have : χ ; C'[ψ] = C[ψ] := by rw [h] ; rfl
@@ -393,7 +402,7 @@ section TheoremsAndRules
         exact disjIntroAtHyp l₄ l₄'
     | .right χ C' => 
       let l₁ : Γ ⊢ C'[φ] ⋁ C'[ψ] ⇒ C'[φ ⋁ ψ] := @propagtionDisjR C'
-      let l₂ : Γ ⊢ C'[φ] ⇒ C'[φ ⋁ ψ] := syllogism disjIntroLeft l₁ 
+      let l₂ : Γ ⊢ C'[φ] ⇒ C'[φ ⋁ ψ] := syllogism (disjIntroLeft) l₁ 
       let l₃ : Γ ⊢ C'[φ] ; χ ⇒ C'[φ ⋁ ψ] ; χ := framingLeft l₂
       let l₄ : Γ ⊢ C[φ] ⇒ C[φ ⋁ ψ] := by 
         have : C'[φ] ; χ = C[φ] := by rw [h] ; rfl
@@ -401,7 +410,7 @@ section TheoremsAndRules
         have : C'[φ ⋁ ψ] ; χ = C[φ ⋁ ψ] := by rw [h] ; rfl  
         rw [this] at l₃
         exact l₃
-      let l₂' : Γ ⊢ C'[ψ] ⇒ C'[φ ⋁ ψ] := syllogism disjIntroRight l₁ 
+      let l₂' : Γ ⊢ C'[ψ] ⇒ C'[φ ⋁ ψ] := syllogism (disjIntroRight) l₁ 
       let l₃' : Γ ⊢ C'[ψ] ; χ ⇒ C'[φ ⋁ ψ] ; χ := framingLeft l₂'
       let l₄' : Γ ⊢ C[ψ] ⇒ C[φ ⋁ ψ] := by 
         have : C'[ψ] ; χ = C[ψ] := by rw [h] ; rfl
