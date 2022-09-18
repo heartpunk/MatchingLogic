@@ -114,15 +114,43 @@ section
     intros _ _ _ _ _ _ _
     simp [*]
 
+  theorem weakening_conj_sound : Γ ⊧ φ ⋀ ψ ⇒ φ := by 
+    intros _ _ _ _ _ _ h 
+    rw [interpret_conj] at h
+    cases h <;> assumption 
+
   theorem contraction_disj_sound : Γ ⊧ φ ⋁ φ ⇒ φ := by 
     intros _ _ _ _ _ _ h 
     rw [interpret_disj] at h 
     cases h <;> assumption 
+
+  theorem contraction_conj_sound : Γ ⊧ φ ⇒ φ ⋀ φ := by 
+    intros _ _ _ _ _ _ h 
+    rw [interpret_conj] at *
+    simp at * 
+    assumption 
   
   theorem permutation_disj_sound : Γ ⊧ φ ⋁ ψ ⇒ ψ ⋁ φ := by 
     intros _ _ _ _ _ _ h 
     rw [interpret_disj]  
     rwa [interpret_disj, Or.comm] at h
+
+  theorem permutation_conj_sound : Γ ⊧ φ ⋀ ψ ⇒ ψ ⋀ φ := by 
+    intros _ _ _ _ _ _ h 
+    rw [interpret_conj] at h 
+    rw [And.comm] at h
+    rw [interpret_conj] at *
+    assumption 
+
+  theorem exFalso_sound : Γ ⊧ ⊥ ⇒ φ := by 
+    intros _ _ _ _ _ _ h 
+    rw [interpret_bottom] at h
+    exact False.elim h 
+
+  theorem excluddedMiddle_sound : Γ ⊧ φ ⋁ ∼φ := by 
+    intros _ _ _ _ _ _ h 
+    rw [interpret_neg] at h 
+    assumption 
     
   theorem modus_ponens_sound : Γ ⊧ φ → Γ ⊧ φ ⇒ ψ → Γ ⊧ ψ := by 
     intros h₁ h₂ M _ I hΓ e m 
@@ -130,6 +158,15 @@ section
     specialize h₂ hΓ e m 
     rw [interpret_impl] at h₂
     exact h₂ h₁
+
+  theorem syllogism_sound { χ : Pattern 𝕊 } : Γ ⊧ φ ⇒ ψ → Γ ⊧ ψ ⇒ χ → Γ ⊧ φ ⇒ χ := by 
+    intros h₁ h₂ M _ I hΓ e m 
+    specialize h₁ hΓ e m 
+    specialize h₂ hΓ e m 
+    rw [interpret_impl] at h₁ 
+    rw [interpret_impl] at h₂ 
+    rw [interpret_impl] at * 
+    exact λ x => h₂ $ h₁ x
 
   set_option Pattern.pp_interpret_hiding false in 
   theorem framing_right_sound {χ} : Γ ⊧ φ ⇒ ψ → Γ ⊧ χ ; φ ⇒ χ ; ψ := by 
@@ -172,17 +209,17 @@ end
 
 
 theorem Proof.soundness {Γ : Premises 𝕊} {φ : Pattern 𝕊} : Γ ⊢ φ → Γ ⊧ φ 
-| premise _ => sorry 
+| premise _ => sorry
 | weakeningDisj => weakening_disj_sound 
-| weakeningConj => sorry 
+| weakeningConj => weakening_conj_sound 
 | contractionDisj => contraction_disj_sound 
-| contractionConj => sorry 
+| contractionConj => contraction_conj_sound
 | permutationDisj => permutation_disj_sound 
-| permutationConj => sorry 
-| exFalso => sorry 
-| excluddedMiddle => sorry 
+| permutationConj => permutation_conj_sound 
+| exFalso => exFalso_sound 
+| excluddedMiddle => excluddedMiddle_sound 
 | modusPonens prf₁ prf₂ => modus_ponens_sound prf₁.soundness prf₂.soundness 
-| syllogism prf₁ prf₂ => sorry 
+| syllogism prf₁ prf₂ => syllogism_sound prf₁.soundness prf₂.soundness
 | importation prf => sorry 
 | exportation prf => sorry 
 | expansion prf => sorry 
