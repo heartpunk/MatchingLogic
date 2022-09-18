@@ -168,6 +168,20 @@ section
     rw [interpret_impl] at * 
     exact λ x => h₂ $ h₁ x
 
+  theorem importation_sound { χ : Pattern 𝕊 } : Γ ⊧ φ ⇒ ψ ⇒ χ → Γ ⊧ (φ ⋀ ψ) ⇒ χ := by 
+    intros h₀ _ _ _ I eval h 
+    rw [interpret_impl] 
+    rw [interpret_conj]
+    exact λ x => And.elim (h₀ I eval h) x
+
+  theorem exportation_sound { χ : Pattern 𝕊 } : Γ ⊧ (φ ⋀ ψ) ⇒ χ → Γ ⊧ φ ⇒ ψ ⇒ χ := by 
+    intros h₀ M MInh I hΓ eval h 
+    specialize h₀ hΓ eval h 
+    rw [interpret_impl, interpret_conj] at h₀
+    rw [interpret_impl, interpret_impl] at *
+    intros hφ hψ
+    exact h₀ $ And.intro hφ hψ
+
   set_option Pattern.pp_interpret_hiding false in 
   theorem framing_right_sound {χ} : Γ ⊧ φ ⇒ ψ → Γ ⊧ χ ; φ ⇒ χ ; ψ := by 
     intros h 
@@ -220,8 +234,8 @@ theorem Proof.soundness {Γ : Premises 𝕊} {φ : Pattern 𝕊} : Γ ⊢ φ →
 | excluddedMiddle => excluddedMiddle_sound 
 | modusPonens prf₁ prf₂ => modus_ponens_sound prf₁.soundness prf₂.soundness 
 | syllogism prf₁ prf₂ => syllogism_sound prf₁.soundness prf₂.soundness
-| importation prf => sorry 
-| exportation prf => sorry 
+| importation prf => importation_sound prf.soundness
+| exportation prf => exportation_sound prf.soundness  
 | expansion prf => sorry 
 | existQuan => sorry 
 | existGen _ prf => sorry 
