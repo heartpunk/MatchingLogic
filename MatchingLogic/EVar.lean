@@ -33,18 +33,43 @@ theorem lt_get_fresh {xs : List ℕ} {x : ℕ} (h : x ∈ xs) : x < getFresh xs 
 theorem get_fresh_is_fresh (xs : List ℕ) : getFresh xs ∉ xs := 
   fun h => lt_irrefl _ $ lt_get_fresh h 
 
+theorem get_fresh_is_fresh' (xs : List ℕ) : ∀ x ∈ xs, getFresh xs ≠ x := by 
+  intros x hmem h
+  have := get_fresh_is_fresh xs 
+  subst h
+  contradiction
 
+@[ext]
 structure EVar where 
   val : Nat 
 deriving DecidableEq, Inhabited
 
 namespace EVar 
 
+  theorem evar_eq_def (x y : EVar) : x = y ↔ x.val = y.val := by 
+    apply Iff.intro <;> intros h 
+    . cases h ; rfl
+    . ext ; assumption
+
   @[simp]
   def getFresh : List EVar → EVar 
   | xs => ⟨ML.getFresh $ xs.map EVar.val⟩
 
-  theorem get_fresh_is_fresh (xs : List EVar) : getFresh xs ∉ xs := sorry -- immediate
+  theorem get_fresh_is_fresh' (xs : List EVar) : ∀ x ∈ xs, getFresh xs ≠ x := by 
+    intros x hmem h 
+    rw [evar_eq_def] at h 
+    have := List.mem_map_of_mem EVar.val hmem    
+    exact ML.get_fresh_is_fresh' (xs.map EVar.val) x.val this h
+
+  
+  theorem get_fresh_is_fresh (xs : List EVar) : getFresh xs ∉ xs := by 
+    intros hmem
+    exact get_fresh_is_fresh' xs (getFresh xs) hmem rfl 
+
+
+
+
+
 
 end EVar 
 

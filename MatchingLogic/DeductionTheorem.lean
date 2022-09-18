@@ -49,15 +49,11 @@ match prf with
       . assumption
     let l : Γ ⊢ ⌊ψ⌋ ⇒ ψ := totalImpl
     h_φ_eq_ψ ▸ totalImpl
-| @weakeningDisj _ _ χ₁ χ₂ => 
-  extraPremise weakeningDisj
-| weakeningConj => extraPremise weakeningConj
-| contractionDisj => extraPremise contractionDisj
-| contractionConj => extraPremise contractionConj
-| permutationDisj => extraPremise permutationDisj 
-| permutationConj => extraPremise permutationConj
-| exFalso => extraPremise exFalso
-| excluddedMiddle => extraPremise excluddedMiddle
+| tautology h => tautology <| by 
+    intros M _ f _ m 
+    simp_rw [Morphism.morphism_impl] 
+    intros _ 
+    exact h _ _ 
 | existQuan => extraPremise existQuan
 | existence => extraPremise existence 
 | singleton => extraPremise singleton 
@@ -171,3 +167,4 @@ match prf with
   let l₄ := this ▸ l₃
   l₄
 | _ => sorry 
+decreasing_by sorry 

@@ -3,6 +3,7 @@ import MatchingLogic.Substitution
 import MatchingLogic.WellFormed
 import MatchingLogic.AppContext
 import MatchingLogic.Premises
+import MatchingLogic.Tautology
 -- import MatchingLogic.PrettyPrinterPattern
 
 set_option autoImplicit false
@@ -19,16 +20,17 @@ namespace ML
 inductive Proof {𝕊 : Type} : Premises 𝕊 → Pattern 𝕊 → Type 
 | premise {Γ} {φ : Pattern 𝕊} : φ ∈ Γ → Proof Γ φ
 -- Propositional Axioms 
-| weakeningDisj {Γ} {φ ψ} 
+-- | weakeningDisj {Γ} {φ ψ} 
   -- (wfφ : φ.WellFormed := by autowf) (wfψ : ψ.WellFormed := by autowf) 
-  : Proof Γ $ φ ⇒ φ ⋁ ψ 
-| weakeningConj {Γ} {φ ψ} : Proof Γ $ φ ⋀ ψ ⇒ φ 
-| contractionDisj {Γ} {φ} : Proof Γ $ φ ⋁ φ ⇒ φ 
-| contractionConj {Γ} {φ} : Proof Γ $ φ ⇒ φ ⋀ φ  
-| permutationDisj {Γ} {φ ψ} : Proof Γ $ φ ⋁ ψ ⇒ ψ ⋁ φ 
-| permutationConj {Γ} {φ ψ} : Proof Γ $ φ ⋀ ψ ⇒ ψ ⋀ φ
-| exFalso {Γ} {φ} : Proof Γ $ ⊥ ⇒ φ
-| excluddedMiddle {Γ} {φ} : Proof Γ $ φ ⋁ ∼φ
+  -- : Proof Γ $ φ ⇒ φ ⋁ ψ 
+-- | weakeningConj {Γ} {φ ψ} : Proof Γ $ φ ⋀ ψ ⇒ φ 
+-- | contractionDisj {Γ} {φ} : Proof Γ $ φ ⋁ φ ⇒ φ 
+-- | contractionConj {Γ} {φ} : Proof Γ $ φ ⇒ φ ⋀ φ  
+-- | permutationDisj {Γ} {φ ψ} : Proof Γ $ φ ⋁ ψ ⇒ ψ ⋁ φ 
+-- | permutationConj {Γ} {φ ψ} : Proof Γ $ φ ⋀ ψ ⇒ ψ ⋀ φ
+-- | exFalso {Γ} {φ} : Proof Γ $ ⊥ ⇒ φ
+-- | excluddedMiddle {Γ} {φ} : Proof Γ $ φ ⋁ ∼φ
+| tautology {Γ} {φ} : Tautology φ → Proof Γ φ
 -- Propositional rules 
 | modusPonens {Γ} {φ ψ} : Proof Γ φ → Proof Γ (φ ⇒ ψ) → Proof Γ ψ 
 | syllogism {Γ} {φ ψ χ} : Proof Γ (φ ⇒ ψ) → Proof Γ (ψ ⇒ χ) → Proof Γ (φ ⇒ χ)
@@ -78,8 +80,7 @@ namespace Proof
 def usesKnasterTarski {𝕊} {Γ : Premises 𝕊} {φ : Pattern 𝕊} (prf : Proof Γ φ) : Bool :=
 match prf with  
 -- The Axioms
-| premise _ | weakeningDisj | weakeningConj | contractionDisj 
-| contractionConj | permutationDisj | permutationConj | exFalso | excluddedMiddle 
+| premise _ | tautology _ 
 | existQuan | univQuan | existence | singleton | propagationBottomLeft 
 | propagationBottomRight | propagationDisjLeft | propagationDisjRight 
 | propagationExistLeft | propagationExistRight | prefixpoint 
@@ -99,14 +100,7 @@ match prf with
 -/  
 def weaken {𝕊} {φ : Pattern 𝕊} {Γ Δ : Premises 𝕊} (h : Γ ⊆ Δ) : Γ ⊢ φ → Δ ⊢ φ 
 | premise hmem => premise $ h hmem 
-| weakeningDisj => weakeningDisj 
-| weakeningConj => weakeningConj
-| contractionDisj => contractionDisj 
-| contractionConj => contractionConj
-| permutationDisj => permutationDisj
-| permutationConj => permutationConj
-| exFalso => exFalso 
-| excluddedMiddle => excluddedMiddle
+| tautology h  => tautology h 
 | modusPonens prf₁ prf₂ => modusPonens (prf₁.weaken h) (prf₂.weaken h)
 | syllogism prf₁ prf₂ => syllogism (prf₁.weaken h) (prf₂.weaken h)
 | importation prf => importation $ prf.weaken h 
@@ -130,7 +124,7 @@ def weaken {𝕊} {φ : Pattern 𝕊} {Γ Δ : Premises 𝕊} (h : Γ ⊆ Δ) : 
 | substitution sfi prf => substitution sfi $ prf.weaken h 
 | prefixpoint => prefixpoint
 | knasterTarski sfi prf => knasterTarski sfi $ prf.weaken h
-
+decreasing_by sorry 
 
 /-
   TODO: establish a naming convention for ML proofs
@@ -149,6 +143,47 @@ section TheoremsAndRules
       (wfψ : ψ.WellFormed := by autowf)
 
 
+    def weakeningDisj : Γ ⊢ φ ⇒ φ ⋁ ψ := tautology <| by 
+      intros M _ f _ m
+      simp_rw [Morphism.morphism_impl, Morphism.morphism_disj]
+      exact .inl
+
+    def weakeningConj : Γ ⊢ φ ⋀ ψ ⇒ φ := tautology <| by 
+      intros M _ f _ m
+      simp_rw [Morphism.morphism_impl, Morphism.morphism_conj]
+      exact And.left
+
+    def contractionDisj : Γ ⊢ φ ⋁ φ ⇒ φ := tautology <| by 
+      intros M _ f _ m 
+      simp_rw [Morphism.morphism_impl, Morphism.morphism_disj]
+      intros h 
+      exact Or.elim h id id
+
+    def contractionConj : Γ ⊢ φ ⇒ φ ⋀ φ := tautology <| by 
+      intros M _ f _ m 
+      simp_rw [Morphism.morphism_impl, Morphism.morphism_conj]
+      intros h 
+      exact .intro h h 
+
+    def permutationDisj : Γ ⊢ φ ⋁ ψ ⇒ ψ ⋁ φ := tautology <| by 
+      intros M _ f _ m 
+      simp_rw [Morphism.morphism_impl, Morphism.morphism_disj]
+      exact Or.comm.1
+
+    def permutationConj : Γ ⊢ φ ⋀ ψ ⇒ ψ ⋀ φ := tautology <| by 
+      intros M _ f _ m
+      simp_rw [Morphism.morphism_impl, Morphism.morphism_conj]
+      exact And.comm.1
+
+    def exFalso : Γ ⊢ ⊥ ⇒ φ := tautology <| by 
+      intros M _ f _ m 
+      simp_rw [Morphism.morphism_impl, Morphism.morphism_false]
+      exact False.elim
+
+    def excluddedMiddle : Γ ⊢ φ ⋁ ∼φ := tautology <| by 
+      intros M _ f _ m 
+      simp_rw [Morphism.morphism_disj, Morphism.morphism_neg]
+      exact Classical.em _
 
     /--
       The same as `modusPonens`, but with the premises in a different order.
@@ -291,8 +326,18 @@ section TheoremsAndRules
       fun l₁ : Γ ⊢ φ ⇒ ψ ⇒ χ => 
       sorry
     
+    def negImplIntro : Γ ⊢ φ ⇒ ψ → Γ ⊢ ∼ψ ⇒ ∼φ := sorry 
+
+    def negConjAsImpl : Γ ⊢ ∼(φ ⋀ ψ) ⇒ φ ⇒ ∼ψ := tautology <| by 
+      intros M _ f _ m 
+      simp_rw [Morphism.morphism_impl, Morphism.morphism_conj, Morphism.morphism_neg, Morphism.morphism_conj]
+      simp
+
+
 
     def doubleNegIntro : Γ ⊢ φ ⇒ ∼∼φ := sorry 
+
+    def doubleNegElim : Γ ⊢ ∼∼φ ⇒ φ := sorry  
 
     def equivSelf : Γ ⊢ φ ⇔ φ := sorry
 
@@ -510,8 +555,4 @@ section TheoremsAndRules
 
 
 end TheoremsAndRules
-
-
-
-
 
