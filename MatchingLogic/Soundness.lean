@@ -175,12 +175,27 @@ section
     exact λ x => And.elim (h₀ I eval h) x
 
   theorem exportation_sound { χ : Pattern 𝕊 } : Γ ⊧ (φ ⋀ ψ) ⇒ χ → Γ ⊧ φ ⇒ ψ ⇒ χ := by 
-    intros h₀ M MInh I hΓ eval h 
+    intros h₀ _ _ I hΓ eval h 
     specialize h₀ hΓ eval h 
     rw [interpret_impl, interpret_conj] at h₀
     rw [interpret_impl, interpret_impl] at *
     intros hφ hψ
     exact h₀ $ And.intro hφ hψ
+
+  theorem expansion_sound { χ : Pattern 𝕊 } : Γ ⊧ φ ⇒ ψ → Γ ⊧ χ ⋁ φ ⇒ χ ⋁ ψ := by 
+    intros h₀ _ _ I hΓ eval h 
+    specialize h₀ hΓ eval h 
+    rw [interpret_impl] at h₀
+    rw [interpret_impl, interpret_disj, interpret_disj] at *
+    intro hφorψ
+    apply Or.elim hφorψ 
+    . exact Or.inl  
+    . intro hφ 
+      exact Or.inr $ h₀ hφ
+
+  theorem existQuan_sound {x y : EVar} : Γ ⊧ φ[x ⇐ˢ Pattern.evar y] ⇒ ∃∃ x φ := by 
+    intros _ _ _ _ _ _ h 
+    
 
   set_option Pattern.pp_interpret_hiding false in 
   theorem framing_right_sound {χ} : Γ ⊧ φ ⇒ ψ → Γ ⊧ χ ; φ ⇒ χ ; ψ := by 
@@ -223,7 +238,7 @@ end
 
 
 theorem Proof.soundness {Γ : Premises 𝕊} {φ : Pattern 𝕊} : Γ ⊢ φ → Γ ⊧ φ 
-| premise _ => sorry
+| premise _ => sorry 
 | weakeningDisj => weakening_disj_sound 
 | weakeningConj => weakening_conj_sound 
 | contractionDisj => contraction_disj_sound 
@@ -236,8 +251,8 @@ theorem Proof.soundness {Γ : Premises 𝕊} {φ : Pattern 𝕊} : Γ ⊢ φ →
 | syllogism prf₁ prf₂ => syllogism_sound prf₁.soundness prf₂.soundness
 | importation prf => importation_sound prf.soundness
 | exportation prf => exportation_sound prf.soundness  
-| expansion prf => sorry 
-| existQuan => sorry 
+| expansion prf => expansion_sound prf.soundness 
+| existQuan => existQuan_sound 
 | existGen _ prf => sorry 
 | univQuan => sorry 
 | univGen _ prf => sorry 
