@@ -76,12 +76,31 @@ match C with
 | □ => []
 | left φ C | right φ C => φ.evars ++ C.evars
 
+@[simp]
+def isEvar (C : AppContext 𝕊) (x : EVar) : Bool := 
+match C with 
+| □ => false 
+| left φ C | right φ C => φ.isEvar x ∨ C.isEvar x
+
+theorem evar_equiv_def (C : AppContext 𝕊) (x : EVar) : x ∈ C.evars ↔ C.isEvar x := by 
+  induction C <;> simp [*, Pattern.evar_equiv_def] at * 
 
 @[simp]
 def isFreeEvar (C : AppContext 𝕊) (x : EVar) : Bool :=
 match C with 
 | □ => false 
 | left φ C | right φ C => φ.isFreeEvar x ∨ C.isFreeEvar x
+
+theorem evar_of_free_evar {C : AppContext 𝕊} {x : EVar} : C.isFreeEvar x → C.isEvar x := by 
+  intros h 
+  induction C with 
+  | empty => simp [*] at *
+  | left φ C' ih | right φ C' ih => 
+    simp at h 
+    cases h 
+    . simp [*, Pattern.evar_of_free_evar] at *
+    . specialize ih (by assumption)
+      simp [*] at *
 
 
 @[simp]

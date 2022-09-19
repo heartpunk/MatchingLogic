@@ -59,30 +59,30 @@ match φ with
 /-
   TODO: Prove the compatibility between `WellFormed` and `wellFormed`.
 -/
--- theorem wf_equivalent {𝕊} {φ : Pattern 𝕊} {depth : ℕ} : φ.WellFormed depth ↔ φ.wellFormed depth := by 
---   apply Iff.intro
---   . intros h 
---     induction h 
---     all_goals (simp [*])
---   . intros h 
---     induction φ generalizing depth with 
---     | mu φ' ih => 
---       constructor
---       . simp at h -- TODO: squeeze
---         exact ih h.1
---       . simp at h 
---         simp [*]
---     | implication ψ₁ ψ₂ ih₁ ih₂ | application ψ₁ ψ₂ ih₁ ih₂ => 
---       constructor 
---       . simp at h 
---         exact ih₁ h.1 
---       . simp at h 
---         exact ih₂ h.2
---     | existential ψ ih => 
---       constructor 
---       simp at h 
---       exact ih h 
---     | _ => constructor
+theorem wf_equivalent {𝕊} {φ : Pattern 𝕊} : φ.WellFormed ↔ φ.wellFormed := by 
+  apply Iff.intro
+  . intros h 
+    induction h 
+    all_goals (simp [*])
+  . intros h 
+    induction φ with 
+    | mu X φ' ih => 
+      constructor
+      . simp at h -- TODO: squeeze
+        exact ih h.1
+      . simp at h 
+        simp [*]
+    | implication ψ₁ ψ₂ ih₁ ih₂ | application ψ₁ ψ₂ ih₁ ih₂ => 
+      constructor 
+      . simp at h 
+        exact ih₁ h.1 
+      . simp at h 
+        exact ih₂ h.2
+    | existential x ψ ih => 
+      constructor 
+      simp at h 
+      exact ih h 
+    | _ => constructor
 
 
 section 

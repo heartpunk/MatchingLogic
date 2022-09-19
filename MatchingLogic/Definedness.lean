@@ -135,28 +135,60 @@ section
     let l₈ : Γ ⊢ x ∈∈ φ := l₇ 
     let l₈ : Γ ⊢ ∀∀ x (x ∈∈ φ) := univGeneralization l₈ 
     l₈
-
   -- this take very long to typecheck and even crashes vscode
   -- recommend to left sorried at the moment, unless one wants to to work on its proof
+
+
+
   def ctxImplDefined : Γ ⊢ C[φ] ⇒ ⌈φ⌉ := 
     let x : EVar := EVar.getFresh (φ.evars ++ C.evars)
-    have not_fv_φ : ¬φ.isFreeEvar x := sorry  
-    have not_fv_C : ¬C.isFreeEvar x := sorry 
+    -- the following two proof should probably be extracted
+    have not_fv_φ : ¬φ.isFreeEvar x := by 
+      have : x ∉ φ.evars ++ C.evars := EVar.get_fresh_is_fresh _
+      rw [←Pattern.free_evar_equiv_def]
+      rw [List.mem_append] at this 
+      revert this 
+      rw [←contraposition]
+      intros h 
+      rw [Pattern.free_evar_equiv_def] at h
+      rw [Pattern.evar_equiv_def]
+      exact Or.inl (Pattern.evar_of_free_evar h)
+    have not_fv_C : ¬C.isFreeEvar x := by 
+      have : x ∉ φ.evars ++ C.evars := EVar.get_fresh_is_fresh _
+      rw [List.mem_append] at this 
+      revert this 
+      rw [←contraposition]
+      intros h 
+      rw [AppContext.evar_equiv_def]
+      exact Or.inr (AppContext.evar_of_free_evar h)
     let l₁ : Γ ⊢ ⌈x⌉ := definedness' 
     let l₂ : Γ ⊢ ⌈x⌉ ⋁ ⌈φ⌉ := modusPonens l₁ disjIntroLeft
     let l₃ : Γ ⊢ ⌈x ⋁ φ⌉ := toRule (propagtionDisjR (C := .CtxDefined)) l₂ 
     let l₄ : Γ ⊢ ⌈(x ⋀ ∼φ) ⋁ φ⌉ := 
-      let l₁' : Γ ⊢ ⌈x ⋁ φ ⇒ (x ⋀ ∼φ) ⋁ φ⌉ := sorry --fol l₃
-      sorry 
+      let aux : ∀ (φ ψ), Γ ⊢ φ ⋁ ψ ⇒ φ ⋀ ∼ψ ⋁ ψ := fun φ ψ => tautology <| by 
+        intros M _ f _ m 
+        simp_rw [Morphism.morphism_impl, Morphism.morphism_disj, Morphism.morphism_conj, Morphism.morphism_neg]
+        intros h 
+        have := Classical.em <| f ψ m 
+        cases this 
+        . apply Or.inr 
+          assumption
+        . apply Or.inl 
+          cases h 
+          . trivial 
+          . contradiction
+      let l₁' : Γ ⊢ x ⋁ φ ⇒ (x ⋀ ∼φ) ⋁ φ := aux _ _
+      let l₂' : Γ ⊢ ⌈x ⋁ φ⌉ ⇒ ⌈(x ⋀ ∼φ) ⋁ φ⌉ := framingRight l₁' 
+      toRule l₂' l₃
     let l₅ : Γ ⊢ ⌈x ⋀ ∼φ⌉ ⋁ ⌈φ⌉ := toRule (propagationDisj (C := .CtxDefined)) l₄ 
     let l₆ : Γ ⊢ C[x ⋀ φ] ⇒ ∼⌈x ⋀ ∼φ⌉ := 
-      let l₁' : Γ ⊢ ∼(C[x ⋀ φ] ⋀ ⌈x ⋀ ∼φ⌉) := singleton (C₁ := C) (C₂ := .CtxDefined)
-      let l₂' : Γ ⊢ C[x ⋀ φ] ⇒ ∼⌈x ⋀ ∼φ⌉ := sorry -- fol l₁'
+      let l₁' : Γ ⊢ ∼(C[x ⋀ φ] ⋀ ⌈x ⋀ ∼φ⌉) := singleton (C₁ := C) (C₂ := .CtxDefined) 
+      let l₂' : Γ ⊢ C[x ⋀ φ] ⇒ ∼⌈x ⋀ ∼φ⌉ := toRule negConjAsImpl l₁'
       l₂'
-    let l₇ : Γ ⊢ ∼⌈x ⋀ ∼φ⌉ ⇒ ⌈φ⌉ := sorry -- fol l₅
+    let l₇ : Γ ⊢ ∼⌈x ⋀ ∼φ⌉ ⇒ ⌈φ⌉ := l₅ 
     let l₈ : Γ ⊢ C[x ⋀ φ] ⇒ ⌈φ⌉ := syllogism l₆ l₇ 
     let l₉ : Γ ⊢ C[x ⋀ φ] ⇒ ⌈φ⌉ := l₈
-    let l₁₀ : Γ ⊢ ∃∃ x (C[x ⋀ φ]) ⇒ ⌈φ⌉ := existGen (sorry) l₉ 
+    let l₁₀ : Γ ⊢ ∃∃ x (C[x ⋀ φ]) ⇒ ⌈φ⌉ := existGen (by simp [*] at * ; assumption) l₉ 
     let l₁₁ : Γ ⊢ φ ⇒ (∃∃ x (x)) ⋀ φ := 
       let l₁' : Γ ⊢ φ ⇒ φ := implSelf 
       let l₂' : Γ ⊢ ∃∃ x (x) := existence 
@@ -174,7 +206,11 @@ section
 
   def implDefined : Γ ⊢ φ ⇒ ⌈φ⌉ := ctxImplDefined (C := .empty)
 
-  def totalImpl : Γ ⊢ ⌊φ⌋ ⇒ φ := sorry   
+  def totalImpl : Γ ⊢ ⌊φ⌋ ⇒ φ := 
+    let l₁ : Γ ⊢ ∼φ ⇒ ⌈∼φ⌉ := implDefined
+    let l₂ : Γ ⊢ ∼⌈∼φ⌉ ⇒ ∼∼φ := negImplIntro l₁
+    let l₃ : Γ ⊢ ⌊φ⌋ ⇒ ∼∼φ := l₂
+    syllogism l₃ doubleNegElim 
 
 end 
 

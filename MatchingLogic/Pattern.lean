@@ -113,6 +113,14 @@ section
   | φ ; ψ | φ ⇒ ψ => φ.isEvar x ∨ ψ.isEvar x
   | _ => false 
 
+  theorem evar_equiv_def (φ : Pattern 𝕊) (x : EVar) : x ∈ φ.evars ↔ φ.isEvar x := by 
+    induction φ with 
+    | evar y => 
+      by_cases h : x = y 
+      . simp [*]
+      . simp [*]
+    | _ => simp [*] at *
+
   @[simp]
   def freeEvars : Pattern 𝕊 → List EVar 
   | evar x => [x]
@@ -131,6 +139,34 @@ section
   | μ _ φ => φ.isFreeEvar x
   | φ ⇒ ψ | φ ; ψ => φ.isFreeEvar x ∨ ψ.isFreeEvar x 
   | _ => false
+
+  theorem free_evar_equiv_def (φ : Pattern 𝕊) (x : EVar) : x ∈ φ.freeEvars ↔ φ.isFreeEvar x := by 
+    induction φ with 
+    | evar y => 
+      by_cases h : x = y 
+      . simp [*]
+      . simp [*]
+    | existential y φ' ih => 
+      apply Iff.intro <;> intros h 
+      . by_cases h' : x = y 
+        . dsimp at h
+          rw [List.mem_remove_iff] at h 
+          rw [h'] at h 
+          exact False.elim <| h.2 rfl
+        . dsimp at h 
+          rw [List.mem_remove_iff] at h 
+          have := ih.1 h.1
+          simp [*]
+      . by_cases h' : x = y 
+        . simp [List.mem_remove_iff, *] at *
+        . simp [List.mem_remove_iff, *] at * ; assumption
+    | _ => simp [*] at *
+
+
+
+
+    all_goals simp [*] at * 
+
 
   theorem evar_of_free_evar {φ : Pattern 𝕊} {x : EVar} : φ.isFreeEvar x → φ.isEvar x := by 
     intros h 
@@ -157,10 +193,9 @@ section
       specialize ih h 
       simp [*]
     | _ => simp [*] at *
-      
-
-
-
+  
+  @[simp]
+  theorem free_var_appl (φ ψ : Pattern 𝕊) (x : EVar) : (φ ; ψ).isFreeEvar x ↔ φ.isFreeEvar x ∨ ψ.isFreeEvar x := by simp
 
   @[simp]
   def hasBinderOnEvar (φ : Pattern 𝕊) (x : EVar) : Bool := 
