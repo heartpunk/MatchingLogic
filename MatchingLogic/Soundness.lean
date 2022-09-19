@@ -78,6 +78,8 @@ infix:(arrow_precedence + 1) " ⊧ᴵP " => Interpretation.satisfiesAll
 def entails (Γ : Premises 𝕊) (φ : Pattern 𝕊) : Prop := 
   ∀ {M : Type} [Inhabited M] {I : Interpretation 𝕊 M}, I ⊧ᴵP Γ → I ⊧ᴵ φ
 
+def substEVarValuation { M : Type } (eval : Valuation M) (x : EVar) (a : M) (arg : EVar) := if arg == x then a else eval.evalEvar arg 
+
 infix:(arrow_precedence + 1) " ⊧ " => entails 
 
 attribute [simp] or_def_imp_neg in
@@ -109,6 +111,9 @@ section
   -- all these kind of trivialities were very easy to solve Lean 3
   @[simp]
   theorem interpret_conj : ∀ {m : M}, (φ ⋀ ψ).interpret I e m ↔ φ.interpret I e m ∧ ψ.interpret I e m := sorry  
+
+  @[simp]
+  theorem interpret_exists_evar : ∀ {m : M} {x : EVar}, (∃∃ x φ).interpret I e m ↔ ∃ a : M, φ.interpret I ⟨ substEVarValuation e x a, e.evalSvar ⟩  m := sorry 
 
   theorem weakening_disj_sound : Γ ⊧ φ ⇒ φ ⋁ ψ := by 
     intros _ _ _ _ _ _ _
@@ -195,6 +200,12 @@ section
 
   theorem existQuan_sound {x y : EVar} : Γ ⊧ φ[x ⇐ˢ Pattern.evar y] ⇒ ∃∃ x φ := by 
     intros _ _ _ _ _ _ h 
+    rw [interpret_exists_evar] at *
+    dsimp at h
+    
+
+
+    
     
 
   set_option Pattern.pp_interpret_hiding false in 
@@ -217,21 +228,23 @@ section
       exact ⟨h hb, happ⟩
 
 
-  set_option Pattern.pp_interpret_hiding false 
+  set_option Pattern.pp_interpret_hiding false
   example (e₁ e₂ : Valuation M) : (∀ x : EVar, Pattern.isFreeEvar φ x → e₁.evalEvar x = e₂.evalEvar x) → φ.interpret I e₁ = φ.interpret I e₂ := by 
     intros h 
     induction φ with 
-    | evar x => simp 
+    | evar x => simp [*] 
+    | svar X => sorry 
+    | bottom => sorry 
+    | symbol σ => sorry 
+    | application a₁ a₂ => sorry 
+    | implication h₁ h₂ => sorry 
     | existential x φ' ih => 
       dsimp
       ext m
       simp at h
       have : ∀ a, Function.update e₁.evalEvar a = Function.update e₂.evalEvar a := sorry 
       rw [this]
-
-
-
-    
+    | mu x φ' ih => sorry 
 
 end 
 
@@ -267,6 +280,6 @@ theorem Proof.soundness {Γ : Premises 𝕊} {φ : Pattern 𝕊} : Γ ⊢ φ →
 -- | framing prf => sorry 
 | framingLeft prf => sorry  
 | framingRight prf => framing_right_sound prf.soundness 
-| substitution prf => sorry 
+| substitution prf₁ prf₂ => sorry 
 | prefixpoint => sorry 
-| knasterTarski prf => sorry 
+| knasterTarski prf₁ prf₂ => sorry 
