@@ -270,22 +270,7 @@ section SVarSubstitution
         . simp [*] at * 
         . simp [*] at * 
       | _ => simp [*] at *
-
-
-
-      
-
-    -- induction φ with 
-    -- | svar Z => 
-    --   by_cases h' : X = Z 
-    --   . simp [*]
-    --   . simp [*]
-    -- | mu Z φ' ih => 
-    --   by_cases h' : (μ Z φ').isFreeSvar X 
-
-
         
-
 
   @[simp]
   theorem subst_var_var_eq_self_svar (φ : Pattern 𝕊) (X : SVar) : φ.substSvar X (.svar X) = φ := by
