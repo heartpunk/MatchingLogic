@@ -48,3 +48,12 @@ theorem or_def_imp_neg {p q : Prop} : p ∨ q ↔ (¬p → q) := by
     | inl h' => exact .inl h'
     | inr h' => exact .inr (h h')
 
+
+theorem lt_add_succ_left (a b : ℕ) : a < a + b + 1 := by 
+  rw [add_assoc]
+  have : 0 < b + 1 := Nat.zero_lt_succ _
+  exact Nat.lt_add_of_pos_right this
+
+theorem lt_add_succ_right (a b : ℕ) : b < a + b + 1 := by 
+  rw [add_comm a]
+  exact lt_add_succ_left _ _

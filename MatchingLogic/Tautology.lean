@@ -42,6 +42,19 @@ namespace Morphism
         simp
       simp [this]
       
+    @[simp] theorem morphism_equiv : ∀ m : M, f (φ ⇔ ψ) m ↔ (f φ m ↔ f ψ m) := by 
+      intros m  
+      have : ∀ p q : Prop, ((((p → q) → False) → False) → (q → p) → False) → False ↔ (p ↔ q) := by 
+        intros p q
+        have :  ∀ p, p → False ↔ ¬p := fun _ => Iff.rfl 
+        repeat rw [this]
+        simp 
+        apply Iff.intro 
+        . intros h ; exact Iff.intro h.1 h.2
+        . intros h ; exact And.intro h.1 h.2
+      simp [Pattern.equivalence, this]
+
+
     
   end 
 end Morphism
@@ -49,3 +62,5 @@ end Morphism
 def Tautology (φ : Pattern 𝕊) : Prop := 
   ∀ {M : Type} [Inhabited M] (f : Pattern 𝕊 → Set M) [Morphism f], ∀ m : M, f φ m  
 
+macro "unfold_tautology" : tactic => `(simp_rw [ML.Morphism.morphism_conj, ML.Morphism.morphism_disj, ML.Morphism.morphism_impl, ML.Morphism.morphism_neg, ML.Morphism.morphism_equiv]) 
+macro "unfold_tautology!" : tactic => `(try intros _ _ _ _ _ ; unfold_tautology)
