@@ -1,4 +1,4 @@
-import MatchingLogic.EVar
+import MatchingLogic.Variable
 
 set_option autoImplicit false
 
