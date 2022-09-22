@@ -2,10 +2,12 @@ import MatchingLogic.Util
 import MatchingLogic.Pattern
 import MatchingLogic.Proof 
 import MatchingLogic.PrettyPrinterOptions
+import MatchingLogic.Substitution
 
 namespace ML
 
 set_option autoImplicit false 
+set_option Pattern.pp_interpret_hiding false
 
 
 structure Interpretation (𝕊 : Type) (M : Type) where 
@@ -32,7 +34,7 @@ match φ with
 | φ ⇒ ψ => fun m => (φ.interpret I eval m) → (ψ.interpret I eval m)
 | symbol σ => I.evalSymb σ
 | svar i => eval.evalSvar i
-| p₁;p₂ => fun m => ∃ a ∈ (p₁.interpret I eval), ∃ b ∈ (p₂.interpret I eval), I.evalApp a b m -- bypass the explicit use of `raiseFunction`, maybe is easier
+| p₁;p₂ => fun m => ∃ a : M, ∃ b : M, (p₁.interpret I eval a) ∧ (p₂.interpret I eval b) ∧ I.evalApp a b m -- bypass the explicit use of `raiseFunction`, maybe is easier
 | ⊥ => fun _ => False
 
 /-- 
@@ -85,7 +87,7 @@ infix:(arrow_precedence + 1) " ⊧ " => entails
 attribute [simp] or_def_imp_neg in
 section 
 
-  variable {Γ : Premises 𝕊} {φ ψ : Pattern 𝕊} {M : Type} {I : Interpretation 𝕊 M} {e : Valuation M}
+  variable {Γ : Premises 𝕊} {φ ψ : Pattern 𝕊} {I : Interpretation 𝕊 M} {e : Valuation M}
 
   set_option Pattern.pp_interpret_hiding true  
 
@@ -112,8 +114,17 @@ section
   @[simp]
   theorem interpret_conj : ∀ {m : M}, (φ ⋀ ψ).interpret I e m ↔ φ.interpret I e m ∧ ψ.interpret I e m := sorry  
 
-  @[simp]
-  theorem interpret_exists_evar : ∀ {m : M} {x : EVar}, (∃∃ x φ).interpret I e m ↔ ∃ a : M, φ.interpret I ⟨ substEVarValuation e x a, e.evalSvar ⟩  m := sorry 
+  -- ∃ x φ 
+  set_option Pattern.pp_interpret_hiding false in 
+  theorem interpret_exists_evar : ∀ {m : M} {x : EVar}, (∃∃ x φ).interpret I e m ↔ ∃ a : M, φ.interpret I ⟨ substEVarValuation e x a, e.evalSvar ⟩  m := by 
+    sorry 
+    -- intros 
+    -- dsimp at * 
+    -- apply Iff.intro 
+    -- . intro 
+    --   simp  
+    -- . intro 
+    --   simp 
 
   theorem weakening_disj_sound : Γ ⊧ φ ⇒ φ ⋁ ψ := by 
     intros _ _ _ _ _ _ _
@@ -198,14 +209,43 @@ section
     . intro hφ 
       exact Or.inr $ h₀ hφ
 
-  theorem existQuan_sound {x y : EVar} : Γ ⊧ φ[x ⇐ˢ Pattern.evar y] ⇒ ∃∃ x φ := by 
-    intros _ _ _ _ _ _ h 
+
+  set_option Pattern.pp_interpret_hiding false in 
+  @[simp]
+  theorem subf_xy_eq_eval_xey {x y : EVar} { m : M } : Pattern.substitutableForEvarIn x y φ →  
+    Pattern.interpret I e (Pattern.substEvar φ x y) m = φ.interpret I ⟨ substEVarValuation e x $ e.evalEvar y, e.evalSvar ⟩ m := by
+    intro h
+    induction φ 
+    case evar z => 
+      by_cases x_eq_y : x = z
+      . sorry 
+      . sorry 
+    . sorry 
+    . rw [interpret_bottom] 
+      simp [Pattern.subst_not_free_evar]
+    . sorry 
+    . sorry 
+    . sorry 
+    . sorry 
+    . sorry 
+
+  set_option Pattern.pp_interpret_hiding false in 
+  theorem existQuan_sound {x y : EVar} : Pattern.substitutableForEvarIn x y φ → Γ ⊧ φ[x ⇐ᵉ Pattern.evar y] ⇒ ∃∃ x φ := by 
+    intros h₁ h₀ _ _ _ hΓ eval h 
     rw [interpret_exists_evar] at *
-    dsimp at h
-    
+    rw [subf_xy_eq_eval_xey] at * 
+    use (Valuation.evalEvar hΓ y)
+    exact h₁ 
 
 
-    
+  theorem propagationBottomLeft_sound {c : Pattern 𝕊} : Γ ⊧ c ; ⊥ ⇒ ⊥ := by 
+    intros _ _ _ _ _ _ h 
+    cases h with | intro _ hexists =>
+    cases hexists with | intro _ hand =>
+    cases hand with | intro _ hbot =>
+    cases hbot with | intro hleftbot _ =>  
+    assumption 
+
     
 
   set_option Pattern.pp_interpret_hiding false in 
@@ -214,71 +254,99 @@ section
     intros M _ I hΓ e m hφ
     dsimp at hφ ⊢
     cases hφ with | _ a ha => 
-    cases ha with | _ ha hb => 
-    cases hb with | _ b hb => 
-    skip
+    cases ha with | _ b hb =>
+    cases hb with | _ ha hb => 
     cases hb with | _ hb happ => 
     use a 
+    use b 
     apply And.intro 
     . exact ha 
-    . use b 
-      dsimp at h 
+    . dsimp at h 
       specialize h hΓ e b
       rw [interpret_impl] at h
       exact ⟨h hb, happ⟩
-
-
-  set_option Pattern.pp_interpret_hiding false
-  example (e₁ e₂ : Valuation M) : (∀ x : EVar, Pattern.isFreeEvar φ x → e₁.evalEvar x = e₂.evalEvar x) → φ.interpret I e₁ = φ.interpret I e₂ := by 
+ 
+--  set_option Pattern.pp_interpret_hiding false in 
+  theorem framing_left_sound {χ} : Γ ⊧ φ ⇒ ψ → Γ ⊧ φ ; χ ⇒ ψ ; χ := by
     intros h 
-    induction φ with 
-    | evar x => simp [*] 
-    | svar X => sorry 
-    | bottom => sorry 
-    | symbol σ => sorry 
-    | application a₁ a₂ => sorry 
-    | implication h₁ h₂ => sorry 
-    | existential x φ' ih => 
-      dsimp
-      ext m
-      simp at h
-      have : ∀ a, Function.update e₁.evalEvar a = Function.update e₂.evalEvar a := sorry 
-      rw [this]
-    | mu x φ' ih => sorry 
+    intros M _ I hΓ e m hφ
+    dsimp at hφ ⊢ 
+    cases hφ with | _ a ha => 
+    cases ha with | _ b hb =>
+    cases hb with | _ ha hb => 
+    cases hb with | _ hb happ => 
+    use a 
+    use b 
+    apply And.intro 
+    . specialize h hΓ e a 
+      dsimp at h 
+      let hha := h ha 
+      assumption  
+    . trivial 
+
+  instance : Morphism (Pattern.interpret I e) where
+    morphism_false := fun _ => interpret_bottom
+    morphism_impl := fun _ _ _ => interpret_impl 
+
+  theorem tautology_sound [Inhabited M] : Tautology φ → Γ ⊧ φ := by 
+    intro htaut
+    intros _ _ _ _ _ m 
+    exact htaut _ m
+    
+
+  -- set_option Pattern.pp_interpret_hiding false in 
+  -- example (e₁ e₂ : Valuation M) : (∀ x : EVar, Pattern.isFreeEvar φ x → e₁.evalEvar x = e₂.evalEvar x) → φ.interpret I e₁ = φ.interpret I e₂ := by 
+  --   intros h 
+  --   induction φ with 
+  --   | evar x => simp [*] 
+  --   | svar X => sorry 
+  --   | bottom => sorry 
+  --   | symbol σ => sorry 
+  --   | application a₁ a₂ => sorry 
+  --   | implication h₁ h₂ => sorry 
+  --   | existential x φ' ih => 
+  --     dsimp
+  --     ext m
+  --     simp at h
+  --     have : ∀ a, Function.update e₁.evalEvar a = Function.update e₂.evalEvar a := sorry 
+  --     rw [this]
+  --   | mu x φ' ih => sorry 
 
 end 
 
+#check @tautology_sound
 
 
-theorem Proof.soundness {Γ : Premises 𝕊} {φ : Pattern 𝕊} : Γ ⊢ φ → Γ ⊧ φ 
+theorem Proof.soundness [Inhabited M] {Γ : Premises 𝕊} {φ : Pattern 𝕊} : Γ ⊢ φ → Γ ⊧ φ 
 | premise _ => sorry 
-| weakeningDisj => weakening_disj_sound 
-| weakeningConj => weakening_conj_sound 
-| contractionDisj => contraction_disj_sound 
-| contractionConj => contraction_conj_sound
-| permutationDisj => permutation_disj_sound 
-| permutationConj => permutation_conj_sound 
-| exFalso => exFalso_sound 
-| excluddedMiddle => excluddedMiddle_sound 
+| tautology taut => tautology_sound taut
+-- | weakeningDisj => weakening_disj_sound 
+-- | weakeningConj => weakening_conj_sound 
+-- | contractionDisj => contraction_disj_sound 
+-- | contractionConj => contraction_conj_sound
+-- | permutationDisj => permutation_disj_sound 
+-- | permutationConj => permutation_conj_sound 
+-- | exFalso => exFalso_sound 
+-- | excluddedMiddle => excluddedMiddle_sound 
 | modusPonens prf₁ prf₂ => modus_ponens_sound prf₁.soundness prf₂.soundness 
 | syllogism prf₁ prf₂ => syllogism_sound prf₁.soundness prf₂.soundness
 | importation prf => importation_sound prf.soundness
 | exportation prf => exportation_sound prf.soundness  
 | expansion prf => expansion_sound prf.soundness 
-| existQuan => existQuan_sound 
+| existQuan => sorry --existQuan_sound 
 | existGen _ prf => sorry 
 | univQuan => sorry 
 | univGen _ prf => sorry 
 | existence => sorry 
 | singleton => sorry 
-| propagationBottomLeft => sorry 
+| propagationBottomLeft => propagationBottomLeft_sound 
 | propagationBottomRight => sorry 
 | propagationDisjLeft => sorry 
 | propagationDisjRight => sorry 
 | propagationExistLeft => sorry 
 | propagationExistRight => sorry 
 -- | framing prf => sorry 
-| framingLeft prf => sorry  
+| framingLeft prf => framing_left_sound prf.soundness   
 | framingRight prf => framing_right_sound prf.soundness 
 | substitution prf₁ prf₂ => sorry 
 | prefixpoint => sorry 
