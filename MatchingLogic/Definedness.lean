@@ -97,13 +97,14 @@ end PrettyPrinting
 section
   open Proof
   variable {𝕊 : Type} [HasDefined 𝕊] {Γ : Premises 𝕊} {φ ψ χ : Pattern 𝕊} {C : AppContext 𝕊}
+    (wfφ : φ.WellFormed := by autowf)
 
   def equivImplEqual : 
     Γ ⊢ φ ⇔ ψ → 
     Γ ⊢ (φ ≡ ψ) 
     := 
     fun l₁ : Γ ⊢ φ ⇔ ψ => 
-    let l₂ : Γ ⊢ ∼⌈∼(φ ⇔ ψ)⌉ := doubleNegCtx (C := .left _ .empty) l₁ 
+    let l₂ : Γ ⊢ ∼⌈∼(φ ⇔ ψ)⌉ := doubleNegCtx sorry (C := .left _ .empty) l₁ 
     let l₃ : Γ ⊢ φ ≡ ψ := l₂
     l₃
 
@@ -116,7 +117,7 @@ section
   variable [HasDefinedness Γ] 
 
   def definedness' {x : EVar} : Γ ⊢ ⌈.evar x⌉ := 
-    let l₁ : Γ ⊢ ∀∀ x ⌈.evar x⌉ := premise HasDefinedness.hasDefinedness  
+    let l₁ : Γ ⊢ ∀∀ x ⌈.evar x⌉ := premise sorry HasDefinedness.hasDefinedness  
     let l₂ : Γ ⊢ ∀∀ x ⌈.evar x⌉ ⇒ ⌈.evar x⌉.substEvar x (.evar x) := @univQuan _ _ (⌈.evar x⌉) x x 
     let l₃ : Γ ⊢ ∀∀ x ⌈.evar x⌉ ⇒ ⌈.evar x⌉ := by rw [Pattern.subst_var_var_eq_self_evar] at l₂ ; exact l₂
     modusPonens l₁ l₃ 
@@ -126,7 +127,7 @@ section
     Γ ⊢ ∀∀ x (x ∈∈ φ) 
     := 
     fun l₁ : Γ ⊢ φ => 
-    let l₂ : Γ ⊢ .evar x ⇒ φ := extraPremise l₁
+    let l₂ : Γ ⊢ .evar x ⇒ φ := extraPremise sorry (by autowf) l₁
     let l₃ : Γ ⊢ .evar x ⇒ .evar x := implSelf
     let l₄ : Γ ⊢ .evar x ⇒ .evar x ⋀ φ := toRule (toRule conjIntro l₃) l₂
     let l₅ : Γ ⊢ ⌈.evar x⌉ ⇒ ⌈.evar x ⋀ φ⌉ := framing (C := .left _ .empty) l₄
@@ -165,7 +166,7 @@ section
     let l₂ : Γ ⊢ ⌈x⌉ ⋁ ⌈φ⌉ := modusPonens l₁ disjIntroLeft
     let l₃ : Γ ⊢ ⌈x ⋁ φ⌉ := toRule (propagtionDisjR (C := .CtxDefined)) l₂ 
     let l₄ : Γ ⊢ ⌈(x ⋀ ∼φ) ⋁ φ⌉ := 
-      let aux : ∀ (φ ψ), Γ ⊢ φ ⋁ ψ ⇒ φ ⋀ ∼ψ ⋁ ψ := fun φ ψ => tautology <| by 
+      let aux : ∀ (φ ψ), Γ ⊢ φ ⋁ ψ ⇒ φ ⋀ ∼ψ ⋁ ψ := fun φ ψ => tautology (wf := sorry) <| by 
         intros M _ f _ m 
         simp_rw [Morphism.morphism_impl, Morphism.morphism_disj, Morphism.morphism_conj, Morphism.morphism_neg]
         intros h 
@@ -178,29 +179,29 @@ section
           . trivial 
           . contradiction
       let l₁' : Γ ⊢ x ⋁ φ ⇒ (x ⋀ ∼φ) ⋁ φ := aux _ _
-      let l₂' : Γ ⊢ ⌈x ⋁ φ⌉ ⇒ ⌈(x ⋀ ∼φ) ⋁ φ⌉ := framingRight l₁' 
+      let l₂' : Γ ⊢ ⌈x ⋁ φ⌉ ⇒ ⌈(x ⋀ ∼φ) ⋁ φ⌉ := framingRight sorry l₁' 
       toRule l₂' l₃
     let l₅ : Γ ⊢ ⌈x ⋀ ∼φ⌉ ⋁ ⌈φ⌉ := toRule (propagationDisj (C := .CtxDefined)) l₄ 
     let l₆ : Γ ⊢ C[x ⋀ φ] ⇒ ∼⌈x ⋀ ∼φ⌉ := 
-      let l₁' : Γ ⊢ ∼(C[x ⋀ φ] ⋀ ⌈x ⋀ ∼φ⌉) := singleton (C₁ := C) (C₂ := .CtxDefined) 
-      let l₂' : Γ ⊢ C[x ⋀ φ] ⇒ ∼⌈x ⋀ ∼φ⌉ := toRule negConjAsImpl l₁'
+      let l₁' : Γ ⊢ ∼(C[x ⋀ φ] ⋀ ⌈x ⋀ ∼φ⌉) := singleton sorry sorry sorry (C₁ := C) (C₂ := .CtxDefined) 
+      let l₂' : Γ ⊢ C[x ⋀ φ] ⇒ ∼⌈x ⋀ ∼φ⌉ := toRule (negConjAsImpl sorry sorry) l₁'
       l₂'
     let l₇ : Γ ⊢ ∼⌈x ⋀ ∼φ⌉ ⇒ ⌈φ⌉ := l₅ 
-    let l₈ : Γ ⊢ C[x ⋀ φ] ⇒ ⌈φ⌉ := syllogism l₆ l₇ 
+    let l₈ : Γ ⊢ C[x ⋀ φ] ⇒ ⌈φ⌉ := syllogism sorry sorry sorry l₆ l₇ 
     let l₉ : Γ ⊢ C[x ⋀ φ] ⇒ ⌈φ⌉ := l₈
     let l₁₀ : Γ ⊢ ∃∃ x (C[x ⋀ φ]) ⇒ ⌈φ⌉ := existGen (by simp [*] at * ; assumption) l₉ 
     let l₁₁ : Γ ⊢ φ ⇒ (∃∃ x (x)) ⋀ φ := 
       let l₁' : Γ ⊢ φ ⇒ φ := implSelf 
       let l₂' : Γ ⊢ ∃∃ x (x) := existence 
-      let l₃' : Γ ⊢ φ ⇒ ∃∃ x x := extraPremise l₂'
-      let l₄' : Γ ⊢ φ ⇒ (∃∃ x x) ⋀ φ := conjIntroRule l₃' l₁' 
+      let l₃' : Γ ⊢ φ ⇒ ∃∃ x x := extraPremise sorry sorry l₂'
+      let l₄' : Γ ⊢ φ ⇒ (∃∃ x x) ⋀ φ := conjIntroRule sorry sorry sorry l₃' l₁' 
       l₄'
-    let l₁₂ : Γ ⊢ φ ⇒ ∃∃ x (x ⋀ φ) := syllogism l₁₁ (pushConjInExist not_fv_φ)
+    let l₁₂ : Γ ⊢ φ ⇒ ∃∃ x (x ⋀ φ) := syllogism sorry sorry sorry l₁₁ (pushConjInExist not_fv_φ)
     let l₁₃ : Γ ⊢ C[φ] ⇒ C[(∃∃ x (x ⋀ φ))] := framing l₁₂
     let l₁₄ : Γ ⊢ C[(∃∃ x (x ⋀ φ))] ⇒ ⌈φ⌉ := 
-      let l₁' : Γ ⊢ C[(∃∃ x (x ⋀ φ))] ⇒ ∃∃ x (C[x ⋀ φ]) := propagationExist not_fv_C
-      syllogism l₁' l₁₀ 
-    let l₁₅ : Γ ⊢ C[φ] ⇒ ⌈φ⌉ := syllogism l₁₃ l₁₄
+      let l₁' : Γ ⊢ C[(∃∃ x (x ⋀ φ))] ⇒ ∃∃ x (C[x ⋀ φ]) := propagationExist sorry not_fv_C
+      syllogism sorry sorry sorry l₁' l₁₀ 
+    let l₁₅ : Γ ⊢ C[φ] ⇒ ⌈φ⌉ := syllogism sorry sorry sorry l₁₃ l₁₄
     l₁₅
      
 
@@ -208,9 +209,9 @@ section
 
   def totalImpl : Γ ⊢ ⌊φ⌋ ⇒ φ := 
     let l₁ : Γ ⊢ ∼φ ⇒ ⌈∼φ⌉ := implDefined
-    let l₂ : Γ ⊢ ∼⌈∼φ⌉ ⇒ ∼∼φ := negImplIntro l₁
+    let l₂ : Γ ⊢ ∼⌈∼φ⌉ ⇒ ∼∼φ := (negImplIntro) l₁
     let l₃ : Γ ⊢ ⌊φ⌋ ⇒ ∼∼φ := l₂
-    syllogism l₃ doubleNegElim 
+    syllogism sorry sorry sorry l₃ doubleNegElim 
 
 end 
 

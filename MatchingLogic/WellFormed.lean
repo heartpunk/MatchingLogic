@@ -1,4 +1,5 @@
 import MatchingLogic.Pattern
+import MatchingLogic.Substitution
 import Lean.Elab.Tactic
 
 set_option autoImplicit false 
@@ -34,7 +35,6 @@ end
   Inductive definition of well formedness. 
   A pattern is well formed iff no bound set variable occurs under an odd number of implications.
 -/
-@[class]
 inductive WellFormed {𝕊} : Pattern 𝕊 → Prop where 
 | mu {X} {φ} : WellFormed φ → ¬φ.hasNegativeOcc X → WellFormed (μ X φ) 
 | implication {φ ψ} : WellFormed φ → WellFormed ψ → WellFormed (φ ⇒ ψ) 
@@ -86,7 +86,7 @@ theorem wf_equivalent {𝕊} {φ : Pattern 𝕊} : φ.WellFormed ↔ φ.wellForm
 
 
 section 
-  variable {𝕊 : Type} {φ ψ χ : Pattern 𝕊} {x y : EVar} {X Y : SVar} [hφ : φ.WellFormed] [hψ : ψ.WellFormed]
+  variable {𝕊 : Type} {φ ψ χ : Pattern 𝕊} {x y : EVar} {X Y : SVar} 
 
   /--
     Like `repeat` but with an upper limit.
@@ -109,25 +109,236 @@ section
   syntax "autowf" : tactic
   macro_rules | `(tactic| autowf) => `(tactic| repeat_bounded 100 (constructor <;> try assumption))
   macro_rules | `(tactic| autowf) => `(tactic| assumption)
+ 
+  syntax "autowfc" : tactic 
+  macro_rules | `(tactic| autowfc) => `(tactic| apply ML.AppContext.wf_insert <;> autowf)
 
+  @[simp] theorem wf_implication : WellFormed (φ ⇒ ψ) ↔ WellFormed φ ∧ WellFormed ψ := by 
+    apply Iff.intro <;> intros h 
+    . cases h 
+      constructor <;> assumption
+    . cases h <;> autowf
 
-  @[instance] theorem wf_implication : WellFormed (φ ⇒ ψ) := by autowf 
+  @[simp] theorem wf_application : WellFormed (φ ; ψ) ↔ WellFormed φ ∧ WellFormed ψ := by
+    apply Iff.intro <;> intros h 
+    . cases h 
+      constructor <;> assumption
+    . cases h <;> autowf
 
-  @[instance] theorem wf_application : WellFormed (φ ; ψ) := by autowf 
+  @[simp] theorem wf_existential : WellFormed (∃∃ x φ) ↔ WellFormed φ := by 
+    apply Iff.intro <;> intros h 
+    . cases h <;> assumption 
+    . autowf
 
-  @[instance] theorem wf_existential : WellFormed (∃∃ x φ) := by autowf 
+  @[simp] theorem wf_symbol {σ : 𝕊} : WellFormed (symbol σ) := by autowf 
 
-  @[instance] theorem wf_symbol {σ : 𝕊} : WellFormed (symbol σ) := by autowf 
+  @[simp] theorem wf_evar : WellFormed (@evar 𝕊 x) := by autowf
 
-  @[instance] theorem wf_evar : WellFormed (@evar 𝕊 x) := by autowf
+  @[simp] theorem wf_svar : WellFormed (@svar 𝕊 X) := by autowf
 
-  @[instance] theorem wf_svar : WellFormed (@svar 𝕊 X) := by autowf
-
-  @[instance] theorem wf_bottom : WellFormed (⊥ : Pattern 𝕊) := by autowf
+  @[simp] theorem wf_bottom : WellFormed (⊥ : Pattern 𝕊) := by autowf
   
-  @[instance] theorem wf_disjunction : WellFormed (φ ⋁ ψ) := by autowf
+  @[simp] theorem wf_negation : WellFormed (∼φ) ↔ WellFormed φ := by 
+    apply Iff.intro <;> intros h 
+    . cases h 
+      assumption
+    . autowf
 
-  @[instance] theorem wf_conjunction : WellFormed (φ ⋀ ψ) := by autowf
+  @[simp] theorem wf_disjunction : WellFormed (φ ⋁ ψ) ↔ WellFormed φ ∧ WellFormed ψ := by 
+    apply Iff.intro <;> intros h 
+    . cases h 
+      rw [wf_negation] at * 
+      constructor <;> assumption 
+    . cases h 
+      autowf
+
+  @[simp] theorem wf_conjunction : WellFormed (φ ⋀ ψ) ↔ WellFormed φ ∧ WellFormed ψ := by 
+    apply Iff.intro <;> intros h 
+    . cases h 
+      rw [wf_disjunction, wf_negation, wf_negation] at * 
+      assumption
+    . cases h 
+      autowf
+
+
+  theorem no_negative_positive_occ_subst_evar (x y : EVar) (X : SVar) : 
+    (¬φ.hasNegativeOcc X /-∧-/ → ¬(φ.substEvar x y).hasNegativeOcc X) ∧ 
+    (¬φ.hasPositiveOcc X → ¬(φ.substEvar x y).hasPositiveOcc X) := by 
+    induction φ with 
+    | evar z => 
+      by_cases h : x = z 
+      . simp [*]
+      . simp [*]
+    | implication φ₁ φ₂ ih₁ ih₂ => 
+      cases ih₁ with | intro ih₁₁ ih₁₂ =>
+      cases ih₂ with | intro ih₂₁ ih₂₂ => 
+      apply And.intro 
+      . intros h 
+        simp [*] at * 
+        specialize ih₁₂ h.1
+        specialize ih₂₁ h.2
+        exact And.intro ih₁₂ ih₂₁
+      . intros h 
+        simp [*] at * 
+        specialize ih₁₁ h.1 
+        specialize ih₂₂ h.2
+        exact And.intro ih₁₁ ih₂₂
+    | application φ₁ φ₂ ih₁ ih₂ =>
+      cases ih₁ with | intro ih₁₁ ih₁₂ =>
+      cases ih₂ with | intro ih₂₁ ih₂₂ => 
+      apply And.intro <;> intros h <;> simp [*] at * 
+      . exact And.intro (ih₁₁ h.1) (ih₂₁ h.2)
+      . exact And.intro (ih₁₂ h.1) (ih₂₂ h.2)
+    | existential z φ' ih =>
+      apply And.intro <;> 
+      simp [*] at * <;> 
+      intros h <;> 
+      by_cases h' : x = z <;>
+      simp [*]
+    | mu Y φ' ih =>
+      apply And.intro <;> intros h 
+      . cases ih with | intro ih₁ ih₂ =>
+        simp [*] at * 
+        exact ih₁ h 
+      . cases ih with | intro ih₁ ih₂ =>
+        simp [*] at * 
+        exact ih₂ h
+    | _ => simp [*] at * 
+    
+        
+  theorem no_negative_occ_subst_evar (x y : EVar) (X : SVar) : 
+    ¬φ.hasNegativeOcc X → ¬(φ.substEvar x y).hasNegativeOcc X :=
+    (no_negative_positive_occ_subst_evar _ _ _).1
+
+  theorem no_positive_occ_subst_evar (x y : EVar) (X : SVar) : 
+    ¬φ.hasPositiveOcc X → ¬(φ.substEvar x y).hasPositiveOcc X := (no_negative_positive_occ_subst_evar _ _ _).2
+      
+  theorem wf_subst_evar (x y : EVar) : WellFormed φ → WellFormed (φ.substEvar x y) := by 
+    intros wf 
+    induction φ with 
+    | evar z => 
+      by_cases h : x = z 
+      . simp [*]
+      . simp [*]
+    | implication φ₁ φ₂ ih₁ ih₂ | application φ₁ φ₂ ih₁ ih₂ => 
+      cases wf 
+      specialize ih₁ (by assumption) 
+      specialize ih₂ (by assumption)
+      simp [*]
+    | existential z φ' ih => 
+      cases wf 
+      specialize ih (by assumption)
+      by_cases h : x = z 
+      . simp [*]
+      . simp [*]
+    | mu X φ' ih => 
+      cases wf 
+      specialize ih (by assumption)
+      constructor 
+      . assumption 
+      . apply no_negative_occ_subst_evar
+        assumption
+    | _ =>
+      constructor
+
+
+
+    -- theorem no_negative_positive_occ_subst_svar (X Y : SVar) (φ ψ : Pattern 𝕊) (no_neg_occ : ¬ψ.hasNegativeOcc Y) (hXY : X ≠ Y) (sfi : ψ.substitutableForSvarIn X φ) :
+    --   (¬φ.hasNegativeOcc Y → ¬(φ.substSvar X ψ).hasNegativeOcc Y) ∧ 
+    --   (¬φ.hasPositiveOcc Y → ¬(φ.substSvar X ψ).hasPositiveOcc Y) := by 
+    --   induction φ with 
+    --   | svar Z => 
+    --     by_cases h : X = Z <;> by_cases h' : Y = Z 
+    --     . simp [*] at * ; assumption
+    --     . simp [*] at *
+    --     . simp [*] at * 
+    --     . simp [*] at *
+    --   | implication φ₁ φ₂ ih₁ ih₂ => 
+    --     simp at sfi 
+    --     cases sfi with | intro sfi₁ sfi₂ => 
+    --     specialize ih₁ sfi₁ 
+    --     specialize ih₂ sfi₂
+    --     cases ih₁ with | intro ih₁₁ ih₁₂ =>
+    --     cases ih₂ with | intro ih₂₁ ih₂₂ => 
+    --     apply And.intro 
+    --     . intros h 
+    --       simp [*] at * 
+    --       specialize ih₁₂ h.1
+    --       specialize ih₂₁ h.2
+    --       exact And.intro ih₁₂ ih₂₁
+    --     . intros h 
+    --       simp [*] at * 
+    --       specialize ih₁₁ h.1 
+    --       specialize ih₂₂ h.2
+    --       exact And.intro ih₁₁ ih₂₂
+    --   | mu Z φ' ih => 
+    --     by_cases h : X = Z 
+    --     . simp [*] at * 
+    --     . have := substitutable_svar_of_mu h sfi
+    --       specialize ih this 
+    --       cases ih with | intro ih₁ ih₂ => 
+    --       apply And.intro 
+    --       . intros h
+    --         simp [*] at *
+    --         exact ih₁ h
+    --       . intros h 
+    --         simp [*] at * 
+    --         exact ih₂ h 
+    --   | application φ₁ φ₂ ih₁ ih₂ =>
+    --     simp at sfi 
+    --     cases sfi with | intro sfi₁ sfi₂ =>
+    --     specialize ih₁ sfi₁ 
+    --     specialize ih₂ sfi₂
+    --     cases ih₁ with | intro ih₁₁ ih₁₂ =>
+    --     cases ih₂ with | intro ih₂₁ ih₂₂ => 
+    --     apply And.intro <;> intros h <;> simp [*] at * 
+    --     . exact And.intro (ih₁₁ h.1) (ih₂₁ h.2)
+    --     . exact And.intro (ih₁₂ h.1) (ih₂₂ h.2)
+    --   | existential x φ' ih => 
+    --     simp at sfi 
+    --     specialize ih sfi 
+    --     cases ih with | intro ih₁ ih₂ => 
+    --     apply And.intro 
+    --     . intros h 
+    --       simp [*] at * 
+    --       exact ih₁ h 
+    --     . intros h 
+    --       simp [*] at * 
+    --       exact ih₂ h 
+    --   | _ => simp [*] at * 
+          
+
+
+    theorem wf_subst_svar (x y : EVar) (X : SVar) (ψ : Pattern 𝕊) (sfi : ψ.substitutableForSvarIn X φ) (wfψ : ψ.WellFormed) :
+      WellFormed φ → WellFormed (φ.substSvar X ψ) := by 
+      intros h 
+      induction φ with 
+      | svar Y => 
+        by_cases h' : X = Y 
+        . simp [*]
+        . simp [*]
+      | implication φ₁ φ₂ ih₁ ih₂ => 
+        cases h with 
+        | implication h₁ h₂ => 
+        simp at sfi 
+        constructor 
+        . exact ih₁ sfi.1 h₁  
+        . exact ih₂ sfi.2 h₂ 
+      | mu Y φ' ih => 
+        by_cases h' : X = Y 
+        . simpa [h']
+        . 
+          have : substitutableForSvarIn X ψ φ' := substitutable_svar_of_mu h' sfi
+          cases h with | mu h noneg => 
+          specialize ih this h 
+          simp [*]
+          constructor 
+          . assumption 
+          . sorry 
+      | _ => sorry
+
+
+
 
 end 
 

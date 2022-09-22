@@ -6,7 +6,12 @@ macro "assert" sig:declSig : command => `(example $sig := by rfl)
 
 macro "ls" : tactic => `(library_search)
 
-theorem lt_of_add_lt {x y z : ℕ} : x + y < z → x < z ∧ y < z := sorry
+example (a b c : ℕ) : a < b → b ≤ c → a < c := lt_of_lt_of_le
+
+theorem lt_of_add_lt {x y z : ℕ} : x + y < z → x < z ∧ y < z := 
+  fun h => ⟨lt_of_le_of_lt (Nat.le_add_right _ _) h, lt_of_le_of_lt (Nat.le_add_left _ _) h⟩
+
+
 
 theorem succ_to_end {x y : ℕ} : x + 1 + y = x + y + 1 := by rw [Nat.add_assoc, Nat.add_comm 1 y, ←Nat.add_assoc]
 
@@ -48,3 +53,12 @@ theorem or_def_imp_neg {p q : Prop} : p ∨ q ↔ (¬p → q) := by
     | inl h' => exact .inl h'
     | inr h' => exact .inr (h h')
 
+
+theorem lt_add_succ_left (a b : ℕ) : a < a + b + 1 := by 
+  rw [add_assoc]
+  have : 0 < b + 1 := Nat.zero_lt_succ _
+  exact Nat.lt_add_of_pos_right this
+
+theorem lt_add_succ_right (a b : ℕ) : b < a + b + 1 := by 
+  rw [add_comm a]
+  exact lt_add_succ_left _ _
