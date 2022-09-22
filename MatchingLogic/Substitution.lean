@@ -1,4 +1,3 @@
-/- **WARNING** We will probably do a big refactoring of substitution, so this file will change a lot. -/
 import MatchingLogic.Pattern 
 
 set_option autoImplicit false 
@@ -172,8 +171,8 @@ section SVarSubstitution
   | σ@(symbol _) => σ 
   | ⊥ => bottom
 
-  notation φ "[" x " ⇐ " ψ "]ˢ" => substEvar φ x ψ
-  notation φ "[" x " ⇐ˢ " ψ "]" => substEvar φ x ψ
+  notation φ "[" x " ⇐ " ψ "]ˢ" => substSvar φ x ψ
+  notation φ "[" x " ⇐ˢ " ψ "]" => substSvar φ x ψ
 
 
   /-- `substitutableForSvarIn X ψ φ ` means that `ψ` is substiutable for `X` in `φ`,

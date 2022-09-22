@@ -62,3 +62,7 @@ theorem lt_add_succ_left (a b : ℕ) : a < a + b + 1 := by
 theorem lt_add_succ_right (a b : ℕ) : b < a + b + 1 := by 
   rw [add_comm a]
   exact lt_add_succ_left _ _
+
+
+  
+  

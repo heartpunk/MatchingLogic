@@ -102,6 +102,66 @@ theorem evar_of_free_evar {C : AppContext 𝕊} {x : EVar} : C.isFreeEvar x → 
     . specialize ih (by assumption)
       simp [*] at *
 
+@[simp]
+theorem no_free_occ_left {C : AppContext 𝕊} {χ : Pattern 𝕊} {x : EVar} : ¬(C.left χ).isFreeEvar x ↔ ¬χ.isFreeEvar x ∧ ¬C.isFreeEvar x := by 
+  apply Iff.intro 
+  . intros h 
+    simp [*] at * ; assumption 
+  . intros h 
+    simp [*]
+
+@[simp]
+theorem no_free_occ_right {C : AppContext 𝕊} {χ : Pattern 𝕊} {x : EVar} : ¬(C.right χ).isFreeEvar x ↔ ¬χ.isFreeEvar x ∧ ¬C.isFreeEvar x := by 
+  apply Iff.intro 
+  . intros h 
+    simp [*] at * ; assumption 
+  . intros h 
+    simp [*]
+
+@[simp]
+theorem no_free_occ_evar_insert {C : AppContext 𝕊} {φ : Pattern 𝕊} {x : EVar} : ¬C[φ].isFreeEvar x ↔ ¬φ.isFreeEvar x ∧ ¬C.isFreeEvar x := by 
+  apply Iff.intro 
+  . intros h 
+    induction C with 
+    | empty => simp [*] at * ; assumption 
+    | left χ C' ih  => 
+      apply And.intro 
+      . simp at * 
+        specialize ih h.2 
+        exact ih.1 
+      . simp at * 
+        specialize ih h.2
+        exact ⟨h.1, ih.2⟩
+    | right χ C' ih  => 
+      apply And.intro 
+      . simp at * 
+        specialize ih h.1
+        exact ih.1 
+      . simp at * 
+        specialize ih h.1
+        exact ⟨h.2, ih.2⟩
+  . intros h 
+    induction C with 
+    | empty => simp [*] at * 
+    | left χ C' ih => 
+      cases h with | intro h₁ h₂ =>
+      rw [no_free_occ_left] at h₂
+      specialize ih ⟨h₁, h₂.2⟩
+      simp [*]
+     | right χ C' ih => 
+      cases h with | intro h₁ h₂ =>
+      rw [no_free_occ_right] at h₂
+      specialize ih ⟨h₁, h₂.2⟩
+      simp [*]
+    
+      
+
+
+
+      
+
+
+
 
 @[simp]
 def substEvar (C : AppContext 𝕊) (x : EVar) (ψ : Pattern 𝕊) : AppContext 𝕊 := 
@@ -113,9 +173,13 @@ match C with
 notation C "[" x "⇐ᵉ" ψ "]ᶜ" => substEvar C x ψ
 
 
-theorem app_context_subst_evar {C : AppContext 𝕊} {x : EVar} {φ : Pattern 𝕊} {ψ : Pattern 𝕊} : C[φ][x ⇐ ψ]ᵉ = C[x ⇐ᵉ ψ]ᶜ[φ[x ⇐ ψ]ᵉ] := by 
+theorem subst_evar_insert {C : AppContext 𝕊} {x : EVar} {φ : Pattern 𝕊} {ψ : Pattern 𝕊} : C[φ][x ⇐ ψ]ᵉ = C[x ⇐ᵉ ψ]ᶜ[φ[x ⇐ ψ]ᵉ] := by 
   induction C <;> simp [*]
 
+@[simp]
+theorem subst_var_var_eq_self_evar {C : AppContext 𝕊} {x : EVar} : C[x ⇐ᵉ x]ᶜ = C := by 
+  induction C with 
+  | _ => simp [*]
 
 section ContextWellFormedness
 
@@ -135,3 +199,6 @@ section ContextWellFormedness
       constructor <;> assumption
 
 end ContextWellFormedness
+
+macro_rules 
+| `(tactic| autowf) => `(tactic| (try apply AppContext.wf_insert <;> autowf) ; done)

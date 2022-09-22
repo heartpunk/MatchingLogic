@@ -152,7 +152,9 @@ section
 
 
   set_option Pattern.pp_interpret_hiding false 
-  example (e₁ e₂ : Valuation M) : (∀ x : EVar, Pattern.isFreeEvar φ x → e₁.evalEvar x = e₂.evalEvar x) → φ.interpret I e₁ = φ.interpret I e₂ := by 
+  example (e₁ e₂ : EVar → Set M) (e : SVar → Set M) (h_same_on_fv : ∀ x, φ.isFreeEvar x → e₁ x = e₂ x) 
+  
+  : (∀ x : EVar, Pattern.isFreeEvar φ x → e₁.evalEvar x = e₂.evalEvar x) → φ.interpret I e₁ = φ.interpret I e₂ := by 
     intros h 
     induction φ with 
     | evar x => simp 

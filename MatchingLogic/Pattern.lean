@@ -197,6 +197,8 @@ section
   @[simp]
   theorem free_var_appl (φ ψ : Pattern 𝕊) (x : EVar) : (φ ; ψ).isFreeEvar x ↔ φ.isFreeEvar x ∨ ψ.isFreeEvar x := by simp
 
+  theorem exists_binds (φ : Pattern 𝕊) (x : EVar) : ¬(∃∃ x φ).isFreeEvar x := by simp
+
   @[simp]
   def hasBinderOnEvar (φ : Pattern 𝕊) (x : EVar) : Bool := 
   match φ with 

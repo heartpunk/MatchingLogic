@@ -107,11 +107,12 @@ section
     Tries to prove the well-formedness of a pattern by brute-force, unintelligent means.
   -/
   syntax "autowf" : tactic
-  macro_rules | `(tactic| autowf) => `(tactic| repeat_bounded 100 (constructor <;> try assumption))
+  macro_rules | `(tactic| autowf) => `(tactic| (repeat_bounded 300 (constructor <;> try assumption)) ; done)
   macro_rules | `(tactic| autowf) => `(tactic| assumption)
+  macro_rules | `(tactic| autowf) => `(tactic| (simp_rw [wf_equivalent] at * ; simp [*] at *) ; done)
  
   syntax "autowfc" : tactic 
-  macro_rules | `(tactic| autowfc) => `(tactic| apply ML.AppContext.wf_insert <;> autowf)
+  macro_rules | `(tactic| autowfc) => `(tactic| (apply ML.AppContext.wf_insert <;> autowf) ; done)
 
   @[simp] theorem wf_implication : WellFormed (φ ⇒ ψ) ↔ WellFormed φ ∧ WellFormed ψ := by 
     apply Iff.intro <;> intros h 
@@ -309,7 +310,7 @@ section
           
 
 
-    theorem wf_subst_svar (x y : EVar) (X : SVar) (ψ : Pattern 𝕊) (sfi : ψ.substitutableForSvarIn X φ) (wfψ : ψ.WellFormed) :
+    theorem wf_subst_svar (X : SVar) (ψ : Pattern 𝕊) (sfi : ψ.substitutableForSvarIn X φ) (wfψ : ψ.WellFormed) :
       WellFormed φ → WellFormed (φ.substSvar X ψ) := by 
       intros h 
       induction φ with 
@@ -338,7 +339,8 @@ section
       | _ => sorry
 
 
-
+    macro_rules
+    | `(tactic| autowf) => `(tactic| simp [*, wf_subst_evar] at * ; done)
 
 end 
 
