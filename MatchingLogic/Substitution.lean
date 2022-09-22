@@ -34,19 +34,20 @@ section EVarSubstitution
   -- inductive SubstitutableEvar (x : EVar) (ψ : Pattern 𝕊) : Pattern 𝕊 → Prop where 
   -- | existential (y : EVar) (φ : Pattern 𝕊) : (∃∃ y φ).isFreeEvar x → ¬φ.isFreeEvar x ∧ SubstitutableEvar x ψ φ → SubstitutableEvar x ψ (∃∃ y φ) 
 
+  -- **WARNING** This definition only makes sense when `psi` is of the form `evar y`.
   @[simp]
-  def substitutableEvar (x : EVar) (ψ : Pattern 𝕊) : Pattern 𝕊 → Prop 
+  def substitutableForEvarIn (x : EVar) (ψ : Pattern 𝕊) : Pattern 𝕊 → Prop 
   | ∃∃ y φ => 
     if (∃∃ y φ).isFreeEvar x then 
-      ¬ψ.isFreeEvar y ∧ substitutableEvar x ψ φ 
+      ¬ψ.isFreeEvar y ∧ substitutableForEvarIn x ψ φ 
     else 
       true 
-  | μ _ φ => substitutableEvar x ψ φ 
-  | φ₁ ; φ₂ | φ₁ ⇒ φ₂ => substitutableEvar x ψ φ₁ ∧ substitutableEvar x ψ φ₂
+  | μ _ φ => substitutableForEvarIn x ψ φ 
+  | φ₁ ; φ₂ | φ₁ ⇒ φ₂ => substitutableForEvarIn x ψ φ₁ ∧ substitutableForEvarIn x ψ φ₂
   | _ => true
 
 
-  theorem substitutable_evar_of_not_free_occ {φ ψ : Pattern 𝕊} {x : EVar} : ¬φ.isFreeEvar x → substitutableEvar x ψ φ := by 
+  theorem substitutable_evar_of_not_free_occ {φ ψ : Pattern 𝕊} {x : EVar} : ¬φ.isFreeEvar x → substitutableForEvarIn x ψ φ := by 
     intros h 
     induction φ with 
     | existential y φ' ih =>
@@ -64,7 +65,7 @@ section EVarSubstitution
       exact ih h 
     | _ => simp 
 
-  theorem substitutable_evar_same (x : EVar) (φ : Pattern 𝕊) : substitutableEvar x x φ := by 
+  theorem substitutable_evar_same (x : EVar) (φ : Pattern 𝕊) : substitutableForEvarIn x x φ := by 
     induction φ with 
     | evar y => 
       by_cases h : x = y 
@@ -79,7 +80,7 @@ section EVarSubstitution
         exact this
     | _ => simp [*] at *
 
-  theorem substitutable_evar_of_not_occ {φ ψ : Pattern 𝕊} {x : EVar} : ¬φ.isEvar x → substitutableEvar x ψ φ := 
+  theorem substitutable_evar_of_not_occ {φ ψ : Pattern 𝕊} {x : EVar} : ¬φ.isEvar x → substitutableForEvarIn x ψ φ := 
     fun h => substitutable_evar_of_not_free_occ <| contraposition.1 evar_of_free_evar h
 
 

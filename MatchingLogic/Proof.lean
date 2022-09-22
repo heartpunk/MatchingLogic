@@ -24,7 +24,7 @@ inductive Proof {𝕊 : Type} (Γ : Premises 𝕊) : Pattern 𝕊 → Type where
   : Proof Γ φ → Proof Γ (φ ⇒ ψ) → Proof Γ ψ 
 -- FOL
 -- We need to figure out how to properly do it. 
-| existQuan {φ} {x y} (sfi : (Pattern.evar y).substitutableEvar x φ) (wfφ : φ.WellFormed := by autowf) 
+| existQuan {φ} {x y} (sfi : (Pattern.evar y).substitutableForEvarIn x φ) (wfφ : φ.WellFormed := by autowf) 
   : Proof Γ (φ.substEvar x (.evar y) ⇒ ∃∃ x φ)
 | existGen {φ ψ} {x} (not_fv : ¬ψ.isFreeEvar x) 
   : Proof (Γ) (φ ⇒ ψ) → Proof Γ ((∃∃ x φ) ⇒ ψ)
@@ -516,7 +516,7 @@ section TheoremsAndRules
       let l₂ : Γ ⊢ φ ⋀ ψ ⇒ ∃∃ x φ ⋀ ψ := (conjIntroHypConcLeft) l₁ 
       existGen (by simp [*] at *) l₂
 
-    def univQuan (sfi : (Pattern.evar y).substitutableEvar x φ) 
+    def univQuan (sfi : (Pattern.evar y).substitutableForEvarIn x φ) 
       : Γ ⊢ ∀∀ x φ ⇒ φ[x ⇐ᵉ y] := 
       let l₁ : Γ ⊢ ∀∀ x φ ⇒ ∼∼φ[x ⇐ᵉ y] := (negImplIntro) <| @existQuan _ _ (∼φ) _ _ (by simp [*] at *) (by autowf)
       (syllogism) l₁ (doubleNegElim)
