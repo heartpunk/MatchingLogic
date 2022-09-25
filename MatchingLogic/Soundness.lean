@@ -24,19 +24,30 @@ def lfp { M : Type } : (Set M → Set M) → Set M := sorry
 def raiseFunction { M : Type } (f : M → M → Set M) : Set M → Set M → Set M := 
   fun A B m => ∃ a ∈ A, ∃ b ∈ B, f a b m
 
+@[simp]
+theorem lfp_fixed { M : Type } { f : Set M → Set M } : (f $ lfp f) = lfp f := by sorry 
+
+@[simp]
+theorem lfp_min { M : Type } { f : Set M → Set M } : ∀ B : Set M, B = f B → lfp f ⊆ f B  := by sorry 
 
 @[simp]
 def Pattern.interpret (I : Interpretation 𝕊 M) (eval : Valuation M) (φ : Pattern 𝕊) : Set M :=
 match φ with 
 | evar x => { eval.evalEvar x }
 | ∃∃ x φ => fun m => ∃ a : M, φ.interpret I ⟨(Function.update eval.evalEvar x a), eval.evalSvar⟩ m
-| μ X φ => lfp $ (fun A : Set M => φ.interpret I ⟨eval.evalEvar, (Function.update eval.evalSvar X A)⟩)
+| μ X φ => --fun m : M => ∀ B : Set M, φ.interpret I ⟨eval.evalEvar, Function.update eval.evalSvar X B⟩ m → B m
+        -- ⋂ {B ⊆ M | ∥φ∥  e(X ← B) ⊆ B}
+        lfp $ (fun A : Set M => φ.interpret I ⟨eval.evalEvar, (Function.update eval.evalSvar X A)⟩)
 | φ ⇒ ψ => fun m => (φ.interpret I eval m) → (ψ.interpret I eval m)
 | symbol σ => I.evalSymb σ
 | svar i => eval.evalSvar i
 | p₁;p₂ => fun m => ∃ a : M, ∃ b : M, (p₁.interpret I eval a) ∧ (p₂.interpret I eval b) ∧ I.evalApp a b m -- bypass the explicit use of `raiseFunction`, maybe is easier
 | ⊥ => fun _ => False
 
+def muInterpret (I : Interpretation 𝕊 M) (eval : Valuation M) (φ : Pattern 𝕊) (X : SVar) := 
+  fun m : M => ∀ B : Set M, φ.interpret I ⟨eval.evalEvar, Function.update eval.evalSvar X B⟩ m → B m
+
+#check @muInterpret
 /-- 
   Notation for `Pattern.interpret` which purposefully hides all the other parameters beyond the pattern
   (like the interpretation, variable valuation, etc.) as in most cases those are fixed and only obscure the view. 
@@ -110,21 +121,19 @@ section
     . rw [or_def_imp_neg] at h
       exact h
 
+  @[simp] 
+  theorem implies_false_is_neg { p : Prop } : (p → False) ↔ ¬p := by 
+    apply Iff.intro <;> intro h <;> intro hp <;> exact h hp 
+
   -- all these kind of trivialities were very easy to solve Lean 3
   @[simp]
-  theorem interpret_conj : ∀ {m : M}, (φ ⋀ ψ).interpret I e m ↔ φ.interpret I e m ∧ ψ.interpret I e m := sorry  
-
-  -- ∃ x φ 
-  set_option Pattern.pp_interpret_hiding false in 
-  theorem interpret_exists_evar : ∀ {m : M} {x : EVar}, (∃∃ x φ).interpret I e m ↔ ∃ a : M, φ.interpret I ⟨ substEVarValuation e x a, e.evalSvar ⟩  m := by 
-    sorry 
-    -- intros 
-    -- dsimp at * 
-    -- apply Iff.intro 
-    -- . intro 
-    --   simp  
-    -- . intro 
-    --   simp 
+  theorem interpret_conj : ∀ {m : M}, (φ ⋀ ψ).interpret I e m ↔ φ.interpret I e m ∧ ψ.interpret I e m := by 
+    intro m 
+    apply Iff.intro <;> intros h 
+    . simp at h
+      assumption 
+    . simp at * 
+      assumption        
 
   theorem weakening_disj_sound : Γ ⊧ φ ⇒ φ ⋁ ψ := by 
     intros _ _ _ _ _ _ _
@@ -213,30 +222,36 @@ section
   set_option Pattern.pp_interpret_hiding false in 
   @[simp]
   theorem subf_xy_eq_eval_xey {x y : EVar} { m : M } : Pattern.substitutableForEvarIn x y φ →  
-    Pattern.interpret I e (Pattern.substEvar φ x y) m = φ.interpret I ⟨ substEVarValuation e x $ e.evalEvar y, e.evalSvar ⟩ m := by
+    Pattern.interpret I e (Pattern.substEvar φ x y) m = φ.interpret I ⟨ Function.update e.evalEvar x $ e.evalEvar y, e.evalSvar ⟩ m := by
     intro h
     induction φ 
     case evar z => 
       by_cases x_eq_y : x = z
-      . sorry 
-      . sorry 
-    . sorry 
+      . simp [*] at * 
+        apply Iff.intro <;> intros hiff 
+        . sorry  
+        . sorry 
+      . simp [*] at * 
+        apply Iff.intro <;> intros hiff 
+        . sorry 
+        . sorry 
+    . simp [*]  
     . rw [interpret_bottom] 
       simp [Pattern.subst_not_free_evar]
+    . simp [*] 
     . sorry 
-    . sorry 
-    . sorry 
-    . sorry 
+    . rw [interpret_impl]
+      sorry 
+    . sorry  
     . sorry 
 
   set_option Pattern.pp_interpret_hiding false in 
   theorem existQuan_sound {x y : EVar} : Pattern.substitutableForEvarIn x y φ → Γ ⊧ φ[x ⇐ᵉ Pattern.evar y] ⇒ ∃∃ x φ := by 
     intros h₁ h₀ _ _ _ hΓ eval h 
-    rw [interpret_exists_evar] at *
+    simp at *
     rw [subf_xy_eq_eval_xey] at * 
     use (Valuation.evalEvar hΓ y)
     exact h₁ 
-
 
   theorem propagationBottomLeft_sound {c : Pattern 𝕊} : Γ ⊧ c ; ⊥ ⇒ ⊥ := by 
     intros _ _ _ _ _ _ h 
@@ -246,7 +261,12 @@ section
     cases hbot with | intro hleftbot _ =>  
     assumption 
 
-    
+  theorem propagationBottomRight_sound {c : Pattern 𝕊} : Γ ⊧ ⊥ ; c ⇒ ⊥ := by 
+    intros _ _ _ _ _ _ h 
+    cases h with | intro _ hexists =>
+    cases hexists with | intro _ hand =>
+    cases hand with | intro hleft _ => 
+    assumption 
 
   set_option Pattern.pp_interpret_hiding false in 
   theorem framing_right_sound {χ} : Γ ⊧ φ ⇒ ψ → Γ ⊧ χ ; φ ⇒ χ ; ψ := by 
@@ -280,20 +300,69 @@ section
     apply And.intro 
     . specialize h hΓ e a 
       dsimp at h 
-      let hha := h ha 
-      assumption  
-    . trivial 
+      exact h ha 
+    . apply And.intro <;> assumption 
+
+  theorem implies_false_implies_is_disj { p q : Prop } : ((p → False) → q) ↔ p ∨ q := by 
+    apply Iff.intro <;> intro h 
+    . rw [implies_false_is_neg] at h
+      simpa 
+    . rw [implies_false_is_neg] at * 
+      simp [*] at * 
+      assumption 
+
+  set_option Pattern.pp_interpret_hiding false in 
+  theorem propagationDisjLeft_sound {c : Pattern 𝕊} : Γ ⊧ c ; (φ ⋁ ψ) ⇒ (c ; φ) ⋁ (c ; ψ) := by 
+    intros _ _ _ _ _ _ h 
+    dsimp at h 
+    simp_rw [implies_false_implies_is_disj] at h 
+    dsimp at * 
+    simp_rw [implies_false_implies_is_disj] at * 
+    cases h with | intro a haexists => 
+    cases haexists with | intro b hexists => 
+    cases hexists with | intro cInterp hright => 
+    cases hright with | intro hPatterns hEvalApp => 
+    apply Or.elim hPatterns 
+    . intro hPhi 
+      let left := And.intro cInterp (And.intro hPhi hEvalApp) 
+      exact Or.inl $ Exists.intro a $ Exists.intro b left  
+    . intro hPsi 
+      let right := And.intro cInterp (And.intro hPsi hEvalApp)
+      exact Or.inr $ Exists.intro a $ Exists.intro b right 
+      
+  set_option Pattern.pp_interpret_hiding false in 
+  theorem propagationDisjRight_sound {c : Pattern 𝕊} : Γ ⊧ (φ ⋁ ψ) ; c ⇒ (φ ; c) ⋁ (ψ ; c) := by 
+      intros _ _ _ _ _ _ h 
+      dsimp at h 
+      simp_rw [implies_false_implies_is_disj] at h 
+      dsimp at * 
+      simp_rw [implies_false_implies_is_disj] at * 
+      cases h with | intro a haexists => 
+      cases haexists with | intro b hexists => 
+      cases hexists with | intro hPatterns hright => 
+      cases hright with | intro cInterp hEvalApp => 
+      apply Or.elim hPatterns 
+      . intro hPhi 
+        let left := And.intro hPhi (And.intro cInterp hEvalApp) 
+        exact Or.inl $ Exists.intro a $ Exists.intro b left  
+      . intro hPsi 
+        let right := And.intro hPsi (And.intro cInterp hEvalApp)
+        exact Or.inr $ Exists.intro a $ Exists.intro b right 
 
   instance : Morphism (Pattern.interpret I e) where
     morphism_false := fun _ => interpret_bottom
     morphism_impl := fun _ _ _ => interpret_impl 
 
-  theorem tautology_sound [Inhabited M] : Tautology φ → Γ ⊧ φ := by 
+  theorem tautology_sound : Tautology φ → Γ ⊧ φ := by 
     intro htaut
     intros _ _ _ _ _ m 
     exact htaut _ m
     
-
+  theorem premise_sound : φ ∈ Γ → Γ ⊧ φ := by 
+    intro h 
+    intros _ _ _ morphism m 
+    exact morphism φ h m
+     
   -- set_option Pattern.pp_interpret_hiding false in 
   -- example (e₁ e₂ : Valuation M) : (∀ x : EVar, Pattern.isFreeEvar φ x → e₁.evalEvar x = e₂.evalEvar x) → φ.interpret I e₁ = φ.interpret I e₂ := by 
   --   intros h 
@@ -311,43 +380,82 @@ section
   --     have : ∀ a, Function.update e₁.evalEvar a = Function.update e₂.evalEvar a := sorry 
   --     rw [this]
   --   | mu x φ' ih => sorry 
+  
+  theorem existence_sound {x : EVar} : Γ ⊧ ∃∃ x (Pattern.evar x) := by 
+    intro _ _ _ _ _ h 
+    simp [*]
+    use h 
+
+  @[simp]
+  theorem nfv_same_eval {x : EVar} (nfv : ¬φ.isFreeEvar x) {m a : M} : 
+    φ.interpret I ⟨Function.update e.evalEvar x a, e.evalSvar⟩ m = φ.interpret I e m := by sorry 
+
+  set_option Pattern.pp_interpret_hiding false in
+  theorem existGen_sound {x : EVar} (_ : ¬ψ.isFreeEvar x) : Γ ⊧ φ ⇒ ψ → Γ ⊧ ∃∃ x φ ⇒ ψ := by 
+    intros h₀ M inst I hΓ e m h
+    simp at h 
+    cases h with | intro a hExists =>
+    specialize h₀ hΓ e m
+    rw [interpret_impl] at h₀ 
+    rw [nfv_same_eval] at hExists
+    exact h₀ hExists 
+    exact Proof.propagationExist.proof_12 φ
+
+  /-
+  ∃ a, ∥c∥e (a) ∧ ∃x₁ [(∃ a, ∥φ∥e(x ← a) (x₁)) ∧ (evalApp I a x₁ m)]
+  ...
+  ∃ a a_1, ∥c∥e(x ← a) (a₁) ∧ ∃ x₁, ∥φ∥e(x ← a) (x₁) ∧ evalApp I a₁ x₁ m
+  -/
+  set_option Pattern.pp_interpret_hiding false in 
+  theorem propagationExistLeft_sound {c : Pattern 𝕊} {x : EVar} (nfv : ¬c.isFreeEvar x) : Γ ⊧ c ; ∃∃ x φ ⇒ ∃∃ x (c ; φ) := by 
+    intro M inst I hΓ e m
+    rw [interpret_impl] at *
+    intro hLeft 
+    simp at hLeft 
+    simp at * 
+    cases hLeft with | intro a hAnd => 
+    cases hAnd with | intro cInterp hRight =>
+    cases hRight with | intro a₁ hExists₁ => 
+    cases hExists₁ with | intro hELeft hERight =>
+    sorry 
+
+  
+    
+
+  theorem singleton_sound {C₁ C₂ : AppContext 𝕊} {x : EVar} : Γ ⊧ ∼(C₁[Pattern.evar x ⋀ φ] ⋀ C₂[Pattern.evar x ⋀ ∼φ]) := by 
+    intro M inst I hΓ e m h 
+    rw [interpret_conj] at h 
+    rw [interpret_bottom] at * 
+    simp [*] at h 
+    sorry 
+    
+  set_option Pattern.pp_interpret_hiding false in
+  theorem substitution_sound {X : SVar} : Γ ⊧ φ → Γ ⊧ Pattern.substSvar φ X ψ := by 
+    intros h₀ M inst I hΓ e m
+    specialize h₀ hΓ e m 
+    -- 3.82 
+    sorry
+
+  theorem Proof.soundness {φ : Pattern 𝕊} : Γ ⊢ φ → Γ ⊧ φ 
+  | premise _ prf => premise_sound prf 
+  | tautology taut _ => tautology_sound taut
+  | modusPonens prf₁ prf₂ => modus_ponens_sound prf₁.soundness prf₂.soundness 
+  | existQuan sfi wf => existQuan_sound sfi
+  | existGen nfv prf => existGen_sound nfv prf.soundness 
+  | existence => existence_sound 
+  | singleton wf₁ wf₂ wf₃ => singleton_sound 
+  | propagationBottomLeft wf => propagationBottomLeft_sound 
+  | propagationBottomRight wf => propagationBottomRight_sound 
+  | propagationDisjLeft wf₁ wf₂ wf₃ => propagationDisjLeft_sound 
+  | propagationDisjRight wf₁ wf₂ wf₃ => propagationDisjRight_sound 
+  | propagationExistLeft wf₁ wf₂ nfv => propagationExistLeft_sound nfv 
+  | propagationExistRight wf₁ wf₂ nfv => sorry 
+  | framingLeft wf prf => framing_left_sound prf.soundness    
+  | framingRight wf prf => framing_right_sound prf.soundness 
+  | substitution wf sfi prf => substitution_sound prf.soundness 
+  | prefixpoint wf => sorry 
+  | knasterTarski wf sfi prf => sorry 
 
 end 
 
-#check @tautology_sound
-
-
-theorem Proof.soundness [Inhabited M] {Γ : Premises 𝕊} {φ : Pattern 𝕊} : Γ ⊢ φ → Γ ⊧ φ 
-| premise _ => sorry 
-| tautology taut => tautology_sound taut
--- | weakeningDisj => weakening_disj_sound 
--- | weakeningConj => weakening_conj_sound 
--- | contractionDisj => contraction_disj_sound 
--- | contractionConj => contraction_conj_sound
--- | permutationDisj => permutation_disj_sound 
--- | permutationConj => permutation_conj_sound 
--- | exFalso => exFalso_sound 
--- | excluddedMiddle => excluddedMiddle_sound 
-| modusPonens prf₁ prf₂ => modus_ponens_sound prf₁.soundness prf₂.soundness 
-| syllogism prf₁ prf₂ => syllogism_sound prf₁.soundness prf₂.soundness
-| importation prf => importation_sound prf.soundness
-| exportation prf => exportation_sound prf.soundness  
-| expansion prf => expansion_sound prf.soundness 
-| existQuan => sorry --existQuan_sound 
-| existGen _ prf => sorry 
-| univQuan => sorry 
-| univGen _ prf => sorry 
-| existence => sorry 
-| singleton => sorry 
-| propagationBottomLeft => propagationBottomLeft_sound 
-| propagationBottomRight => sorry 
-| propagationDisjLeft => sorry 
-| propagationDisjRight => sorry 
-| propagationExistLeft => sorry 
-| propagationExistRight => sorry 
--- | framing prf => sorry 
-| framingLeft prf => framing_left_sound prf.soundness   
-| framingRight prf => framing_right_sound prf.soundness 
-| substitution prf₁ prf₂ => sorry 
-| prefixpoint => sorry 
-| knasterTarski prf₁ prf₂ => sorry 
+#check Exists.elim

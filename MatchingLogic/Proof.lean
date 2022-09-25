@@ -26,7 +26,7 @@ inductive Proof {𝕊 : Type} (Γ : Premises 𝕊) : Pattern 𝕊 → Type
 -- FOL 
 -- **WARNING:** the existential rule is probably unsound as it stands. 
 -- We need to figure out how to properly do it. 
-| existQuan {φ} {x y} (sfi : (Pattern.evar y).substitutableEvar x φ) (wfφ : φ.WellFormed := by autowf) 
+| existQuan {φ} {x y} (sfi : (Pattern.evar y).substitutableForEvarIn x φ) (wfφ : φ.WellFormed := by autowf) 
   : Proof Γ (φ.substEvar x (.evar y) ⇒ ∃∃ x φ)
 | existGen {φ ψ} {x} (not_fv : ¬ψ.isFreeEvar x) : Proof (Γ) (φ ⇒ ψ) → Proof Γ ((∃∃ x φ) ⇒ ψ)
 -- it should probably be formulated as:
