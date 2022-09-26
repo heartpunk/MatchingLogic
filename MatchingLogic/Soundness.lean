@@ -419,16 +419,66 @@ section
     cases hExists₁ with | intro hELeft hERight =>
     sorry 
 
-  
-    
+  @[simp]
+  theorem dn { p : Prop } : ¬¬p ↔ p := by 
+    apply Iff.intro <;> intros h 
+    . sorry 
+    . sorry 
 
+  -- it's a very simple proposition, I will fix it in the next version
+  -- example { p q : Prop } : ¬(p → q) → (p ∧ ¬q) :=
+  --   fun h : ¬(p → q) =>
+  --     fun hnpq : ¬(p ∧ ¬q) =>
+  --       fun hp : p =>
+  --         fun hnq : ¬q => 
+  --         have hpnq : p ∧ ¬q := And.intro hp hnq 
+  --         have hFalse : False := hnpq hpnq
+  --         have hq : q := False.elim hFalse  
+  --       have hpimpq : p → q := fun a => hq 
+  --       have hFalse₁ : False := h hpimpq
+  --     have himp : ¬(p ∧ ¬q) → False := fun a => hFalse₁ 
+  --     have hFalse₂ : False := himp hnpq 
+  --     show p ∧ ¬q from sorry 
+    
+  -- also easy to prove 
+  @[simp]
+  theorem neg_of_impl { p q : Prop } : ¬(p → q) ↔ p ∧ ¬q := by
+    apply Iff.intro <;> intros h 
+    . sorry 
+    . sorry  
+
+
+        
+
+  set_option Pattern.pp_interpret_hiding false in 
   theorem singleton_sound {C₁ C₂ : AppContext 𝕊} {x : EVar} : Γ ⊧ ∼(C₁[Pattern.evar x ⋀ φ] ⋀ C₂[Pattern.evar x ⋀ ∼φ]) := by 
     intro M inst I hΓ e m h 
     rw [interpret_conj] at h 
     rw [interpret_bottom] at * 
-    simp [*] at h 
-    sorry 
-    
+    -- simp [*] at h 
+    cases h with | intro hLeft hRight => 
+    induction C₁ <;> induction C₂ 
+    . dsimp at * 
+      simp_all 
+      -- rw [implies_false_is_neg, implies_false_is_neg, implies_false_is_neg, implies_false_is_neg] at hLeft 
+      -- rw [implies_false_is_neg, implies_false_is_neg, implies_false_is_neg, implies_false_is_neg, implies_false_is_neg] at hRight
+      -- rw [dn] at hLeft 
+      -- rw [dn, dn] at hRight 
+      -- rw [neg_of_impl] at hLeft 
+      -- rw [dn] at hLeft 
+      -- rw [neg_of_impl] at hRight 
+      -- cases hLeft with | intro hLeftLeft hLeftRight =>
+      -- cases hRight with | intro hRightLeft hRightRight => 
+      -- exact hRightRight hLeftRight 
+    . sorry 
+    . sorry
+    . sorry 
+    . sorry 
+    . sorry 
+    . sorry 
+    . sorry 
+    . sorry 
+
   set_option Pattern.pp_interpret_hiding false in
   theorem substitution_sound {X : SVar} : Γ ⊧ φ → Γ ⊧ Pattern.substSvar φ X ψ := by 
     intros h₀ M inst I hΓ e m
@@ -457,5 +507,3 @@ section
   | knasterTarski wf sfi prf => sorry 
 
 end 
-
-#check Exists.elim
