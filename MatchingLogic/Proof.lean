@@ -10,50 +10,50 @@ set_option autoImplicit false
 
 namespace ML 
 
-
--- **TODO**: add well-formedness condition on all involved patterns 
--- so that only `Γ ⊢ φ` implies `WellFormed φ`.
 /--
   `Proof Γ φ` is the type of proof of pattern `φ` from the set of premises `Γ`.
   It is defined as an induction type, with constructors for each axiom and rule. 
 -/
-inductive Proof {𝕊 : Type} (Γ : Premises 𝕊) : Pattern 𝕊 → Type 
+inductive Proof {𝕊 : Type} (Γ : Premises 𝕊) : Pattern 𝕊 → Type where
 | premise {φ : Pattern 𝕊} (wf : φ.WellFormed) : φ ∈ Γ → Proof Γ φ
 -- Propositional Axioms 
-| tautology {φ} (_ : Tautology φ) (wf : φ.WellFormed := by autowf) : Proof Γ φ
+| tautology {φ} (_ : Tautology φ) (wf : φ.WellFormed := by autowf) 
+  : Proof Γ φ
 -- Propositional rules 
-| modusPonens {φ ψ} : Proof Γ φ → Proof Γ (φ ⇒ ψ) → Proof Γ ψ 
--- FOL 
--- **WARNING:** the existential rule is probably unsound as it stands. 
+| modusPonens {φ ψ} 
+  : Proof Γ φ → Proof Γ (φ ⇒ ψ) → Proof Γ ψ 
+-- FOL
 -- We need to figure out how to properly do it. 
 | existQuan {φ} {x y} (sfi : (Pattern.evar y).substitutableForEvarIn x φ) (wfφ : φ.WellFormed := by autowf) 
   : Proof Γ (φ.substEvar x (.evar y) ⇒ ∃∃ x φ)
-| existGen {φ ψ} {x} (not_fv : ¬ψ.isFreeEvar x) : Proof (Γ) (φ ⇒ ψ) → Proof Γ ((∃∃ x φ) ⇒ ψ)
--- it should probably be formulated as:
--- **WARNING:** the universal axiom and rule are **wrong**. 
--- We will fix them after fixing the existential counterparts, as their analogous.
+| existGen {φ ψ} {x} (not_fv : ¬ψ.isFreeEvar x) 
+  : Proof (Γ) (φ ⇒ ψ) → Proof Γ ((∃∃ x φ) ⇒ ψ)
 -- Technical rules 
-| existence {x} : Proof Γ $ ∃∃ x (.evar x) 
-| singleton {C₁ C₂ : AppContext 𝕊} {x : EVar} {φ} (wfC₁ : C₁.WellFormed) (wfC₂ : C₂.WellFormed) (wfφ : φ.WellFormed) 
+| existence {x} 
+  : Proof Γ $ ∃∃ x (.evar x) 
+| singleton {C₁ C₂ : AppContext 𝕊} {x : EVar} {φ} (wfC₁ : C₁.WellFormed := by autowf) (wfC₂ : C₂.WellFormed := by autowf) (wfφ : φ.WellFormed := by autowf) 
   : Proof Γ $ ∼((C₁.insert $ .evar x ⋀ φ) ⋀ (C₂.insert $ .evar x ⋀ ∼φ))
 -- Frame reasoning
-| propagationBottomLeft {c} (wf : c.WellFormed) : Proof Γ $ c ; ⊥ ⇒ ⊥ 
-| propagationBottomRight {c} (wf : c.WellFormed) : Proof Γ $ ⊥ ; c ⇒ ⊥ 
-| propagationDisjLeft {φ ψ} {c} (wfφ : φ.WellFormed) (wfψ : ψ.WellFormed) (wfc : c.WellFormed) 
+| propagationBottomLeft {c} (wf : c.WellFormed) 
+  : Proof Γ $ c ; ⊥ ⇒ ⊥ 
+| propagationBottomRight {c} (wf : c.WellFormed) 
+  : Proof Γ $ ⊥ ; c ⇒ ⊥ 
+| propagationDisjLeft {φ ψ} {c} (wfφ : φ.WellFormed := by autowf) (wfψ : ψ.WellFormed := by autowf) (wfc : c.WellFormed := by autowf) 
   : Proof Γ $ (c ; (φ ⋁ ψ)) ⇒ (c ; φ) ⋁ (c ; ψ) 
-| propagationDisjRight {φ ψ} {c} (wfφ : φ.WellFormed) (wfψ : ψ.WellFormed) (wfc : c.WellFormed) 
+| propagationDisjRight {φ ψ} {c} (wfφ : φ.WellFormed := by autowf) (wfψ : ψ.WellFormed := by autowf) (wfc : c.WellFormed := by autowf) 
   : Proof Γ $ ((φ ⋁ ψ) ; c) ⇒ (φ ; c) ⋁ (ψ ; c) 
-| propagationExistLeft {φ} {x} {c} (wfφ : φ.WellFormed) (wfc : c.WellFormed) (not_fv : ¬c.isFreeEvar x) 
+| propagationExistLeft {φ} {x} {c} (wfφ : φ.WellFormed := by autowf) (wfc : c.WellFormed := by autowf) (not_fv : ¬c.isFreeEvar x) 
   : (Proof Γ $ c ; (∃∃ x φ) ⇒ ∃∃ x (c ; φ))
-| propagationExistRight {φ} {x} {c} (wfφ : φ.WellFormed) (wfc : c.WellFormed) (not_fv : ¬c.isFreeEvar x) 
+| propagationExistRight {φ} {x} {c} (wfφ : φ.WellFormed := by autowf) (wfc : c.WellFormed := by autowf) (not_fv : ¬c.isFreeEvar x) 
   : (Proof Γ $ (∃∃ x φ) ; c ⇒ ∃∃ x (φ ; c))
-| framingLeft {φ ψ χ : Pattern 𝕊} (wf : χ.WellFormed) : Proof Γ (φ ⇒ ψ) → Proof Γ (φ ; χ ⇒ ψ ; χ) 
-| framingRight {φ ψ χ : Pattern 𝕊} (wf : χ.WellFormed) : Proof Γ (φ ⇒ ψ) → Proof Γ (χ ; φ ⇒ χ ; ψ) 
+| framingLeft {φ ψ χ : Pattern 𝕊} (wf : χ.WellFormed := by autowf) 
+  : Proof Γ (φ ⇒ ψ) → Proof Γ (φ ; χ ⇒ ψ ; χ) 
+| framingRight {φ ψ χ : Pattern 𝕊} (wf : χ.WellFormed := by autowf) : Proof Γ (φ ⇒ ψ) → Proof Γ (χ ; φ ⇒ χ ; ψ) 
 -- Fixed point reasoning 
 | substitution {φ} {ψ} {X} (wf : ψ.WellFormed)
   : ψ.substitutableForSvarIn X φ → Proof Γ φ → Proof Γ (φ.substSvar X ψ)
-| prefixpoint {φ} {X} (wf : (μ X φ).WellFormed)
-  : Proof Γ $ (φ.substSvar X (μ X φ)) ⇒ μ X φ
+| prefixpoint {φ} {X} (wf : (μ X φ).WellFormed) 
+  : (μ X φ).substitutableForSvarIn X φ → Proof Γ ((φ.substSvar X (μ X φ)) ⇒ μ X φ)
 | knasterTarski {φ ψ} {X} (wf : (μ X φ).WellFormed)
   : ψ.substitutableForSvarIn X φ → Proof Γ ((φ.substSvar X ψ) ⇒ ψ) → Proof Γ (μ X φ ⇒ ψ)
 
@@ -81,7 +81,7 @@ def size {𝕊} {Γ : Premises 𝕊} {φ : Pattern 𝕊} : Proof Γ φ → ℕ
 | framingLeft _ prf => prf.size + 1
 | framingRight _ prf => prf.size + 1
 | substitution _ _ prf => prf.size + 1
-| prefixpoint _ => 1
+| prefixpoint _ _ => 1
 | knasterTarski _ _ prf => prf.size + 1
 
 theorem wf_of_proof {𝕊} {Γ : Premises 𝕊} {φ : Pattern 𝕊} : Γ ⊢ φ → φ.WellFormed := by 
@@ -123,15 +123,15 @@ theorem wf_of_proof {𝕊} {Γ : Premises 𝕊} {φ : Pattern 𝕊} : Γ ⊢ φ 
   | framingRight _ _ ih =>
     cases ih 
     simp [*]
-  | substitution _ _ _ ih => 
-    sorry -- 
-  | prefixpoint => 
-    sorry 
+  | substitution wf sfi prf ih => 
+    exact Pattern.wf_subst_svar _ _ sfi wf ih
+  | prefixpoint wf sfi => 
+    constructor 
+    . exact Pattern.wf_subst_svar _ _ sfi wf (by (cases wf) ; assumption) 
+    . exact wf
   | knasterTarski _ _ _ ih => 
     cases ih 
     simp [*]
-    
-
 /--
   Returns `true` iff a proof uses the the `knasterTarksi` rule.
 -/
@@ -142,7 +142,7 @@ match prf with
 | premise _ _ | tautology _ _
 | existQuan _ _ | existence | singleton _ _ _ | propagationBottomLeft _
 | propagationBottomRight _ | propagationDisjLeft _ _ _ | propagationDisjRight _ _ _
-| propagationExistLeft _ _ _ | propagationExistRight _ _ _ | prefixpoint _ 
+| propagationExistLeft _ _ _ | propagationExistRight _ _ _ | prefixpoint _ _ 
   => false 
   -- Binary rules 
 | modusPonens prf₁ prf₂ 
@@ -152,9 +152,6 @@ match prf with
 | substitution _ _ prf 
   => prf.usesKnasterTarski
 | knasterTarski _ _ _ => true 
-
--- @[simp] theorem size_importation {𝕊} {Γ : Premises 𝕊} {φ ψ χ} (prf : Γ ⊢ (φ ⇒ ψ ⇒ χ)) : 
---   size prf < size (importation prf) := by simp [size]
 
 -- This has a very finicky termination proof. 
 -- Expect it to break on seemingly unrelated changes.
@@ -189,17 +186,13 @@ def weaken {𝕊} {φ : Pattern 𝕊} {Γ Δ : Premises 𝕊} (h : Γ ⊆ Δ) : 
 | substitution wf sfi prf => 
   have : prf.size < (substitution wf sfi prf).size := by simp [size, Nat.lt_succ_self] 
   substitution wf sfi $ prf.weaken h 
-| prefixpoint wf => prefixpoint wf
+| prefixpoint wf sfi => prefixpoint wf sfi
 | knasterTarski wf sfi prf => 
   have : prf.size < (knasterTarski wf sfi prf).size := by simp [size, Nat.lt_succ_self] 
   knasterTarski wf sfi $ prf.weaken h
 termination_by _ _ prf => prf.size 
 /-
   TODO: establish a naming convention for ML proofs
--/
-/-
-  It might be a good to restate the axioms and rules as trivial theorems and use those in further proofs,
-  so that we have fewer things to change if for some reason we need to change something in the proof system.
 -/
 
 section TheoremsAndRules 
@@ -214,16 +207,12 @@ section TheoremsAndRules
 
 
     def weakeningDisj 
-      (wfφ : φ.WellFormed := by autowf)
-      (wfψ : ψ.WellFormed := by autowf)
       : Γ ⊢ φ ⇒ φ ⋁ ψ := tautology (wf := by autowf) <| by 
       intros M _ f _ m
       simp_rw [Morphism.morphism_impl, Morphism.morphism_disj]
       exact .inl
 
     def weakeningConj 
-      (wfφ : φ.WellFormed := by autowf)
-      (wfψ : ψ.WellFormed := by autowf)
       : Γ ⊢ φ ⋀ ψ ⇒ φ := tautology <| by 
       intros M _ f _ m
       simp_rw [Morphism.morphism_impl, Morphism.morphism_conj]
@@ -465,13 +454,6 @@ section TheoremsAndRules
       let l₆ : Γ ⊢ ((φ ⇒ ψ) ⋀ (φ ⇒ χ)) ⋀ φ ⇒ ψ ⋀ χ := (conjIntroRule) l₃ l₅
       (exportation) $ (exportation) l₆
 
-    -- def exportationExtraHyp : Γ ⊢ φ ⇒ (ψ ⋀ χ ⇒ θ) → Γ ⊢ φ ⇒ ψ ⇒ χ ⇒ θ := sorry
-
-    -- def importationExtraHyp : Γ ⊢ φ ⇒ ψ ⇒ χ ⇒ θ → Γ ⊢ φ ⇒ (ψ ⋀ χ ⇒ θ) := sorry
-
-    -- def expansionExtraHyp : Γ ⊢ φ ⇒ ψ ⇒ χ → Γ ⊢ φ ⇒ (θ ⋁ ψ ⇒ θ ⋁ χ) := 
-    --   fun l₁ : Γ ⊢ φ ⇒ ψ ⇒ χ => 
-    --   sorry
     
     def negImplIntro : Γ ⊢ φ ⇒ ψ → Γ ⊢ ∼ψ ⇒ ∼φ := 
       let thm : Γ ⊢ (φ ⇒ ψ) ⇒ (∼ψ ⇒ ∼φ) := tautology <| by 
@@ -500,6 +482,16 @@ section TheoremsAndRules
       unfold_tautology!
       exact Iff.rfl
 
+    def topImplSelfImplSelf : Γ ⊢ (⊤ ⇒ φ) ⇒ φ := tautology <| by 
+      unfold_tautology!
+      intros h
+      exact h True.intro
+
+    def selfImplTopImplSelf : Γ ⊢ φ ⇒ (⊤ ⇒ φ) := tautology <| by 
+      unfold_tautology!
+      intros h _ 
+      exact h
+
   end Propositional 
 
 
@@ -512,23 +504,22 @@ section TheoremsAndRules
       (wfθ : θ.WellFormed := by autowf)
 
     def implExistSelf : Γ ⊢ φ ⇒ ∃∃ x φ :=
-      let l₁ : Γ ⊢ φ[x ⇐ x]ᵉ ⇒ ∃∃ x φ := existQuan (Pattern.substitutable_evar_same _ _) sorry
+      let l₁ : Γ ⊢ φ[x ⇐ x]ᵉ ⇒ ∃∃ x φ := existQuan (Pattern.substitutable_evar_same _ _) 
       by rw [Pattern.subst_var_var_eq_self_evar] at l₁ ; exact l₁
 
     def existSelfImpl (not_fv : ¬φ.isFreeEvar x) : Γ ⊢ ∃∃ x φ ⇒ φ := 
       let l₁ : Γ ⊢ φ ⇒ φ := (implSelf) 
       existGen not_fv l₁
 
-    def univGeneralization : Γ ⊢ φ → Γ ⊢ ∀∀ x φ := sorry
-
     def pushExistInConj (not_fv : ¬ψ.isFreeEvar x): Γ ⊢ ∃∃ x (φ ⋀ ψ) ⇒ ∃∃ x φ ⋀ ψ :=
       let l₁ : Γ ⊢ φ ⇒ ∃∃ x φ := implExistSelf
       let l₂ : Γ ⊢ φ ⋀ ψ ⇒ ∃∃ x φ ⋀ ψ := (conjIntroHypConcLeft) l₁ 
       existGen (by simp [*] at *) l₂
 
-    def univQuan : Γ ⊢ ∀∀ x φ ⇒ φ[x ⇐ᵉ y] := 
-      let l₁ : Γ ⊢ ∀∀ x φ ⇒ ∼∼φ[x ⇐ᵉ y] := negImplIntro sorry sorry <| @existQuan _ _ (∼φ) _ _ sorry sorry
-      syllogism sorry sorry sorry l₁ (doubleNegElim sorry)
+    def univQuan (sfi : (Pattern.evar y).substitutableForEvarIn x φ) 
+      : Γ ⊢ ∀∀ x φ ⇒ φ[x ⇐ᵉ y] := 
+      let l₁ : Γ ⊢ ∀∀ x φ ⇒ ∼∼φ[x ⇐ᵉ y] := (negImplIntro) <| @existQuan _ _ (∼φ) _ _ (by simp [*] at *) (by autowf)
+      (syllogism) l₁ (doubleNegElim)
 
     def univGen (not_fv : ¬φ.isFreeEvar x) : Γ ⊢ φ ⇒ ψ → Γ ⊢ φ ⇒ ∀∀ x ψ := 
       fun l₁ : Γ ⊢ φ ⇒ ψ => 
@@ -538,7 +529,14 @@ section TheoremsAndRules
       let l₅ : Γ ⊢ ∼∼φ ⇒ (∀∀ x ψ) := l₄
       (syllogism) (doubleNegIntro) l₅
 
-    def pushConjInExist (not_fv : ¬ψ.isFreeEvar x) : Γ ⊢ ∃∃ x φ ⋀ ψ ⇒ ∃∃ x (φ ⋀ ψ) := sorry 
+    def univGeneralization : Γ ⊢ φ → Γ ⊢ ∀∀ x φ := 
+      fun l₁ : Γ ⊢ φ => 
+      let l₁ : Γ ⊢ ⊤ ⇒ φ := toRule (selfImplTopImplSelf) l₁
+      let l₂ : Γ ⊢ ⊤ ⇒ ∀∀ x φ := (univGen) (by simp [*] at *) l₁
+      toRule (topImplSelfImplSelf) l₂
+
+    def pushConjInExist (not_fv : ¬ψ.isFreeEvar x) : Γ ⊢ ∃∃ x φ ⋀ ψ ⇒ ∃∃ x (φ ⋀ ψ) := 
+      sorry 
 
   end FirstOrder 
 
@@ -553,168 +551,167 @@ section TheoremsAndRules
       (wfθ : θ.WellFormed := by autowf)
       (wfC : C.WellFormed := by autowf)
 
-    def propagationBottom {C : AppContext 𝕊} (wfC : C.WellFormed): Γ ⊢ C[⊥] ⇒ ⊥ := 
-    match h:C with 
+    def propagationBottom {C : AppContext 𝕊} (wfC : C.WellFormed := by autowf): Γ ⊢ C[⊥] ⇒ ⊥ := 
+    match C with 
     | .empty => implSelf
     | .left χ C' => 
       let l₁ : Γ ⊢ C'[⊥] ⇒ ⊥ := @propagationBottom C' (by cases wfC <;> assumption)
-      let l₂ : Γ ⊢ C[⊥] ⇒ χ ; ⊥ := by rw [h] ; exact framingRight (by cases wfC <;> assumption ) l₁
+      let l₂ : Γ ⊢ (C'.left χ) [⊥] ⇒ χ ; ⊥ := framingRight (by cases wfC <;> assumption ) l₁
       let l₃ : Γ ⊢ χ ; ⊥ ⇒ ⊥ := propagationBottomLeft (by cases wfC <;> assumption) 
-      by 
-        rw [←h] 
-        exact syllogism 
-          (by apply AppContext.wf_insert <;> subst h <;> autowf) 
-          sorry
+      syllogism 
+          (by apply AppContext.wf_insert <;> autowf) 
+          (by cases wfC <;> autowf)
           (by autowf) 
           l₂ l₃
     | .right χ C' => 
       let l₁ : Γ ⊢ C'[⊥] ⇒ ⊥ := @propagationBottom C' (by cases wfC <;> assumption)
-      let l₂ : Γ ⊢ C[⊥] ⇒ ⊥ ; χ := by rw [h] ; exact framingLeft (by cases wfC <;> assumption) l₁
+      let l₂ : Γ ⊢ (C'.right χ)[⊥] ⇒ ⊥ ; χ := framingLeft (by cases wfC <;> assumption) l₁
       let l₃ : Γ ⊢ ⊥ ; χ ⇒ ⊥ := propagationBottomRight (by cases wfC <;> assumption)
-      by rw [←h] ; exact syllogism sorry sorry sorry l₂ l₃
+      syllogism 
+        (by apply AppContext.wf_insert <;> autowf)
+        (by cases wfC <;> autowf)
+        (by autowf)
+        l₂ l₃
 
     def propagationBottomR : Γ ⊢ ⊥ ⇒ C[⊥] := exFalso (by apply AppContext.wf_insert <;> autowf)
 
-    def propagationDisj {C : AppContext 𝕊} : Γ ⊢ C[φ ⋁ ψ] ⇒ C[φ] ⋁ C[ψ] := 
-    match h:C with 
+    def propagationDisj {C : AppContext 𝕊} (wfC : C.WellFormed := by autowf) : Γ ⊢ C[φ ⋁ ψ] ⇒ C[φ] ⋁ C[ψ] := 
+    match C with 
     | .empty => implSelf 
     | .left χ C' => 
-      let l₁ : Γ ⊢ C'[φ ⋁ ψ] ⇒ C'[φ] ⋁ C'[ψ] := @propagationDisj C'
-      let l₂ : Γ ⊢ C[φ ⋁ ψ] ⇒ χ ; (C'[φ] ⋁ C'[ψ]) := by rw[h] ; exact framingRight sorry l₁
-      let l₃ : Γ ⊢ χ ; (C'[φ] ⋁ C'[ψ]) ⇒ (χ ; C'[φ]) ⋁ (χ ; C'[ψ]) := propagationDisjLeft sorry sorry sorry 
-      by 
-        rw [←h]
-        have : χ ; C'[φ] = C[φ] := by rw [h] ; rfl  
-        rw [←this]
-        have : χ ; C'[ψ] = C[ψ] := by rw [h] ; rfl  
-        rw [←this] 
-        exact syllogism sorry sorry sorry l₂ l₃
+      have wfC' : C'.WellFormed := by (cases wfC) ; assumption
+      have wfχ : χ.WellFormed := by (cases wfC) ; assumption
+      have wfCφ : C'[φ].WellFormed := by autowf 
+      have wfCψ : C'[ψ].WellFormed := by autowf
+      let l₁ : Γ ⊢ C'[φ ⋁ ψ] ⇒ C'[φ] ⋁ C'[ψ] := @propagationDisj C' (by autowf)
+      let l₂ : Γ ⊢ (C'.left χ)[φ ⋁ ψ] ⇒ χ ; (C'[φ] ⋁ C'[ψ]) := (framingRight) l₁
+      let l₃ : Γ ⊢ χ ; (C'[φ] ⋁ C'[ψ]) ⇒ (χ ; C'[φ]) ⋁ (χ ; C'[ψ]) := (propagationDisjLeft) 
+      (syllogism) l₂ l₃
     | .right χ C' => 
-      let l₁ : Γ ⊢ C'[φ ⋁ ψ] ⇒ C'[φ] ⋁ C'[ψ] := @propagationDisj C'
-      let l₂ : Γ ⊢ C[φ ⋁ ψ] ⇒ (C'[φ] ⋁ C'[ψ]) ; χ := by rw[h] ; exact framingLeft sorry l₁
-      let l₃ : Γ ⊢ (C'[φ] ⋁ C'[ψ]) ; χ ⇒ (C'[φ] ; χ) ⋁ (C'[ψ] ; χ) := propagationDisjRight sorry sorry sorry
-      by 
-        rw [←h]
-        have : C'[φ] ; χ = C[φ] := by rw [h] ; rfl  
-        rw [←this]
-        have : C'[ψ] ; χ = C[ψ] := by rw [h] ; rfl  
-        rw [←this] 
-        exact syllogism sorry sorry sorry l₂ l₃
+      have wfC' : C'.WellFormed := by (cases wfC) ; assumption
+      have wfχ : χ.WellFormed := by (cases wfC) ; assumption
+      have wfCφ : C'[φ].WellFormed := by autowf 
+      have wfCψ : C'[ψ].WellFormed := by autowf
+      let l₁ : Γ ⊢ C'[φ ⋁ ψ] ⇒ C'[φ] ⋁ C'[ψ] := @propagationDisj C' (by autowf)
+      let l₂ : Γ ⊢ (C'.right χ)[φ ⋁ ψ] ⇒ (C'[φ] ⋁ C'[ψ]) ; χ := (framingLeft) l₁
+      let l₃ : Γ ⊢ (C'[φ] ⋁ C'[ψ]) ; χ ⇒ (C'[φ] ; χ) ⋁ (C'[ψ] ; χ) := (propagationDisjRight) 
+      (syllogism) l₂ l₃
 
-    def propagtionDisjR {C : AppContext 𝕊} : Γ ⊢ C[φ] ⋁ C[ψ] ⇒ C[φ ⋁ ψ] := 
-    match h:C with 
+    def propagtionDisjR {C : AppContext 𝕊} (wfC : C.WellFormed := by autowf) : Γ ⊢ C[φ] ⋁ C[ψ] ⇒ C[φ ⋁ ψ] := 
+    match C with 
     | .empty => implSelf 
     | .left χ C' => 
-      let l₁ : Γ ⊢ C'[φ] ⋁ C'[ψ] ⇒ C'[φ ⋁ ψ] := @propagtionDisjR C'
-      let l₂ : Γ ⊢ C'[φ] ⇒ C'[φ ⋁ ψ] := syllogism sorry sorry sorry (disjIntroLeft sorry sorry) l₁ 
-      let l₃ : Γ ⊢ χ ; C'[φ] ⇒ χ ; C'[φ ⋁ ψ] := framingRight sorry l₂
-      let l₄ : Γ ⊢ C[φ] ⇒ C[φ ⋁ ψ] := by 
-        have : χ ; C'[φ] = C[φ] := by rw [h] ; rfl
-        rw [this] at l₃
-        have : χ ; C'[φ ⋁ ψ] = C[φ ⋁ ψ] := by rw [h] ; rfl  
-        rw [this] at l₃
-        exact l₃
-      let l₂' : Γ ⊢ C'[ψ] ⇒ C'[φ ⋁ ψ] := syllogism sorry sorry sorry (disjIntroRight sorry sorry) l₁ 
-      let l₃' : Γ ⊢ χ ; C'[ψ] ⇒ χ ; C'[φ ⋁ ψ] := framingRight sorry l₂'
-      let l₄' : Γ ⊢ C[ψ] ⇒ C[φ ⋁ ψ] := by 
-        have : χ ; C'[ψ] = C[ψ] := by rw [h] ; rfl
-        rw [this] at l₃'
-        have : χ ; C'[φ ⋁ ψ] = C[φ ⋁ ψ] := by rw [h] ; rfl  
-        rw [this] at l₃'
-        exact l₃'
-      by 
-        rw [←h]
-        exact disjIntroAtHyp sorry sorry sorry l₄ l₄'
+      have wfC' : C'.WellFormed := by (cases wfC) ; assumption
+      have wfχ : χ.WellFormed := by (cases wfC) ; assumption
+      have wfCφ : C'[φ].WellFormed := by autowf 
+      have wfCψ : C'[ψ].WellFormed := by autowf
+      let l₁ : Γ ⊢ C'[φ] ⋁ C'[ψ] ⇒ C'[φ ⋁ ψ] := @propagtionDisjR C' (by autowf)
+      let l₂ : Γ ⊢ C'[φ] ⇒ C'[φ ⋁ ψ] := (syllogism) (disjIntroLeft) l₁ 
+      let l₃ : Γ ⊢ χ ; C'[φ] ⇒ χ ; C'[φ ⋁ ψ] := (framingRight) l₂
+      let l₄ : Γ ⊢ (C'.left χ)[φ] ⇒ (C'.left χ)[φ ⋁ ψ] := l₃
+      let l₂' : Γ ⊢ C'[ψ] ⇒ C'[φ ⋁ ψ] := (syllogism) (disjIntroRight) l₁ 
+      let l₃' : Γ ⊢ χ ; C'[ψ] ⇒ χ ; C'[φ ⋁ ψ] := (framingRight) l₂'
+      let l₄' : Γ ⊢ (C'.left χ)[ψ] ⇒ (C'.left χ)[φ ⋁ ψ] := l₃'
+      (disjIntroAtHyp) l₄ l₄'
     | .right χ C' => 
-      let l₁ : Γ ⊢ C'[φ] ⋁ C'[ψ] ⇒ C'[φ ⋁ ψ] := @propagtionDisjR C'
-      let l₂ : Γ ⊢ C'[φ] ⇒ C'[φ ⋁ ψ] := syllogism sorry sorry sorry (disjIntroLeft sorry sorry) l₁ 
-      let l₃ : Γ ⊢ C'[φ] ; χ ⇒ C'[φ ⋁ ψ] ; χ := framingLeft sorry l₂
-      let l₄ : Γ ⊢ C[φ] ⇒ C[φ ⋁ ψ] := by 
-        have : C'[φ] ; χ = C[φ] := by rw [h] ; rfl
-        rw [this] at l₃
-        have : C'[φ ⋁ ψ] ; χ = C[φ ⋁ ψ] := by rw [h] ; rfl  
-        rw [this] at l₃
-        exact l₃
-      let l₂' : Γ ⊢ C'[ψ] ⇒ C'[φ ⋁ ψ] := syllogism sorry sorry sorry (disjIntroRight sorry sorry) l₁ 
-      let l₃' : Γ ⊢ C'[ψ] ; χ ⇒ C'[φ ⋁ ψ] ; χ := framingLeft sorry l₂'
-      let l₄' : Γ ⊢ C[ψ] ⇒ C[φ ⋁ ψ] := by 
-        have : C'[ψ] ; χ = C[ψ] := by rw [h] ; rfl
-        rw [this] at l₃'
-        have : C'[φ ⋁ ψ] ; χ = C[φ ⋁ ψ] := by rw [h] ; rfl  
-        rw [this] at l₃'
-        exact l₃'
-      by 
-        rw [←h]
-        exact disjIntroAtHyp sorry sorry sorry l₄ l₄'
+      have wfC' : C'.WellFormed := by (cases wfC) ; assumption
+      have wfχ : χ.WellFormed := by (cases wfC) ; assumption
+      have wfCφ : C'[φ].WellFormed := by autowf 
+      have wfCψ : C'[ψ].WellFormed := by autowf
+      let l₁ : Γ ⊢ C'[φ] ⋁ C'[ψ] ⇒ C'[φ ⋁ ψ] := @propagtionDisjR C' (by autowf)
+      let l₂ : Γ ⊢ C'[φ] ⇒ C'[φ ⋁ ψ] := (syllogism) (disjIntroLeft) l₁ 
+      let l₃ : Γ ⊢ C'[φ] ; χ ⇒ C'[φ ⋁ ψ] ; χ := (framingLeft) l₂
+      let l₄ : Γ ⊢ (C'.right χ)[φ] ⇒ (C'.right χ)[φ ⋁ ψ] := l₃
+      let l₂' : Γ ⊢ C'[ψ] ⇒ C'[φ ⋁ ψ] := (syllogism) (disjIntroRight) l₁ 
+      let l₃' : Γ ⊢ C'[ψ] ; χ ⇒ C'[φ ⋁ ψ] ; χ := (framingLeft) l₂'
+      let l₄' : Γ ⊢ (C'.right χ)[ψ] ⇒ (C'.right χ)[φ ⋁ ψ] := l₃'
+      (disjIntroAtHyp) l₄ l₄'
 
-    def propagationExist {C : AppContext 𝕊} (not_fv : ¬C.isFreeEvar x) : Γ ⊢ (C[∃∃ x φ]) ⇒ (∃∃ x (C [φ])) :=  
+    def propagationExist {C : AppContext 𝕊} (wfC : C.WellFormed := by autowf) (not_fv : ¬C.isFreeEvar x) : Γ ⊢ (C[∃∃ x φ]) ⇒ (∃∃ x (C [φ])) :=  
     match h:C with 
     | .empty => implSelf
     | .left χ C' => 
-      let l₁ : Γ ⊢ (C'[∃∃ x φ]) ⇒ (∃∃ x (C'[φ])) := @propagationExist C' (by simp [h] at not_fv ; simp [not_fv.2]) 
-      let l₂ : Γ ⊢ χ ; (C'[∃∃ x φ]) ⇒ χ ; (∃∃ x (C'[φ])) := framingRight sorry l₁
-      let l₃ : Γ ⊢ χ ; (∃∃ x (C'[φ])) ⇒ (∃∃ x (χ ; C'[φ])) := propagationExistLeft sorry sorry sorry 
-      let l₄ : Γ ⊢ χ ; (C'[∃∃ x φ]) ⇒ (∃∃ x (χ ; C'[φ])) := syllogism sorry sorry sorry l₂ l₃
-      by 
-        have : χ ; C'[φ] = C[φ] := by rw [h] ; rfl
-        rw [this] at l₄
-        have : χ ; C'[∃∃ x φ] = C[∃∃ x φ] := by rw[h] ; rfl 
-        rw [this] at l₄
-        rw [←h]
-        exact l₄
+      have wfC' : C'.WellFormed := by (cases wfC) ; assumption
+      have wfχ : χ.WellFormed := by (cases wfC) ; assumption
+      have wfCφ : C'[φ].WellFormed := by autowf 
+      have wfEφ : C'[(∃∃ x φ)].WellFormed := by autowf 
+      have not_fvχ : ¬χ.isFreeEvar x := by simp [*] at * ; exact not_fv.1
+      let l₁ : Γ ⊢ (C'[∃∃ x φ]) ⇒ (∃∃ x (C'[φ])) := @propagationExist C' (by autowf) (by simp [h] at not_fv ; simp [not_fv.2]) 
+      let l₂ : Γ ⊢ χ ; (C'[∃∃ x φ]) ⇒ χ ; (∃∃ x (C'[φ])) := (framingRight) l₁
+      let l₃ : Γ ⊢ χ ; (∃∃ x (C'[φ])) ⇒ (∃∃ x (χ ; C'[φ])) := (propagationExistLeft) (by assumption)
+      let l₄ : Γ ⊢ χ ; (C'[∃∃ x φ]) ⇒ (∃∃ x (χ ; C'[φ])) := (syllogism) l₂ l₃
+      l₄
     | .right χ C' => 
-      let l₁ : Γ ⊢ (C'[∃∃ x φ]) ⇒ (∃∃ x (C'[φ])) := @propagationExist C' (by simp [h] at not_fv ; simp [not_fv.2])
-      let l₂ : Γ ⊢ (C'[∃∃ x φ]) ; χ ⇒ (∃∃ x (C'[φ])) ; χ := framingLeft sorry l₁
-      let l₃ : Γ ⊢ (∃∃ x (C'[φ])) ; χ ⇒ (∃∃ x (C'[φ] ; χ)) := propagationExistRight sorry sorry sorry 
-      let l₄ : Γ ⊢ (C'[∃∃ x φ]) ; χ ⇒ (∃∃ x (C'[φ] ; χ)) := syllogism sorry sorry sorry l₂ l₃
-      by 
-        have : C'[φ] ; χ = C[φ] := by rw [h] ; rfl
-        rw [this] at l₄
-        have : C'[∃∃ x φ] ; χ = C[∃∃ x φ] := by rw[h] ; rfl 
-        rw [this] at l₄
-        rw [←h]
-        exact l₄
+      have wfC' : C'.WellFormed := by (cases wfC) ; assumption
+      have wfχ : χ.WellFormed := by (cases wfC) ; assumption
+      have wfCφ : C'[φ].WellFormed := by autowf 
+      have wfEφ : C'[(∃∃ x φ)].WellFormed := by autowf
+      have not_fvχ : ¬χ.isFreeEvar x := by simp [*] at * ; exact not_fv.1
+      let l₁ : Γ ⊢ (C'[∃∃ x φ]) ⇒ (∃∃ x (C'[φ])) := @propagationExist C' (by autowf) (by simp [h] at not_fv ; simp [not_fv.2])
+      let l₂ : Γ ⊢ (C'[∃∃ x φ]) ; χ ⇒ (∃∃ x (C'[φ])) ; χ := (framingLeft) l₁
+      let l₃ : Γ ⊢ (∃∃ x (C'[φ])) ; χ ⇒ (∃∃ x (C'[φ] ; χ)) := (propagationExistRight) (by assumption) 
+      let l₄ : Γ ⊢ (C'[∃∃ x φ]) ; χ ⇒ (∃∃ x (C'[φ] ; χ)) := (syllogism) l₂ l₃
+      l₄
 
     -- /- This worked when the proof system was defined wrong -/
-    def propagationExistR {C : AppContext 𝕊} (not_fv : ¬C.isFreeEvar x) : Γ ⊢ (∃∃ x (C[φ])) ⇒ (C[∃∃ x φ]) :=
+    def propagationExistR {C : AppContext 𝕊} (wfC : C.WellFormed := by autowf) (not_fv : ¬C.isFreeEvar x) : Γ ⊢ (∃∃ x (C[φ])) ⇒ (C[∃∃ x φ]) :=
     match h:C with 
     | .empty => implSelf 
     | .left χ C' => 
-      let l₁ : Γ ⊢ (∃∃ x (C'[φ])) ⇒ (C'[∃∃ x φ]) := @propagationExistR C' (by simp [h] at not_fv ; simp [not_fv.2])
-      let l₂ : Γ ⊢ C'[φ][x ⇐ .evar x]ᵉ ⇒ ∃∃ x (C'[φ]) := existQuan sorry sorry
-      let l₃ : Γ ⊢ C'[φ][x ⇐ .evar x]ᵉ ⇒ C'[∃∃ x φ] := syllogism sorry sorry sorry l₂ l₁
+      have wfC' : C'.WellFormed := by (cases wfC) ; assumption
+      have wfχ : χ.WellFormed := by (cases wfC) ; assumption
+      have wfCφ : C'[φ].WellFormed := by autowf 
+      have not_fvEφ : ¬(∃∃ x φ).isFreeEvar x := Pattern.exists_binds _ _
+      have not_fvCEφ : ¬((C'.left χ)[∃∃ x φ]).isFreeEvar x := by 
+        rw [AppContext.no_free_occ_evar_insert]
+        exact And.intro not_fvEφ not_fv
+      let l₁ : Γ ⊢ (∃∃ x (C'[φ])) ⇒ (C'[∃∃ x φ]) := @propagationExistR C' (by autowf) (by simp [h] at not_fv ; simp [not_fv.2])
+      let l₂ : Γ ⊢ C'[φ][x ⇐ .evar x]ᵉ ⇒ ∃∃ x (C'[φ]) := (existQuan) (Pattern.substitutable_evar_same _ _) 
+      let l₃ : Γ ⊢ C'[φ][x ⇐ .evar x]ᵉ ⇒ C'[∃∃ x φ] := (syllogism) l₂ l₁
       let l₄ : Γ ⊢ (C'.substEvar x (.evar x))[φ[x ⇐ .evar x]ᵉ] ⇒ C'[∃∃ x φ] := by 
-        rw [AppContext.app_context_subst_evar] at l₃ ; exact l₃
-      let l₄ : Γ ⊢ C'[φ[x ⇐ .evar x]ᵉ] ⇒ C'[∃∃ x φ] := sorry 
+        rw [AppContext.subst_evar_insert] at l₃ ; exact l₃
+      let l₄ : Γ ⊢ C'[φ[x ⇐ .evar x]ᵉ] ⇒ C'[∃∃ x φ] := by rw [AppContext.subst_var_var_eq_self_evar] at l₄ ; exact l₄ 
       let l₅ : Γ ⊢ C'[φ] ⇒ C'[∃∃ x φ] := by rw [Pattern.subst_var_var_eq_self_evar] at l₄ ; exact l₄
-      let l₆ : Γ ⊢ χ ; (C'[φ]) ⇒ χ ; (C'[∃∃ x φ]) := framingRight sorry l₅ 
-      let l₇ : Γ ⊢ C[φ] ⇒ C[∃∃ x φ] := by simpa [*] -- to prove more elementary 
-      let l₉ : Γ ⊢ ∃∃ x (C[φ]) ⇒ C[∃∃ x φ] := existGen sorry l₇  
-      by rw [←h]; exact l₉  -- this is stupid, we just rewrite left to then rewrite right 
+      let l₆ : Γ ⊢ χ ; (C'[φ]) ⇒ χ ; (C'[∃∃ x φ]) := (framingRight) l₅ 
+      let l₇ : Γ ⊢ (C'.left χ)[φ] ⇒ (C'.left χ)[∃∃ x φ] := by simpa [*] -- to prove more elementary 
+      let l₉ : Γ ⊢ ∃∃ x ((C'.left χ)[φ]) ⇒ (C'.left χ)[∃∃ x φ] := existGen (not_fvCEφ) l₇  
+      l₉ 
     | .right χ C' => 
-      let l₁ : Γ ⊢ (∃∃ x (C'[φ])) ⇒ (C'[∃∃ x φ]) := @propagationExistR C' (by simp [h] at not_fv ; simp [not_fv.2])
-      let l₂ : Γ ⊢ C'[φ][x ⇐ .evar x]ᵉ ⇒ ∃∃ x (C'[φ]) := existQuan sorry sorry
-      let l₃ : Γ ⊢ C'[φ][x ⇐ .evar x]ᵉ ⇒ C'[∃∃ x φ] := syllogism sorry sorry sorry l₂ l₁
+      have wfC' : C'.WellFormed := by (cases wfC) ; assumption
+      have wfχ : χ.WellFormed := by (cases wfC) ; assumption
+      have wfCφ : C'[φ].WellFormed := by autowf 
+      have not_fvEφ : ¬(∃∃ x φ).isFreeEvar x := Pattern.exists_binds _ _
+      have not_fvCEφ : ¬((C'.right χ)[∃∃ x φ]).isFreeEvar x := by 
+        rw [AppContext.no_free_occ_evar_insert]
+        exact And.intro not_fvEφ not_fv
+      let l₁ : Γ ⊢ (∃∃ x (C'[φ])) ⇒ (C'[∃∃ x φ]) := @propagationExistR C' (by autowf) (by simp [h] at not_fv ; simp [not_fv.2])
+      let l₂ : Γ ⊢ C'[φ][x ⇐ .evar x]ᵉ ⇒ ∃∃ x (C'[φ]) := (existQuan) (Pattern.substitutable_evar_same _ _)
+      let l₃ : Γ ⊢ C'[φ][x ⇐ .evar x]ᵉ ⇒ C'[∃∃ x φ] := (syllogism) l₂ l₁
       let l₄ : Γ ⊢ (C'.substEvar x (.evar x))[φ[x ⇐ .evar x]ᵉ] ⇒ C'[∃∃ x φ] := by 
-        rw [AppContext.app_context_subst_evar] at l₃ ; exact l₃
-      let l₄ : Γ ⊢ C'[φ[x ⇐ .evar x]ᵉ] ⇒ C'[∃∃ x φ] := sorry 
+        rw [AppContext.subst_evar_insert] at l₃ ; exact l₃
+      let l₄ : Γ ⊢ C'[φ[x ⇐ .evar x]ᵉ] ⇒ C'[∃∃ x φ] := by 
+        rw [AppContext.subst_var_var_eq_self_evar] at l₄ ; exact l₄ 
       let l₅ : Γ ⊢ C'[φ] ⇒ C'[∃∃ x φ] := by rw [Pattern.subst_var_var_eq_self_evar] at l₄ ; exact l₄
-      let l₆ : Γ ⊢ (C'[φ]) ; χ ⇒ (C'[∃∃ x φ]) ; χ := framingLeft sorry l₅ 
-      let l₇ : Γ ⊢ C[φ] ⇒ C[∃∃ x φ] := by simpa [*] -- to prove more elementary 
-      let l₉ : Γ ⊢ ∃∃ x (C[φ]) ⇒ C[∃∃ x φ] := existGen sorry l₇  
-      by rw [←h]; exact l₉  -- this is stupid, we just rewrite left to then rewrite right 
+      let l₆ : Γ ⊢ (C'[φ]) ; χ ⇒ (C'[∃∃ x φ]) ; χ := (framingLeft) l₅ 
+      let l₇ : Γ ⊢ (C'.right χ)[φ] ⇒ (C'.right χ)[∃∃ x φ] := by simpa [*] -- to prove more elementary 
+      let l₉ : Γ ⊢ ∃∃ x ((C'.right χ)[φ]) ⇒ (C'.right χ)[∃∃ x φ] := existGen not_fvCEφ l₇  
+      l₉  -- this is stupid, we just rewrite left to then rewrite right 
 
-    def framing {C : AppContext 𝕊} : Γ ⊢ φ ⇒ ψ → Γ ⊢ C[φ] ⇒ C[ψ] := 
+    def framing {C : AppContext 𝕊} (wfC : C.WellFormed := by autowf) : Γ ⊢ φ ⇒ ψ → Γ ⊢ C[φ] ⇒ C[ψ] := 
     fun l₁ : Γ ⊢ φ ⇒ ψ => 
     match h:C with 
     | .empty => l₁ 
     | .left χ C' => 
-      let l₂ : Γ ⊢ C'[φ] ⇒ C'[ψ] := framing l₁
-      let l₃ : Γ ⊢ χ ; C'[φ] ⇒ χ ; C'[ψ] := framingRight sorry l₂
+      have wfC' : C'.WellFormed := by (cases wfC) ; assumption
+      have wfχ : χ.WellFormed := by (cases wfC) ; assumption
+      let l₂ : Γ ⊢ C'[φ] ⇒ C'[ψ] := framing (by autowf) l₁
+      let l₃ : Γ ⊢ χ ; C'[φ] ⇒ χ ; C'[ψ] := (framingRight) l₂
       l₃
     | .right χ C' => 
-      let l₂ : Γ ⊢ C'[φ] ⇒ C'[ψ] := framing l₁
-      let l₃ : Γ ⊢ C'[φ] ; χ ⇒ C'[ψ] ; χ := framingLeft sorry l₂
+      have wfC' : C'.WellFormed := by (cases wfC) ; assumption
+      have wfχ : χ.WellFormed := by (cases wfC) ; assumption
+      let l₂ : Γ ⊢ C'[φ] ⇒ C'[ψ] := framing (by autowf) l₁
+      let l₃ : Γ ⊢ C'[φ] ; χ ⇒ C'[ψ] ; χ := (framingLeft) l₂
       l₃
 
     def doubleNegCtx : 
@@ -723,9 +720,9 @@ section TheoremsAndRules
       := 
       fun l₁ : Γ ⊢ φ => 
       let l₂ : Γ ⊢ ∼φ ⇒ ⊥ := modusPonens l₁ doubleNegIntro 
-      let l₃ : Γ ⊢ C[∼φ] ⇒ C[⊥] := framing l₂
-      let l₄ : Γ ⊢ C[⊥] ⇒ ⊥ := propagationBottom sorry
-      let l₅ : Γ ⊢ C[∼φ] ⇒ ⊥ := syllogism sorry sorry sorry l₃ l₄
+      let l₃ : Γ ⊢ C[∼φ] ⇒ C[⊥] := (framing) l₂
+      let l₄ : Γ ⊢ C[⊥] ⇒ ⊥ := (propagationBottom)
+      let l₅ : Γ ⊢ C[∼φ] ⇒ ⊥ := (syllogism) l₃ l₄
       let l₆ : Γ ⊢ ∼C[∼φ] := l₅
       l₆
 

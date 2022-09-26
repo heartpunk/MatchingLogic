@@ -41,7 +41,7 @@ theorem get_fresh_is_fresh' (xs : List ℕ) : ∀ x ∈ xs, getFresh xs ≠ x :=
 
 @[ext]
 structure EVar where 
-  val : Nat 
+  val : ℕ 
 deriving DecidableEq, Inhabited
 
 namespace EVar 
@@ -53,7 +53,7 @@ namespace EVar
 
   @[simp]
   def getFresh : List EVar → EVar 
-  | xs => ⟨ML.getFresh $ xs.map EVar.val⟩
+  | xs => ⟨ML.getFresh <| xs.map EVar.val⟩
 
   theorem get_fresh_is_fresh' (xs : List EVar) : ∀ x ∈ xs, getFresh xs ≠ x := by 
     intros x hmem h 
@@ -66,11 +66,6 @@ namespace EVar
     intros hmem
     exact get_fresh_is_fresh' xs (getFresh xs) hmem rfl 
 
-
-
-
-
-
 end EVar 
 
 
@@ -80,17 +75,37 @@ end EVar
 
 
 
+
+
+
+
+@[ext]
 structure SVar where 
-  val : Nat
+  val : ℕ
 deriving DecidableEq, Inhabited
 
 namespace SVar 
+
+  theorem svar_eq_def (x y : SVar) : x = y ↔ x.val = y.val := by 
+    apply Iff.intro <;> intros h 
+    . cases h ; rfl
+    . ext ; assumption
 
   @[simp]
   def getFresh : List SVar → SVar 
   | xs => ⟨ML.getFresh $ xs.map SVar.val⟩
 
-  theorem get_fresh_is_fresh (xs : List SVar) : getFresh xs ∉ xs := sorry -- immediate
+    theorem get_fresh_is_fresh' (xs : List SVar) : ∀ x ∈ xs, getFresh xs ≠ x := by 
+    intros x hmem h 
+    rw [svar_eq_def] at h 
+    have := List.mem_map_of_mem SVar.val hmem    
+    exact ML.get_fresh_is_fresh' (xs.map SVar.val) x.val this h
+
+  
+  theorem get_fresh_is_fresh (xs : List SVar) : getFresh xs ∉ xs := by 
+    intros hmem
+    exact get_fresh_is_fresh' xs (getFresh xs) hmem rfl 
+
 
 end SVar 
 

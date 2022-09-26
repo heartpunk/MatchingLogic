@@ -391,7 +391,7 @@ section
     φ.interpret I ⟨Function.update e.evalEvar x a, e.evalSvar⟩ m = φ.interpret I e m := by sorry 
 
   set_option Pattern.pp_interpret_hiding false in
-  theorem existGen_sound {x : EVar} (_ : ¬ψ.isFreeEvar x) : Γ ⊧ φ ⇒ ψ → Γ ⊧ ∃∃ x φ ⇒ ψ := by 
+  theorem existGen_sound {x : EVar} (nfv : ¬ψ.isFreeEvar x) : Γ ⊧ φ ⇒ ψ → Γ ⊧ ∃∃ x φ ⇒ ψ := by 
     intros h₀ M inst I hΓ e m h
     simp at h 
     cases h with | intro a hExists =>
@@ -399,7 +399,7 @@ section
     rw [interpret_impl] at h₀ 
     rw [nfv_same_eval] at hExists
     exact h₀ hExists 
-    exact Proof.propagationExist.proof_12 φ
+    sorry 
 
   /-
   ∃ a, ∥c∥e (a) ∧ ∃x₁ [(∃ a, ∥φ∥e(x ← a) (x₁)) ∧ (evalApp I a x₁ m)]
@@ -503,7 +503,7 @@ section
   | framingLeft wf prf => framing_left_sound prf.soundness    
   | framingRight wf prf => framing_right_sound prf.soundness 
   | substitution wf sfi prf => substitution_sound prf.soundness 
-  | prefixpoint wf => sorry 
+  | prefixpoint wf sfi => sorry 
   | knasterTarski wf sfi prf => sorry 
 
 end 

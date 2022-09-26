@@ -1,4 +1,4 @@
-import MatchingLogic.EVar
+import MatchingLogic.Variable
 
 set_option autoImplicit false
 
@@ -92,7 +92,7 @@ section NotationsAndAbbreviations
 end NotationsAndAbbreviations
 
 
-section 
+section Variables
 
   variable {𝕊 : Type}
 
@@ -196,6 +196,8 @@ section
   
   @[simp]
   theorem free_var_appl (φ ψ : Pattern 𝕊) (x : EVar) : (φ ; ψ).isFreeEvar x ↔ φ.isFreeEvar x ∨ ψ.isFreeEvar x := by simp
+
+  theorem exists_binds (φ : Pattern 𝕊) (x : EVar) : ¬(∃∃ x φ).isFreeEvar x := by simp
 
   @[simp]
   def hasBinderOnEvar (φ : Pattern 𝕊) (x : EVar) : Bool := 
@@ -333,5 +335,5 @@ section
   | μ _ φ => φ.existDepth 
   | _ => 0
 
-end 
+end Variables
 

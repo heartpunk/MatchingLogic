@@ -1,4 +1,3 @@
-/- **WARNING** We will probably do a big refactoring of substitution, so this file will change a lot. -/
 import MatchingLogic.Pattern 
 
 set_option autoImplicit false 
@@ -35,6 +34,7 @@ section EVarSubstitution
   -- inductive SubstitutableEvar (x : EVar) (ψ : Pattern 𝕊) : Pattern 𝕊 → Prop where 
   -- | existential (y : EVar) (φ : Pattern 𝕊) : (∃∃ y φ).isFreeEvar x → ¬φ.isFreeEvar x ∧ SubstitutableEvar x ψ φ → SubstitutableEvar x ψ (∃∃ y φ) 
 
+  -- **WARNING** This definition only makes sense when `psi` is of the form `evar y`.
   @[simp]
   def substitutableForEvarIn (x : EVar) (ψ : Pattern 𝕊) : Pattern 𝕊 → Prop 
   | ∃∃ y φ => 
@@ -172,8 +172,8 @@ section SVarSubstitution
   | σ@(symbol _) => σ 
   | ⊥ => bottom
 
-  notation φ "[" x " ⇐ " ψ "]ˢ" => substEvar φ x ψ
-  notation φ "[" x " ⇐ˢ " ψ "]" => substEvar φ x ψ
+  notation φ "[" x " ⇐ " ψ "]ˢ" => substSvar φ x ψ
+  notation φ "[" x " ⇐ˢ " ψ "]" => substSvar φ x ψ
 
 
   /-- `substitutableForSvarIn X ψ φ ` means that `ψ` is substiutable for `X` in `φ`,
@@ -237,6 +237,31 @@ section SVarSubstitution
       . simp [*] at *
     | _ => simp [*] at * 
 
+  theorem substitutable_evar_of_exist {φ ψ : Pattern 𝕊} {X : SVar} {x : EVar} : ψ.substitutableForSvarIn X (∃∃ x φ) → ψ.substitutableForSvarIn X φ := by 
+    intros h 
+    by_cases h' : (∃∃ x φ).isFreeSvar X
+    . simp [*] at * 
+      simp [h'] at *
+      cases h 
+      assumption 
+    . induction φ with 
+      | mu Y φ' ih => 
+        by_cases hXY : X = Y 
+        . simp [*] at * 
+        . by_cases h' : φ'.isFreeSvar X 
+          . simp [*] at *  
+          . simp [*] at * 
+      | existential y φ' ih => 
+        by_cases h' : φ'.isFreeSvar X 
+        . simp [*] at * 
+        . simp [*] at * 
+      | implication φ₁ φ₂ ih₁ ih₂ | application φ₁ φ₂ ih₁ ih₂ => 
+        simp [*] at * 
+        simp [*] at * --mindfuck 
+      | _ => 
+        simp [*] at *
+
+
   theorem substitutable_svar_of_mu {φ ψ : Pattern 𝕊} {X Y : SVar} : X ≠ Y → ψ.substitutableForSvarIn X (μ Y φ) → ψ.substitutableForSvarIn X φ := by 
     intros h 
     by_cases h' : (μ Y φ).isFreeSvar X 
@@ -270,7 +295,7 @@ section SVarSubstitution
         . simp [*] at * 
         . simp [*] at * 
       | _ => simp [*] at *
-        
+
 
   @[simp]
   theorem subst_var_var_eq_self_svar (φ : Pattern 𝕊) (X : SVar) : φ.substSvar X (.svar X) = φ := by
