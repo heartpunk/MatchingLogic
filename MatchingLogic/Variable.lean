@@ -41,7 +41,7 @@ theorem get_fresh_is_fresh' (xs : List ℕ) : ∀ x ∈ xs, getFresh xs ≠ x :=
 
 @[ext]
 structure EVar where 
-  val : Nat 
+  val : ℕ 
 deriving DecidableEq, Inhabited
 
 namespace EVar 
@@ -53,7 +53,7 @@ namespace EVar
 
   @[simp]
   def getFresh : List EVar → EVar 
-  | xs => ⟨ML.getFresh $ xs.map EVar.val⟩
+  | xs => ⟨ML.getFresh <| xs.map EVar.val⟩
 
   theorem get_fresh_is_fresh' (xs : List EVar) : ∀ x ∈ xs, getFresh xs ≠ x := by 
     intros x hmem h 
@@ -81,7 +81,7 @@ end EVar
 
 @[ext]
 structure SVar where 
-  val : Nat
+  val : ℕ
 deriving DecidableEq, Inhabited
 
 namespace SVar 

@@ -237,6 +237,31 @@ section SVarSubstitution
       . simp [*] at *
     | _ => simp [*] at * 
 
+  theorem substitutable_evar_of_exist {φ ψ : Pattern 𝕊} {X : SVar} {x : EVar} : ψ.substitutableForSvarIn X (∃∃ x φ) → ψ.substitutableForSvarIn X φ := by 
+    intros h 
+    by_cases h' : (∃∃ x φ).isFreeSvar X
+    . simp [*] at * 
+      simp [h'] at *
+      cases h 
+      assumption 
+    . induction φ with 
+      | mu Y φ' ih => 
+        by_cases hXY : X = Y 
+        . simp [*] at * 
+        . by_cases h' : φ'.isFreeSvar X 
+          . simp [*] at *  
+          . simp [*] at * 
+      | existential y φ' ih => 
+        by_cases h' : φ'.isFreeSvar X 
+        . simp [*] at * 
+        . simp [*] at * 
+      | implication φ₁ φ₂ ih₁ ih₂ | application φ₁ φ₂ ih₁ ih₂ => 
+        simp [*] at * 
+        simp [*] at * --mindfuck 
+      | _ => 
+        simp [*] at *
+
+
   theorem substitutable_svar_of_mu {φ ψ : Pattern 𝕊} {X Y : SVar} : X ≠ Y → ψ.substitutableForSvarIn X (μ Y φ) → ψ.substitutableForSvarIn X φ := by 
     intros h 
     by_cases h' : (μ Y φ).isFreeSvar X 
@@ -270,7 +295,7 @@ section SVarSubstitution
         . simp [*] at * 
         . simp [*] at * 
       | _ => simp [*] at *
-        
+
 
   @[simp]
   theorem subst_var_var_eq_self_svar (φ : Pattern 𝕊) (X : SVar) : φ.substSvar X (.svar X) = φ := by

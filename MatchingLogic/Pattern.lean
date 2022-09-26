@@ -92,7 +92,7 @@ section NotationsAndAbbreviations
 end NotationsAndAbbreviations
 
 
-section 
+section Variables
 
   variable {𝕊 : Type}
 
@@ -335,5 +335,5 @@ section
   | μ _ φ => φ.existDepth 
   | _ => 0
 
-end 
+end Variables
 
