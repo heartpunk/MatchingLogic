@@ -1,5 +1,6 @@
 import MatchingLogic.Pattern 
 import MatchingLogic.Substitution
+import MatchingLogic.WellFormed
 
 set_option autoImplicit false 
 
@@ -60,40 +61,7 @@ def map (f : Pattern 𝕊 → Pattern 𝕊) : AppContext 𝕊 → AppContext �
 | left ψ C => left (f ψ) (map f C)
 | right ψ C => right (f ψ) (map f C)
 
-/--
-  Applies `shiftEvar` to all patterns that compose an application context.
--/
-@[simp]
-def shiftEvar : AppContext 𝕊 → AppContext 𝕊
-| empty => empty 
-| left χ C => left χ.shiftEvar C.shiftEvar
-| right χ C => right χ.shiftEvar C.shiftEvar 
--- We could alternatively define `AppContext.shiftEvar := Pattern.shiftEvar`. TO DECIDE. Same for `shiftSvar`.
 
-/--
-  Applies `shiftSvar` to all patterns that compose an application context.
--/
-@[simp]
-def shiftSvar : AppContext 𝕊 → AppContext 𝕊
-| empty => empty 
-| left χ C => left χ.shiftEvar C.shiftEvar
-| right χ C => right χ.shiftEvar C.shiftEvar 
-
-prefix:max "⇑ᵉ'" => shiftEvar 
-prefix:max "⇑ˢ" => shiftSvar
-
-@[simp] 
-theorem shift_insert_evar : (C[φ]).shiftEvar = C.shiftEvar[φ.shiftEvar] := by 
-  induction C <;> simp [*]
-
-/--
-  `hasFreeOccEvar C j` returns `true` iff `C` has a pattern `φ` containing a free occurrence of `j`.
--/
-@[simp]
-def hasFreeOccEvar (C : AppContext 𝕊) (j : ℕ) : Bool :=
-match C with 
-| empty => false 
-| left χ C' | right χ C' => χ.hasFreeOccEvar j ∨ C'.hasFreeOccEvar j
 
 /--
   Return all patterns that compose an application context, as a list.
@@ -101,3 +69,136 @@ match C with
 def toList : AppContext 𝕊 → List (Pattern 𝕊) 
 | empty => []
 | left χ C | right χ C => χ :: C.toList 
+
+@[simp]
+def evars (C : AppContext 𝕊) : List EVar :=
+match C with 
+| □ => []
+| left φ C | right φ C => φ.evars ++ C.evars
+
+@[simp]
+def isEvar (C : AppContext 𝕊) (x : EVar) : Bool := 
+match C with 
+| □ => false 
+| left φ C | right φ C => φ.isEvar x ∨ C.isEvar x
+
+theorem evar_equiv_def (C : AppContext 𝕊) (x : EVar) : x ∈ C.evars ↔ C.isEvar x := by 
+  induction C <;> simp [*, Pattern.evar_equiv_def] at * 
+
+@[simp]
+def isFreeEvar (C : AppContext 𝕊) (x : EVar) : Bool :=
+match C with 
+| □ => false 
+| left φ C | right φ C => φ.isFreeEvar x ∨ C.isFreeEvar x
+
+theorem evar_of_free_evar {C : AppContext 𝕊} {x : EVar} : C.isFreeEvar x → C.isEvar x := by 
+  intros h 
+  induction C with 
+  | empty => simp [*] at *
+  | left φ C' ih | right φ C' ih => 
+    simp at h 
+    cases h 
+    . simp [*, Pattern.evar_of_free_evar] at *
+    . specialize ih (by assumption)
+      simp [*] at *
+
+@[simp]
+theorem no_free_occ_left {C : AppContext 𝕊} {χ : Pattern 𝕊} {x : EVar} : ¬(C.left χ).isFreeEvar x ↔ ¬χ.isFreeEvar x ∧ ¬C.isFreeEvar x := by 
+  apply Iff.intro 
+  . intros h 
+    simp [*] at * ; assumption 
+  . intros h 
+    simp [*]
+
+@[simp]
+theorem no_free_occ_right {C : AppContext 𝕊} {χ : Pattern 𝕊} {x : EVar} : ¬(C.right χ).isFreeEvar x ↔ ¬χ.isFreeEvar x ∧ ¬C.isFreeEvar x := by 
+  apply Iff.intro 
+  . intros h 
+    simp [*] at * ; assumption 
+  . intros h 
+    simp [*]
+
+@[simp]
+theorem no_free_occ_evar_insert {C : AppContext 𝕊} {φ : Pattern 𝕊} {x : EVar} : ¬C[φ].isFreeEvar x ↔ ¬φ.isFreeEvar x ∧ ¬C.isFreeEvar x := by 
+  apply Iff.intro 
+  . intros h 
+    induction C with 
+    | empty => simp [*] at * ; assumption 
+    | left χ C' ih  => 
+      apply And.intro 
+      . simp at * 
+        specialize ih h.2 
+        exact ih.1 
+      . simp at * 
+        specialize ih h.2
+        exact ⟨h.1, ih.2⟩
+    | right χ C' ih  => 
+      apply And.intro 
+      . simp at * 
+        specialize ih h.1
+        exact ih.1 
+      . simp at * 
+        specialize ih h.1
+        exact ⟨h.2, ih.2⟩
+  . intros h 
+    induction C with 
+    | empty => simp [*] at * 
+    | left χ C' ih => 
+      cases h with | intro h₁ h₂ =>
+      rw [no_free_occ_left] at h₂
+      specialize ih ⟨h₁, h₂.2⟩
+      simp [*]
+     | right χ C' ih => 
+      cases h with | intro h₁ h₂ =>
+      rw [no_free_occ_right] at h₂
+      specialize ih ⟨h₁, h₂.2⟩
+      simp [*]
+    
+      
+
+
+
+      
+
+
+
+
+@[simp]
+def substEvar (C : AppContext 𝕊) (x : EVar) (ψ : Pattern 𝕊) : AppContext 𝕊 := 
+match C with 
+| empty => empty  
+| left χ C' => left (χ.substEvar x ψ) (C'.substEvar x ψ)
+| right χ C' => right (χ.substEvar x ψ) (C'.substEvar x ψ)
+
+notation C "[" x "⇐ᵉ" ψ "]ᶜ" => substEvar C x ψ
+
+
+theorem subst_evar_insert {C : AppContext 𝕊} {x : EVar} {φ : Pattern 𝕊} {ψ : Pattern 𝕊} : C[φ][x ⇐ ψ]ᵉ = C[x ⇐ᵉ ψ]ᶜ[φ[x ⇐ ψ]ᵉ] := by 
+  induction C <;> simp [*]
+
+@[simp]
+theorem subst_var_var_eq_self_evar {C : AppContext 𝕊} {x : EVar} : C[x ⇐ᵉ x]ᶜ = C := by 
+  induction C with 
+  | _ => simp [*]
+
+section ContextWellFormedness
+
+  inductive WellFormed : AppContext 𝕊 → Prop where 
+  | empty : WellFormed empty 
+  | left (φ : Pattern 𝕊) (C) : φ.WellFormed → WellFormed C → WellFormed (left φ C)
+  | right (φ : Pattern 𝕊) (C) : φ.WellFormed → WellFormed C → WellFormed (right φ C)
+
+  theorem wf_insert {C : AppContext 𝕊} {φ} :
+    C.WellFormed → φ.WellFormed → C[φ].WellFormed := by 
+    intros wfC wfφ 
+    induction C with 
+    | empty => simp [*]
+    | left χ C ih | right χ C ih => 
+      cases wfC 
+      specialize ih (by assumption)      
+      constructor <;> assumption
+
+end ContextWellFormedness
+
+macro_rules 
+| `(tactic| autowf) => `(tactic| (try apply AppContext.wf_insert <;> autowf) ; done)
