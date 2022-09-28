@@ -210,7 +210,7 @@ section
       let l₃' : Γ ⊢ φ ⇒ ∃∃ x x := (extraPremise) l₂'
       let l₄' : Γ ⊢ φ ⇒ (∃∃ x x) ⋀ φ := (conjIntroRule) l₃' l₁' 
       l₄'
-    let l₁₂ : Γ ⊢ φ ⇒ ∃∃ x (x ⋀ φ) := (syllogism) l₁₁ (pushConjInExist not_fv_φ)
+    let l₁₂ : Γ ⊢ φ ⇒ ∃∃ x (x ⋀ φ) := (syllogism) l₁₁ ((pushConjInExist) not_fv_φ)
     let l₁₃ : Γ ⊢ C[φ] ⇒ C[(∃∃ x (x ⋀ φ))] := (framing) l₁₂
     let l₁₄ : Γ ⊢ C[(∃∃ x (x ⋀ φ))] ⇒ ⌈φ⌉ := 
       let l₁' : Γ ⊢ C[(∃∃ x (x ⋀ φ))] ⇒ ∃∃ x (C[x ⋀ φ]) := (propagationExist) not_fv_C

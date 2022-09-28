@@ -561,14 +561,31 @@ section
             simp [*]
             cases h with | mu h nonneg => 
             constructor 
-            . sorry -- easy 
+            . exact ih sfi' h
             . have := no_free_negative_positive_occ_subst_svar X Y φ' ψ
               simp at this nonneg
               specialize this sfi h' sfi'
               have := this.1 nonneg 
               simp [*]
           . simp [*]
-      | _ => sorry
+      | application φ₁ φ₂ ih₁ ih₂ => 
+        cases h with | application h₁ h₂ =>
+        simp at sfi 
+        specialize ih₁ sfi.1 h₁
+        specialize ih₂ sfi.2 h₂
+        simp [*]
+      | existential x φ' ih => 
+        by_cases h' : φ'.isFreeSvar X 
+        . simp [*] at sfi
+          cases h with | existential h => 
+          specialize ih sfi.2 h 
+          simp [*]
+        . simp [*] at * 
+          assumption
+      | _ => simp [*] at * 
+
+
+        
 
 
     macro_rules
