@@ -169,4 +169,3 @@ match prf with
     exact Pattern.subst_not_free_svar ⌊ψ⌋ X χ₂ (this X)
   let l₄ := this ▸ l₃
   l₄
--- decreasing_by sorry 

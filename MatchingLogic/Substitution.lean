@@ -179,9 +179,6 @@ section SVarSubstitution
   /-- `substitutableForSvarIn X ψ φ ` means that `ψ` is substiutable for `X` in `φ`,
       in other words the substitution `φ[X ⇐ ψ]` is capture-avoiding.
   -/
-  -- P(f(a)) → Q(f(a)) → P' ∧ P''(a)
-  -- μ X (X ⇒ Y) , X
--- μ Y X (X ⇒ Y), Y
   @[simp]
   def substitutableForSvarIn (X : SVar) (ψ : Pattern 𝕊) : Pattern 𝕊 → Bool 
   | μ Y φ => 
