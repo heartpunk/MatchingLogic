@@ -9,10 +9,8 @@ namespace ML
   The signature, `𝕊`, can thus be any `Type`, to be understood as the type of the symbols.
 -/
 inductive Pattern (𝕊 : Type) where
-| /-- `Pattern.evar i` is a element variable with de Bruijn index `i`. -/
-  evar : EVar → Pattern 𝕊 
-| /-- `Pattern.svar i` is a set variable with de Bruijn index `i`. -/
-  svar : SVar → Pattern 𝕊 
+| evar : EVar → Pattern 𝕊 
+| svar : SVar → Pattern 𝕊 
 | /-- `Pattern.bottom` represents logical falsehood. -/
   bottom : Pattern 𝕊 
 | /-- `Pattern.symbol σ` is the pattern over signature `𝕊` constructed from a symbol `σ`, where `σ : 𝕊` -/
@@ -21,12 +19,8 @@ inductive Pattern (𝕊 : Type) where
   application : Pattern 𝕊 → Pattern 𝕊 → Pattern 𝕊 
 | /-- `Pattern.implication φ ψ` is the implication from `φ` to `ψ` -/
   implication : Pattern 𝕊 → Pattern 𝕊 → Pattern 𝕊 
-| /-- `Pattern.existential φ` represents to existential quantification on pattern `φ` 
-  (where, as usual, the variable becoming bound is the free `evar` with de Bruijn index in `φ`)-/
-  existential : EVar → Pattern 𝕊 → Pattern 𝕊 
-| /-- `Pattern.mu φ` represents to existential quantification on pattern `φ` 
-  (where, as usual, the variable becoming bound is the free `svar` with de Bruijn index in `φ`)-/
-  mu : SVar → Pattern 𝕊 → Pattern 𝕊 
+| existential : EVar → Pattern 𝕊 → Pattern 𝕊 
+| mu : SVar → Pattern 𝕊 → Pattern 𝕊 
 deriving DecidableEq, Inhabited
 
 namespace Pattern
@@ -42,7 +36,7 @@ section NotationsAndAbbreviations
   infixr:60 " ⇒ " => implication
 
   /-- Notation for `Pattern.application` -/
-  infixl:70 " ; " => application
+  infixl:80 " ; " => application
 
   /-- Notation for `Pattern.existential -/
   notation "∃∃" => existential
@@ -50,15 +44,9 @@ section NotationsAndAbbreviations
   /-- Notation for `Pattern.mu` -/
   notation "μ " => mu
 
-  -- /-- Notation for `Pattern.evar i` -/
-  -- notation:max index "ℰ" => evar index 
-
-  -- /-- Notation for `Pattern.svar i` -/
-  -- notation:max index "𝒮" => svar index
-
   /-- Negation of a pattern. -/
   def negation := φ ⇒ ⊥
-  prefix:69 "∼" => negation 
+  prefix:70 "∼" => negation 
 
   /-- Disjunction of two patterns. -/
   def disjunction := ∼φ ⇒ ψ 
