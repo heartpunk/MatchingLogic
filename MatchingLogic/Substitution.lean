@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2022 ILDS. All rights reserved.
 Released under MIT license as described in the file LICENSE.
-Authors: Horațiu Cheval
+Authors: Horațiu Cheval, Bogdan Macovei
 -/
 
 import MatchingLogic.Pattern 
