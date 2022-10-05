@@ -8,7 +8,7 @@ import Mathlib
 
 set_option autoImplicit false
 
-macro "assert" sig:declSig : command => `(example $sig := by rfl)
+macro "assert" sig:optDeclSig : command => `(example $sig := by rfl)
 
 macro "ls" : tactic => `(library_search)
 
