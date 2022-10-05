@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2022 ILDS. All rights reserved.
+Copyright (c) 2022 Institute for Logic and Data Science (ILDS). All rights reserved.
 Released under MIT license as described in the file LICENSE.
 Authors: Horațiu Cheval
 -/
