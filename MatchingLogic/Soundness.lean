@@ -453,37 +453,111 @@ section
     . sorry 
     . sorry  
 
+  set_option Pattern.pp_interpret_hiding false in 
+  theorem singleton_bot { C : AppContext 𝕊 } : Γ ⊧ C[⊥] ⇔ ⊥ := by 
+    intro M inst I hΓ e m h 
+    induction C 
+    case empty => 
+      dsimp at * 
+      trivial  
+    case left χ C₀ h' => 
+      simp [*] at * 
+      sorry 
+    case right χ C₀ h => 
+      simp [*] at * 
+      sorry 
 
-        
+  theorem null_intersection_of_compl {α : Type} {x : α} {M : Set α} (h : M x) 
+    : ∀ y : α, ({x} y ∧ ¬(M y)) ↔ False := by 
+     sorry 
+
+  theorem impl_formulas_implies_impl_formulas_right_appl {χ : Pattern 𝕊} {m : M}: (φ ⇒ ψ).interpret I e m → ((φ ; χ) ⇒ (ψ ; χ)).interpret I e m := by 
+    sorry 
+
+  -- set_option Pattern.pp_interpret_hiding false in 
+  -- theorem left_context {C : AppContext 𝕊} {φ ψ : Pattern 𝕊} {m : M} 
+  --   : (Pattern.interpret I e (AppContext.left ψ C[φ]) m) ↔ (C[φ] ; ψ).interpret I e m := by 
+  --   sorry 
+
+  set_option Pattern.pp_interpret_hiding false in 
+  theorem impl_formulas_implies_impl_context_of_formulas {C : AppContext 𝕊} : (Γ ⊧ (φ ⇒ ψ)) → (Γ ⊧ (C[φ] ⇒ C[ψ])) := by 
+    intros h₀ M inst I hΓ e m h
+    specialize h₀ hΓ e m 
+    rw [interpret_impl] at h₀ 
+    induction C 
+    case empty => 
+      dsimp at * 
+      exact h₀ h 
+    case left χ C₁ ih => 
+      -- have rwiH : (C₁[φ] ⇒ C₁[ψ]).interpret I e m := by exact ih 
+      -- have hApplied := @impl_formulas_implies_impl_formulas_right_appl 𝕊 M _ _ I e χ m rwiH 
+      -- rw [interpret_impl] at hApplied 
+      dsimp at h 
+      dsimp at * 
+      cases h with | intro ha hExistsb =>
+      use ha 
+      cases hExistsb with | intro hb hExistsBody =>
+      use hb 
+      cases hExistsBody with | intro hLeft hRightBody =>
+      cases hRightBody with | intro hRightLeft hRightRight =>
+      have qq := ih hRightLeft 
+      exact And.intro hLeft $ And.intro qq hRightRight 
+
+  theorem equiv_formulas_implies_equiv_context_of_formulas {C : AppContext 𝕊} : (Γ ⊧ (φ ⇔ ψ)) → (Γ ⊧ (C[φ] ⇔ C[ψ])) := by 
+    sorry 
+  
+  set_option Pattern.pp_interpret_hiding false in  
+  theorem false_formula_implies_false_context_of_formula {C : AppContext 𝕊} (hg : Γ ⊧ φ ⇔ ⊥) 
+    : Γ ⊧ C[φ] ⇔ ⊥ := by 
+    intros M inst I hΓ e m h 
+    rw [interpret_bottom] at * 
+    rw [interpret_disj, interpret_neg, interpret_neg, interpret_impl, interpret_impl, interpret_bottom] at h 
+    have htemp := @equiv_formulas_implies_equiv_context_of_formulas 𝕊 Γ φ ⊥ C hg 
+    specialize htemp hΓ e m 
+    have hSingBot := @singleton_bot 𝕊 Γ C 
+    specialize hSingBot hΓ e m 
+    rw [interpret_equiv] at hSingBot 
+    rw [interpret_equiv] at htemp 
+    rw [hSingBot] at htemp 
+    rw [interpret_bottom] at htemp 
+    rw [htemp] at h 
+    simp [*] at h           
 
   set_option Pattern.pp_interpret_hiding false in 
   theorem singleton_sound {C₁ C₂ : AppContext 𝕊} {x : EVar} : Γ ⊧ ∼(C₁[Pattern.evar x ⋀ φ] ⋀ C₂[Pattern.evar x ⋀ ∼φ]) := by 
     intro M inst I hΓ e m h 
     rw [interpret_conj] at h 
     rw [interpret_bottom] at * 
-    -- simp [*] at h 
-    cases h with | intro hLeft hRight => 
-    induction C₁ <;> induction C₂ 
-    . dsimp at * 
-      simp_all 
-      -- rw [implies_false_is_neg, implies_false_is_neg, implies_false_is_neg, implies_false_is_neg] at hLeft 
-      -- rw [implies_false_is_neg, implies_false_is_neg, implies_false_is_neg, implies_false_is_neg, implies_false_is_neg] at hRight
-      -- rw [dn] at hLeft 
-      -- rw [dn, dn] at hRight 
-      -- rw [neg_of_impl] at hLeft 
-      -- rw [dn] at hLeft 
-      -- rw [neg_of_impl] at hRight 
-      -- cases hLeft with | intro hLeftLeft hLeftRight =>
-      -- cases hRight with | intro hRightLeft hRightRight => 
-      -- exact hRightRight hLeftRight 
-    . sorry 
-    . sorry
-    . sorry 
-    . sorry 
-    . sorry 
-    . sorry 
-    . sorry 
-    . sorry 
+    let p := (Pattern.interpret I e φ) (e.evalEvar x)
+    let hpnp : p ∨ ¬p := Classical.em p
+    cases hpnp 
+    case inl h' => 
+      dsimp at h' 
+      -- have dnip : (Pattern.interpret I e φ) (e.evalEvar x) ↔ ¬Pattern.interpret I e (∼φ) (e.evalEvar x) := by 
+      --   apply Iff.intro <;> intros hlcl 
+      --   . exact dni h'
+      --   . exact dne hlcl 
+      -- have hApplied : (Pattern.interpret I e (Pattern.evar x) (e.evalEvar x) ∧ ¬Pattern.interpret I e φ (e.evalEvar x)) ↔ False 
+      --   := @null_intersection_of_compl M (e.evalEvar x) (Pattern.interpret I e (φ)) h' (e.evalEvar x)
+      -- have hApplied₀ : (Pattern.interpret I e (Pattern.evar x) (e.evalEvar x) ∧ Pattern.interpret I e (∼φ) (e.evalEvar x)) ↔ False := 
+      --   by exact hApplied 
+      -- have hApplied₁ : Pattern.interpret I e ((Pattern.evar x) ⋀ (∼φ)) (e.evalEvar x) ↔ False := by 
+      --   apply Iff.intro <;> intros hlcl 
+      --   . sorry 
+      --   . dsimp at *    
+      have hLocal : Γ ⊧ (Pattern.evar x ⋀ ∼φ) ⇔ ⊥ := by 
+        intros M' inst' I' hΓ' e' m' hLocal₀ 
+        simp [*] at hLocal₀ 
+        rw [interpret_bottom] at *
+        sorry 
+      have falseContext := @false_formula_implies_false_context_of_formula 𝕊 Γ ((Pattern.evar x) ⋀ (∼φ)) C₂ hLocal 
+      specialize falseContext hΓ e m 
+      rw [interpret_equiv] at falseContext 
+      rw [interpret_bottom] at falseContext 
+      rw [falseContext] at h
+      exact And.right h 
+    case inr h' => 
+      sorry 
 
   set_option Pattern.pp_interpret_hiding false in
   theorem substitution_sound {X : SVar} : Γ ⊧ φ → Γ ⊧ Pattern.substSvar φ X ψ := by 
