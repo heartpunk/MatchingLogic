@@ -127,17 +127,26 @@ section
   @[simp]
   theorem interpret_exists {x : EVar} : ∀ {m : M}, (∃∃ x φ).interpret I e m ↔ ∃ a : M, φ.interpret I ⟨(Function.update e.evalEvar x a), e.evalSvar⟩ m := by simp 
 
+  @[simp] 
+  theorem implies_false_is_neg { p : Prop } : (p → False) ↔ ¬p := by 
+    apply Iff.intro <;> intro h <;> intro hp <;> exact h hp 
+
+  @[simp]
+  theorem equivalence { p q : Prop } : (p → q) ∧ (q → p) ↔ (p ↔ q) := by 
+    apply Iff.intro <;> intros h 
+    . cases h with | intro hLeft hRight =>
+      apply Iff.intro <;> intros hLocal 
+      . exact hLeft (hRight (hLeft (hRight (hLeft hLocal))))
+      . exact hRight (hLeft (hRight (hLeft (hRight hLocal))))
+    . cases h with | intro hLeft hRight => 
+      exact And.intro hLeft hRight 
 
   @[simp] 
   theorem interpret_equiv: ∀ {m : M}, (φ ⇔ ψ).interpret I e m ↔ (φ.interpret I e m ↔ ψ.interpret I e m) := by 
     intros m
     apply Iff.intro <;> intros h 
-    . sorry
+    . simp_all
     . simp_all  
-
-  @[simp] 
-  theorem implies_false_is_neg { p : Prop } : (p → False) ↔ ¬p := by 
-    apply Iff.intro <;> intro h <;> intro hp <;> exact h hp 
 
   -- all these kind of trivialities were very easy to solve Lean 3
   @[simp]
@@ -507,27 +516,22 @@ section
     . exact dne h 
     . exact dni h
 
-  -- it's a very simple proposition, I will fix it in the next version
-  -- example { p q : Prop } : ¬(p → q) → (p ∧ ¬q) :=
-  --   fun h : ¬(p → q) =>
-  --     fun hnpq : ¬(p ∧ ¬q) =>
-  --       fun hp : p =>
-  --         fun hnq : ¬q => 
-  --         have hpnq : p ∧ ¬q := And.intro hp hnq 
-  --         have hFalse : False := hnpq hpnq
-  --         have hq : q := False.elim hFalse  
-  --       have hpimpq : p → q := fun a => hq 
-  --       have hFalse₁ : False := h hpimpq
-  --     have himp : ¬(p ∧ ¬q) → False := fun a => hFalse₁ 
-  --     have hFalse₂ : False := himp hnpq 
-  --     show p ∧ ¬q from sorry 
-    
-  -- also easy to prove 
+  @[simp]
+  theorem neg_of_impl_left { p q : Prop } : ¬(p → q) → (p ∧ ¬q) := by 
+    intro h 
+    simp [*] at h 
+    exact h  
+
+  @[simp]
+  theorem neg_of_impl_right { p q : Prop } : (p ∧ ¬q) → ¬(p → q) := by 
+    intro h
+    simp [*] 
+ 
   @[simp]
   theorem neg_of_impl { p q : Prop } : ¬(p → q) ↔ p ∧ ¬q := by
     apply Iff.intro <;> intros h 
-    . sorry 
-    . sorry  
+    . exact neg_of_impl_left h 
+    . exact neg_of_impl_right h 
 
   set_option Pattern.pp_interpret_hiding false in 
   theorem singleton_bot { C : AppContext 𝕊 } : Γ ⊧ C[⊥] ⇔ ⊥ := by 
@@ -537,18 +541,34 @@ section
       dsimp at * 
       trivial  
     case left χ C₀ h' => 
-      simp [*] at * 
       sorry 
     case right χ C₀ h => 
-      simp [*] at * 
-      sorry 
+      sorry
 
   theorem null_intersection_of_compl {α : Type} {x : α} {M : Set α} (h : M x) 
     : ∀ y : α, ({x} y ∧ ¬(M y)) ↔ False := by 
-     sorry 
+    intro y
+    apply Iff.intro <;> intros h'  
+    . cases h' with | intro hLeft' hRight' =>
+      have hP : M y := by sorry -- trans 
+      exact hRight' hP 
+    . exact False.elim h' 
 
-  theorem impl_formulas_implies_impl_formulas_right_appl {χ : Pattern 𝕊} {m : M}: (φ ⇒ ψ).interpret I e m → ((φ ; χ) ⇒ (ψ ; χ)).interpret I e m := by 
-    sorry 
+  set_option Pattern.pp_interpret_hiding false in 
+  theorem impl_formulas_implies_impl_formulas_right_appl {χ : Pattern 𝕊} {m : M} : (φ ⇒ ψ).interpret I e m → ((φ ; χ) ⇒ (ψ ; χ)).interpret I e m := by 
+    intros h
+    rw [interpret_impl] at h
+    rw [interpret_impl] at * 
+    intro h₀ 
+    rw [interpret_app] at h₀
+    cases h₀ with | intro h₀a h₀body =>
+    use h₀a   
+    cases h₀body with | intro h₀b hbody => 
+    use h₀b 
+    cases hbody with | intro hLeft hRight =>
+    have hImp : Pattern.interpret I e ψ h₀a := by   
+      sorry 
+    exact { left := hImp, right := hRight }
 
   -- set_option Pattern.pp_interpret_hiding false in 
   -- theorem left_context {C : AppContext 𝕊} {φ ψ : Pattern 𝕊} {m : M} 
@@ -578,6 +598,8 @@ section
       cases hRightBody with | intro hRightLeft hRightRight =>
       have qq := ih hRightLeft 
       exact And.intro hLeft $ And.intro qq hRightRight 
+    case right χ C₁ ih => 
+      sorry 
 
   theorem equiv_formulas_implies_equiv_context_of_formulas {C : AppContext 𝕊} : (Γ ⊧ (φ ⇔ ψ)) → (Γ ⊧ (C[φ] ⇔ C[ψ])) := by 
     sorry 
@@ -589,15 +611,15 @@ section
     rw [interpret_bottom] at * 
     rw [interpret_disj, interpret_neg, interpret_neg, interpret_impl, interpret_impl, interpret_bottom] at h 
     have htemp := @equiv_formulas_implies_equiv_context_of_formulas 𝕊 Γ φ ⊥ C hg 
-    specialize htemp hΓ e m 
-    have hSingBot := @singleton_bot 𝕊 Γ C 
-    specialize hSingBot hΓ e m 
-    rw [interpret_equiv] at hSingBot 
-    rw [interpret_equiv] at htemp 
-    rw [hSingBot] at htemp 
-    rw [interpret_bottom] at htemp 
-    rw [htemp] at h 
-    simp [*] at h     
+    specialize htemp hΓ e m
+    have hSingBot := @singleton_bot 𝕊 Γ C
+    specialize hSingBot hΓ e m
+    rw [interpret_equiv] at hSingBot
+    rw [interpret_equiv] at htemp
+    rw [hSingBot] at htemp
+    rw [interpret_bottom] at htemp
+    rw [htemp] at h
+    simp [*] at h
     
   set_option Pattern.pp_interpret_hiding false in 
   theorem singleton_sound {C₁ C₂ : AppContext 𝕊} {x : EVar} : Γ ⊧ ∼(C₁[Pattern.evar x ⋀ φ] ⋀ C₂[Pattern.evar x ⋀ ∼φ]) := by 
@@ -669,11 +691,19 @@ section
     --   exact h' htR 
 
   set_option Pattern.pp_interpret_hiding false in
-  theorem substitution_sound {X : SVar} : Γ ⊧ φ → Γ ⊧ Pattern.substSvar φ X ψ := by 
+  @[simp]
+  theorem sfi_same_eval {X : SVar} (sfi : ψ.substitutableForSvarIn X φ) {m : M} : 
+    Pattern.interpret I e φ m ↔ Pattern.interpret I e (φ[X ⇐ˢ ψ]) m := by 
+    apply Iff.intro <;> intros h 
+    . sorry 
+    . sorry 
+
+  set_option Pattern.pp_interpret_hiding false in
+  theorem substitution_sound {X : SVar} (sfi : ψ.substitutableForSvarIn X φ) : Γ ⊧ φ → Γ ⊧ Pattern.substSvar φ X ψ := by 
     intros h₀ M inst I hΓ e m
     specialize h₀ hΓ e m 
-    -- 3.82 
-    sorry
+    rw [sfi_same_eval sfi] at * 
+    exact h₀ 
 
   theorem Proof.soundness {φ : Pattern 𝕊} : Γ ⊢ φ → Γ ⊧ φ 
   | premise _ prf => premise_sound prf 
@@ -691,7 +721,7 @@ section
   | propagationExistRight wf₁ wf₂ nfv => propagationExistRight_sound nfv 
   | framingLeft wf prf => framing_left_sound prf.soundness    
   | framingRight wf prf => framing_right_sound prf.soundness 
-  | substitution wf sfi prf => substitution_sound prf.soundness 
+  | substitution wf sfi prf => substitution_sound sfi prf.soundness 
   | prefixpoint wf sfi => sorry 
   | knasterTarski wf sfi prf => sorry 
 
