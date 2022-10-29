@@ -40,20 +40,20 @@ inductive Proof {𝕊 : Type} (Γ : Premises 𝕊) : Pattern 𝕊 → Type where
   : Proof Γ $ ∼((C₁.insert $ .evar x ⋀ φ) ⋀ (C₂.insert $ .evar x ⋀ ∼φ))
 -- Frame reasoning
 | propagationBottomLeft {c} 
-  : Proof Γ $ c ; ⊥ ⇒ ⊥ 
+  : Proof Γ $ c ⬝ ⊥ ⇒ ⊥ 
 | propagationBottomRight {c} 
-  : Proof Γ $ ⊥ ; c ⇒ ⊥ 
+  : Proof Γ $ ⊥ ⬝ c ⇒ ⊥ 
 | propagationDisjLeft {φ ψ} {c} 
-  : Proof Γ $ (c ; (φ ⋁ ψ)) ⇒ (c ; φ) ⋁ (c ; ψ) 
+  : Proof Γ $ (c ⬝ (φ ⋁ ψ)) ⇒ (c ⬝ φ) ⋁ (c ⬝ ψ) 
 | propagationDisjRight {φ ψ} {c} 
-  : Proof Γ $ ((φ ⋁ ψ) ; c) ⇒ (φ ; c) ⋁ (ψ ; c) 
+  : Proof Γ $ ((φ ⋁ ψ) ⬝ c) ⇒ (φ ⬝ c) ⋁ (ψ ⬝ c) 
 | propagationExistLeft {φ} {x} {c} (not_fv : ¬c.isFreeEvar x) 
-  : (Proof Γ $ c ; (∃∃ x φ) ⇒ ∃∃ x (c ; φ))
+  : (Proof Γ $ c ⬝ (∃∃ x φ) ⇒ ∃∃ x (c ⬝ φ))
 | propagationExistRight {φ} {x} {c} (not_fv : ¬c.isFreeEvar x) 
-  : (Proof Γ $ (∃∃ x φ) ; c ⇒ ∃∃ x (φ ; c))
+  : (Proof Γ $ (∃∃ x φ) ⬝ c ⇒ ∃∃ x (φ ⬝ c))
 | framingLeft {φ ψ χ : Pattern 𝕊}  
-  : Proof Γ (φ ⇒ ψ) → Proof Γ (φ ; χ ⇒ ψ ; χ) 
-| framingRight {φ ψ χ : Pattern 𝕊} : Proof Γ (φ ⇒ ψ) → Proof Γ (χ ; φ ⇒ χ ; ψ) 
+  : Proof Γ (φ ⇒ ψ) → Proof Γ (φ ⬝ χ ⇒ ψ ⬝ χ) 
+| framingRight {φ ψ χ : Pattern 𝕊} : Proof Γ (φ ⇒ ψ) → Proof Γ (χ ⬝ φ ⇒ χ ⬝ ψ) 
 -- Fixed point reasoning 
 | substitution {φ} {ψ} {X}
   : ψ.substitutableForSvarIn X φ → Proof Γ φ → Proof Γ (φ.substSvar X ψ)
@@ -503,14 +503,14 @@ section TheoremsAndRules
     | .empty => implSelf
     | .left χ C' => 
       let l₁ : Γ ⊢ C'[⊥] ⇒ ⊥ := @propagationBottom C' 
-      let l₂ : Γ ⊢ (C'.left χ) [⊥] ⇒ χ ; ⊥ := framingRight l₁
-      let l₃ : Γ ⊢ χ ; ⊥ ⇒ ⊥ := propagationBottomLeft 
+      let l₂ : Γ ⊢ (C'.left χ) [⊥] ⇒ χ ⬝ ⊥ := framingRight l₁
+      let l₃ : Γ ⊢ χ ⬝ ⊥ ⇒ ⊥ := propagationBottomLeft 
       syllogism 
           l₂ l₃
     | .right χ C' => 
       let l₁ : Γ ⊢ C'[⊥] ⇒ ⊥ := @propagationBottom C' 
-      let l₂ : Γ ⊢ (C'.right χ)[⊥] ⇒ ⊥ ; χ := framingLeft l₁
-      let l₃ : Γ ⊢ ⊥ ; χ ⇒ ⊥ := propagationBottomRight 
+      let l₂ : Γ ⊢ (C'.right χ)[⊥] ⇒ ⊥ ⬝ χ := framingLeft l₁
+      let l₃ : Γ ⊢ ⊥ ⬝ χ ⇒ ⊥ := propagationBottomRight 
       syllogism 
         l₂ l₃
 
@@ -521,13 +521,13 @@ section TheoremsAndRules
     | .empty => implSelf 
     | .left χ C' => 
       let l₁ : Γ ⊢ C'[φ ⋁ ψ] ⇒ C'[φ] ⋁ C'[ψ] := @propagationDisj C' 
-      let l₂ : Γ ⊢ (C'.left χ)[φ ⋁ ψ] ⇒ χ ; (C'[φ] ⋁ C'[ψ]) := (framingRight) l₁
-      let l₃ : Γ ⊢ χ ; (C'[φ] ⋁ C'[ψ]) ⇒ (χ ; C'[φ]) ⋁ (χ ; C'[ψ]) := (propagationDisjLeft) 
+      let l₂ : Γ ⊢ (C'.left χ)[φ ⋁ ψ] ⇒ χ ⬝ (C'[φ] ⋁ C'[ψ]) := (framingRight) l₁
+      let l₃ : Γ ⊢ χ ⬝ (C'[φ] ⋁ C'[ψ]) ⇒ (χ ⬝ C'[φ]) ⋁ (χ ⬝ C'[ψ]) := (propagationDisjLeft) 
       (syllogism) l₂ l₃
     | .right χ C' => 
       let l₁ : Γ ⊢ C'[φ ⋁ ψ] ⇒ C'[φ] ⋁ C'[ψ] := @propagationDisj C' 
-      let l₂ : Γ ⊢ (C'.right χ)[φ ⋁ ψ] ⇒ (C'[φ] ⋁ C'[ψ]) ; χ := (framingLeft) l₁
-      let l₃ : Γ ⊢ (C'[φ] ⋁ C'[ψ]) ; χ ⇒ (C'[φ] ; χ) ⋁ (C'[ψ] ; χ) := (propagationDisjRight) 
+      let l₂ : Γ ⊢ (C'.right χ)[φ ⋁ ψ] ⇒ (C'[φ] ⋁ C'[ψ]) ⬝ χ := (framingLeft) l₁
+      let l₃ : Γ ⊢ (C'[φ] ⋁ C'[ψ]) ⬝ χ ⇒ (C'[φ] ⬝ χ) ⋁ (C'[ψ] ⬝ χ) := (propagationDisjRight) 
       (syllogism) l₂ l₃
 
     def propagtionDisjR {C : AppContext 𝕊} : Γ ⊢ C[φ] ⋁ C[ψ] ⇒ C[φ ⋁ ψ] := 
@@ -536,19 +536,19 @@ section TheoremsAndRules
     | .left χ C' => 
       let l₁ : Γ ⊢ C'[φ] ⋁ C'[ψ] ⇒ C'[φ ⋁ ψ] := @propagtionDisjR C' 
       let l₂ : Γ ⊢ C'[φ] ⇒ C'[φ ⋁ ψ] := (syllogism) (disjIntroLeft) l₁ 
-      let l₃ : Γ ⊢ χ ; C'[φ] ⇒ χ ; C'[φ ⋁ ψ] := (framingRight) l₂
+      let l₃ : Γ ⊢ χ ⬝ C'[φ] ⇒ χ ⬝ C'[φ ⋁ ψ] := (framingRight) l₂
       let l₄ : Γ ⊢ (C'.left χ)[φ] ⇒ (C'.left χ)[φ ⋁ ψ] := l₃
       let l₂' : Γ ⊢ C'[ψ] ⇒ C'[φ ⋁ ψ] := (syllogism) (disjIntroRight) l₁ 
-      let l₃' : Γ ⊢ χ ; C'[ψ] ⇒ χ ; C'[φ ⋁ ψ] := (framingRight) l₂'
+      let l₃' : Γ ⊢ χ ⬝ C'[ψ] ⇒ χ ⬝ C'[φ ⋁ ψ] := (framingRight) l₂'
       let l₄' : Γ ⊢ (C'.left χ)[ψ] ⇒ (C'.left χ)[φ ⋁ ψ] := l₃'
       (disjIntroAtHyp) l₄ l₄'
     | .right χ C' => 
       let l₁ : Γ ⊢ C'[φ] ⋁ C'[ψ] ⇒ C'[φ ⋁ ψ] := @propagtionDisjR C' 
       let l₂ : Γ ⊢ C'[φ] ⇒ C'[φ ⋁ ψ] := (syllogism) (disjIntroLeft) l₁ 
-      let l₃ : Γ ⊢ C'[φ] ; χ ⇒ C'[φ ⋁ ψ] ; χ := (framingLeft) l₂
+      let l₃ : Γ ⊢ C'[φ] ⬝ χ ⇒ C'[φ ⋁ ψ] ⬝ χ := (framingLeft) l₂
       let l₄ : Γ ⊢ (C'.right χ)[φ] ⇒ (C'.right χ)[φ ⋁ ψ] := l₃
       let l₂' : Γ ⊢ C'[ψ] ⇒ C'[φ ⋁ ψ] := (syllogism) (disjIntroRight) l₁ 
-      let l₃' : Γ ⊢ C'[ψ] ; χ ⇒ C'[φ ⋁ ψ] ; χ := (framingLeft) l₂'
+      let l₃' : Γ ⊢ C'[ψ] ⬝ χ ⇒ C'[φ ⋁ ψ] ⬝ χ := (framingLeft) l₂'
       let l₄' : Γ ⊢ (C'.right χ)[ψ] ⇒ (C'.right χ)[φ ⋁ ψ] := l₃'
       (disjIntroAtHyp) l₄ l₄'
 
@@ -558,16 +558,16 @@ section TheoremsAndRules
     | .left χ C' => 
       have not_fvχ : ¬χ.isFreeEvar x := by simp [*] at * ; exact not_fv.1
       let l₁ : Γ ⊢ (C'[∃∃ x φ]) ⇒ (∃∃ x (C'[φ])) := @propagationExist C' (by simp [h] at not_fv ; simp [not_fv.2]) 
-      let l₂ : Γ ⊢ χ ; (C'[∃∃ x φ]) ⇒ χ ; (∃∃ x (C'[φ])) := (framingRight) l₁
-      let l₃ : Γ ⊢ χ ; (∃∃ x (C'[φ])) ⇒ (∃∃ x (χ ; C'[φ])) := (propagationExistLeft) (by assumption)
-      let l₄ : Γ ⊢ χ ; (C'[∃∃ x φ]) ⇒ (∃∃ x (χ ; C'[φ])) := (syllogism) l₂ l₃
+      let l₂ : Γ ⊢ χ ⬝ (C'[∃∃ x φ]) ⇒ χ ⬝ (∃∃ x (C'[φ])) := (framingRight) l₁
+      let l₃ : Γ ⊢ χ ⬝ (∃∃ x (C'[φ])) ⇒ (∃∃ x (χ ⬝ C'[φ])) := (propagationExistLeft) (by assumption)
+      let l₄ : Γ ⊢ χ ⬝ (C'[∃∃ x φ]) ⇒ (∃∃ x (χ ⬝ C'[φ])) := (syllogism) l₂ l₃
       l₄
     | .right χ C' => 
       have not_fvχ : ¬χ.isFreeEvar x := by simp [*] at * ; exact not_fv.1
       let l₁ : Γ ⊢ (C'[∃∃ x φ]) ⇒ (∃∃ x (C'[φ])) := @propagationExist C' (by simp [h] at not_fv ; simp [not_fv.2])
-      let l₂ : Γ ⊢ (C'[∃∃ x φ]) ; χ ⇒ (∃∃ x (C'[φ])) ; χ := (framingLeft) l₁
-      let l₃ : Γ ⊢ (∃∃ x (C'[φ])) ; χ ⇒ (∃∃ x (C'[φ] ; χ)) := (propagationExistRight) (by assumption) 
-      let l₄ : Γ ⊢ (C'[∃∃ x φ]) ; χ ⇒ (∃∃ x (C'[φ] ; χ)) := (syllogism) l₂ l₃
+      let l₂ : Γ ⊢ (C'[∃∃ x φ]) ⬝ χ ⇒ (∃∃ x (C'[φ])) ⬝ χ := (framingLeft) l₁
+      let l₃ : Γ ⊢ (∃∃ x (C'[φ])) ⬝ χ ⇒ (∃∃ x (C'[φ] ⬝ χ)) := (propagationExistRight) (by assumption) 
+      let l₄ : Γ ⊢ (C'[∃∃ x φ]) ⬝ χ ⇒ (∃∃ x (C'[φ] ⬝ χ)) := (syllogism) l₂ l₃
       l₄
 
     -- /- This worked when the proof system was defined wrong -/
@@ -586,7 +586,7 @@ section TheoremsAndRules
         rw [AppContext.subst_evar_insert] at l₃ ; exact l₃
       let l₄ : Γ ⊢ C'[φ[x ⇐ .evar x]ᵉ] ⇒ C'[∃∃ x φ] := by rw [AppContext.subst_var_var_eq_self_evar] at l₄ ; exact l₄ 
       let l₅ : Γ ⊢ C'[φ] ⇒ C'[∃∃ x φ] := by rw [Pattern.subst_var_var_eq_self_evar] at l₄ ; exact l₄
-      let l₆ : Γ ⊢ χ ; (C'[φ]) ⇒ χ ; (C'[∃∃ x φ]) := (framingRight) l₅ 
+      let l₆ : Γ ⊢ χ ⬝ (C'[φ]) ⇒ χ ⬝ (C'[∃∃ x φ]) := (framingRight) l₅ 
       let l₇ : Γ ⊢ (C'.left χ)[φ] ⇒ (C'.left χ)[∃∃ x φ] := by simpa [*] -- to prove more elementary 
       let l₉ : Γ ⊢ ∃∃ x ((C'.left χ)[φ]) ⇒ (C'.left χ)[∃∃ x φ] := existGen (not_fvCEφ) l₇  
       l₉ 
@@ -603,7 +603,7 @@ section TheoremsAndRules
       let l₄ : Γ ⊢ C'[φ[x ⇐ .evar x]ᵉ] ⇒ C'[∃∃ x φ] := by 
         rw [AppContext.subst_var_var_eq_self_evar] at l₄ ; exact l₄ 
       let l₅ : Γ ⊢ C'[φ] ⇒ C'[∃∃ x φ] := by rw [Pattern.subst_var_var_eq_self_evar] at l₄ ; exact l₄
-      let l₆ : Γ ⊢ (C'[φ]) ; χ ⇒ (C'[∃∃ x φ]) ; χ := (framingLeft) l₅ 
+      let l₆ : Γ ⊢ (C'[φ]) ⬝ χ ⇒ (C'[∃∃ x φ]) ⬝ χ := (framingLeft) l₅ 
       let l₇ : Γ ⊢ (C'.right χ)[φ] ⇒ (C'.right χ)[∃∃ x φ] := by simpa [*] -- to prove more elementary 
       let l₉ : Γ ⊢ ∃∃ x ((C'.right χ)[φ]) ⇒ (C'.right χ)[∃∃ x φ] := existGen not_fvCEφ l₇  
       l₉  -- this is stupid, we just rewrite left to then rewrite right 
@@ -614,11 +614,11 @@ section TheoremsAndRules
     | .empty => l₁ 
     | .left χ C' => 
       let l₂ : Γ ⊢ C'[φ] ⇒ C'[ψ] := framing l₁
-      let l₃ : Γ ⊢ χ ; C'[φ] ⇒ χ ; C'[ψ] := (framingRight) l₂
+      let l₃ : Γ ⊢ χ ⬝ C'[φ] ⇒ χ ⬝ C'[ψ] := (framingRight) l₂
       l₃
     | .right χ C' => 
       let l₂ : Γ ⊢ C'[φ] ⇒ C'[ψ] := framing l₁
-      let l₃ : Γ ⊢ C'[φ] ; χ ⇒ C'[ψ] ; χ := (framingLeft) l₂
+      let l₃ : Γ ⊢ C'[φ] ⬝ χ ⇒ C'[ψ] ⬝ χ := (framingLeft) l₂
       l₃
 
     def doubleNegCtx : 

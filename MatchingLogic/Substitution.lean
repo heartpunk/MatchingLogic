@@ -27,7 +27,7 @@ section EVarSubstitution
     else 
       ∃∃ y (φ.substEvar x χ)
   | μ Y φ => μ Y (φ.substEvar x χ)
-  | φ ; ψ => (φ.substEvar x χ) ; (ψ.substEvar x χ)
+  | φ ⬝ ψ => (φ.substEvar x χ) ⬝ (ψ.substEvar x χ)
   | φ ⇒ ψ => (φ.substEvar x χ) ⇒ (ψ.substEvar x χ)
   | σ@(symbol _) => σ 
   | ⊥ => bottom
@@ -49,7 +49,7 @@ section EVarSubstitution
     else 
       true 
   | μ _ φ => substitutableForEvarIn x ψ φ 
-  | φ₁ ; φ₂ | φ₁ ⇒ φ₂ => substitutableForEvarIn x ψ φ₁ ∧ substitutableForEvarIn x ψ φ₂
+  | φ₁ ⬝ φ₂ | φ₁ ⇒ φ₂ => substitutableForEvarIn x ψ φ₁ ∧ substitutableForEvarIn x ψ φ₂
   | _ => true
 
 
@@ -135,7 +135,7 @@ section EVarSubstitution
   | ∃∃ z φ => if x = z then ∃∃ y (φ.renameEvar x y true) else ∃∃ z (φ.renameEvar x y boundOcc)
   | μ X φ => μ X $ φ.renameEvar x y boundOcc
   | φ ⇒ ψ => φ.renameEvar x y boundOcc ⇒ ψ.renameEvar x y boundOcc
-  | φ ; ψ => φ.renameEvar x y boundOcc ; ψ.renameEvar x y boundOcc 
+  | φ ⬝ ψ => φ.renameEvar x y boundOcc ⬝ ψ.renameEvar x y boundOcc 
   | φ@_ => φ
 
   @[simp]
@@ -148,7 +148,7 @@ section EVarSubstitution
       ∃∃ z (φ.renameEvar' x y)
   | μ X φ => μ X $ φ.renameEvar x y
   | φ ⇒ ψ => φ.renameEvar x y ⇒ ψ.renameEvar x y
-  | φ ; ψ => φ.renameEvar x y ; ψ.renameEvar x y 
+  | φ ⬝ ψ => φ.renameEvar x y ⬝ ψ.renameEvar x y 
   | φ@_ => φ
 
 end EVarSubstitution
@@ -173,7 +173,7 @@ section SVarSubstitution
   | v@(evar _) => v 
   | μ Y φ => if X = Y then μ Y φ else μ Y (φ.substSvar X χ) 
   | ∃∃ x φ => ∃∃ x (φ.substSvar X χ)
-  | φ ; ψ => (φ.substSvar X χ) ; (ψ.substSvar X χ)
+  | φ ⬝ ψ => (φ.substSvar X χ) ⬝ (ψ.substSvar X χ)
   | φ ⇒ ψ => (φ.substSvar X χ) ⇒ (ψ.substSvar X χ)
   | σ@(symbol _) => σ 
   | ⊥ => bottom
@@ -197,7 +197,7 @@ section SVarSubstitution
       ¬ψ.isFreeEvar y ∧ substitutableForSvarIn X ψ φ 
     else 
       true
-  | φ₁ ; φ₂ | φ₁ ⇒ φ₂ => substitutableForSvarIn X ψ φ₁ ∧ substitutableForSvarIn X ψ φ₂
+  | φ₁ ⬝ φ₂ | φ₁ ⇒ φ₂ => substitutableForSvarIn X ψ φ₁ ∧ substitutableForSvarIn X ψ φ₂
   | _ => true
   
   theorem substitutable_svar_of_not_free_occ {φ ψ : Pattern 𝕊} {X : SVar} : ¬φ.isFreeSvar X → substitutableForSvarIn X ψ φ := by 

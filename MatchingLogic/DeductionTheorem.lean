@@ -62,38 +62,38 @@ section
     let l₆' : Γ ⊢ χ₁ ⇒ χ₂ ⋁ ⌈∼ψ⌉ := modusPonens l₁' l₅' 
     l₆'
 
-  def deductionTheoremFramingRightAux : Γ ⊢ ⌊ψ⌋ ⇒ χ₁ ⇒ χ₂ → Γ ⊢ ⌊ψ⌋ ⇒ c ; χ₁ ⇒ c ; χ₂ := 
+  def deductionTheoremFramingRightAux : Γ ⊢ ⌊ψ⌋ ⇒ χ₁ ⇒ χ₂ → Γ ⊢ ⌊ψ⌋ ⇒ c ⬝ χ₁ ⇒ c ⬝ χ₂ := 
     fun l₁ :  Γ ⊢ ⌊ψ⌋ ⇒ χ₁ ⇒ χ₂ => 
     let l₂ : Γ ⊢ χ₁ ⇒ χ₂ ⋁ ⌈∼ψ⌉ := (deductionTheoremFramingRightAux1) l₁
     let l₃_aux := (@ctxImplDefined _ _ Γ (∼ψ) (AppContext.left c .CtxDefined)) 
-    let l₃ : Γ ⊢ c ; ⌈∼ψ⌉ ⇒ ⌈∼ψ⌉ := l₃_aux
-    let l₄ : Γ ⊢ c ; χ₁ ⇒ c ; (χ₂ ⋁ ⌈∼ψ⌉) := (framingRight) l₂  
-    let l₅ : Γ ⊢ c ; χ₁ ⇒ c ; χ₂ ⋁ c ; ⌈∼ψ⌉ := (syllogism) l₄ (propagationDisjLeft) 
-    let l₆ : Γ ⊢ c ; χ₂ ⋁ c ; ⌈∼ψ⌉ ⇒ c ; χ₂ ⋁ ⌈∼ψ⌉ := (expansion) l₃ 
-    let l₇ : Γ ⊢ c ; χ₁ ⇒ c ; χ₂ ⋁ ⌈∼ψ⌉ := (syllogism) l₅ l₆  
-    let l₈ : Γ ⊢ ⌊ψ⌋ ⇒ c ; χ₁ ⇒ c ; χ₂ := 
-      let l₁' : Γ ⊢ c ; χ₁ ⇒ ⌈∼ψ⌉ ⋁ c ; χ₂ := (syllogism) l₇ (permutationDisj) 
-      let l₂' : Γ ⊢ c ; χ₁ ⇒ ∼⌈∼ψ⌉ ⇒ c ; χ₂ := l₁'
-      let l₃' : Γ ⊢ ∼⌈∼ψ⌉ ⇒ c ; χ₁ ⇒ c ; χ₂ := (permuteHyps) l₂'
-      let l₄' : Γ ⊢ ⌊ψ⌋ ⇒ c ; χ₁ ⇒ c ; χ₂ := l₃'
+    let l₃ : Γ ⊢ c ⬝ ⌈∼ψ⌉ ⇒ ⌈∼ψ⌉ := l₃_aux
+    let l₄ : Γ ⊢ c ⬝ χ₁ ⇒ c ⬝ (χ₂ ⋁ ⌈∼ψ⌉) := (framingRight) l₂  
+    let l₅ : Γ ⊢ c ⬝ χ₁ ⇒ c ⬝ χ₂ ⋁ c ⬝ ⌈∼ψ⌉ := (syllogism) l₄ (propagationDisjLeft) 
+    let l₆ : Γ ⊢ c ⬝ χ₂ ⋁ c ⬝ ⌈∼ψ⌉ ⇒ c ⬝ χ₂ ⋁ ⌈∼ψ⌉ := (expansion) l₃ 
+    let l₇ : Γ ⊢ c ⬝ χ₁ ⇒ c ⬝ χ₂ ⋁ ⌈∼ψ⌉ := (syllogism) l₅ l₆  
+    let l₈ : Γ ⊢ ⌊ψ⌋ ⇒ c ⬝ χ₁ ⇒ c ⬝ χ₂ := 
+      let l₁' : Γ ⊢ c ⬝ χ₁ ⇒ ⌈∼ψ⌉ ⋁ c ⬝ χ₂ := (syllogism) l₇ (permutationDisj) 
+      let l₂' : Γ ⊢ c ⬝ χ₁ ⇒ ∼⌈∼ψ⌉ ⇒ c ⬝ χ₂ := l₁'
+      let l₃' : Γ ⊢ ∼⌈∼ψ⌉ ⇒ c ⬝ χ₁ ⇒ c ⬝ χ₂ := (permuteHyps) l₂'
+      let l₄' : Γ ⊢ ⌊ψ⌋ ⇒ c ⬝ χ₁ ⇒ c ⬝ χ₂ := l₃'
       l₄'
     l₈
     
 
-  def deductionTheoremFramingLeftAux : Γ ⊢ ⌊ψ⌋ ⇒ χ₁ ⇒ χ₂ → Γ ⊢ ⌊ψ⌋ ⇒ χ₁ ; c ⇒ χ₂ ; c :=
+  def deductionTheoremFramingLeftAux : Γ ⊢ ⌊ψ⌋ ⇒ χ₁ ⇒ χ₂ → Γ ⊢ ⌊ψ⌋ ⇒ χ₁ ⬝ c ⇒ χ₂ ⬝ c :=
     fun l₁ :  Γ ⊢ ⌊ψ⌋ ⇒ χ₁ ⇒ χ₂ => 
     let l₂ : Γ ⊢ χ₁ ⇒ χ₂ ⋁ ⌈∼ψ⌉ := (deductionTheoremFramingRightAux1) l₁
     let l₃_aux := (@ctxImplDefined _ _ Γ (∼ψ) (AppContext.right c .CtxDefined)) 
-    let l₃ : Γ ⊢ ⌈∼ψ⌉ ; c⇒ ⌈∼ψ⌉ := l₃_aux
-    let l₄ : Γ ⊢ χ₁ ; c ⇒ (χ₂ ⋁ ⌈∼ψ⌉) ; c := (framingLeft) l₂  
-    let l₅ : Γ ⊢ χ₁ ; c ⇒ χ₂ ; c ⋁ ⌈∼ψ⌉ ; c := (syllogism) l₄ (propagationDisjRight) 
-    let l₆ : Γ ⊢ χ₂ ; c ⋁ ⌈∼ψ⌉ ; c ⇒ χ₂ ; c ⋁ ⌈∼ψ⌉ := (expansion) l₃ 
-    let l₇ : Γ ⊢ χ₁ ; c ⇒ χ₂ ; c ⋁ ⌈∼ψ⌉ := (syllogism) l₅ l₆  
-    let l₈ : Γ ⊢ ⌊ψ⌋ ⇒ χ₁ ; c ⇒ χ₂ ; c := 
-      let l₁' : Γ ⊢ χ₁ ; c ⇒ ⌈∼ψ⌉ ⋁ χ₂ ; c := (syllogism) l₇ (permutationDisj) 
-      let l₂' : Γ ⊢ χ₁ ; c ⇒ ∼⌈∼ψ⌉ ⇒ χ₂ ; c := l₁'
-      let l₃' : Γ ⊢ ∼⌈∼ψ⌉ ⇒ χ₁ ; c ⇒ χ₂ ; c := (permuteHyps) l₂'
-      let l₄' : Γ ⊢ ⌊ψ⌋ ⇒ χ₁ ; c ⇒ χ₂ ; c := l₃'
+    let l₃ : Γ ⊢ ⌈∼ψ⌉ ⬝ c⇒ ⌈∼ψ⌉ := l₃_aux
+    let l₄ : Γ ⊢ χ₁ ⬝ c ⇒ (χ₂ ⋁ ⌈∼ψ⌉) ⬝ c := (framingLeft) l₂  
+    let l₅ : Γ ⊢ χ₁ ⬝ c ⇒ χ₂ ⬝ c ⋁ ⌈∼ψ⌉ ⬝ c := (syllogism) l₄ (propagationDisjRight) 
+    let l₆ : Γ ⊢ χ₂ ⬝ c ⋁ ⌈∼ψ⌉ ⬝ c ⇒ χ₂ ⬝ c ⋁ ⌈∼ψ⌉ := (expansion) l₃ 
+    let l₇ : Γ ⊢ χ₁ ⬝ c ⇒ χ₂ ⬝ c ⋁ ⌈∼ψ⌉ := (syllogism) l₅ l₆  
+    let l₈ : Γ ⊢ ⌊ψ⌋ ⇒ χ₁ ⬝ c ⇒ χ₂ ⬝ c := 
+      let l₁' : Γ ⊢ χ₁ ⬝ c ⇒ ⌈∼ψ⌉ ⋁ χ₂ ⬝ c := (syllogism) l₇ (permutationDisj) 
+      let l₂' : Γ ⊢ χ₁ ⬝ c ⇒ ∼⌈∼ψ⌉ ⇒ χ₂ ⬝ c := l₁'
+      let l₃' : Γ ⊢ ∼⌈∼ψ⌉ ⇒ χ₁ ⬝ c ⇒ χ₂ ⬝ c := (permuteHyps) l₂'
+      let l₄' : Γ ⊢ ⌊ψ⌋ ⇒ χ₁ ⬝ c ⇒ χ₂ ⬝ c := l₃'
       l₄'
     l₈
 

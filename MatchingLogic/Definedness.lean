@@ -29,7 +29,7 @@ inductive Definedness where
 instance : HasDefined Definedness := ⟨Definedness.defined⟩
 
 /-- Notation for `Pattern.symbol HasDefined.defined` -/
-notation "⌈" φ "⌉" => (Pattern.symbol HasDefined.defined) ; φ 
+notation "⌈" φ "⌉" => (Pattern.symbol HasDefined.defined) ⬝ φ 
 
 /--
   The definedness axiom, named simply `definedness`: 
@@ -95,7 +95,7 @@ section PrettyPrinting
     if isApplicationOfDefinedSymbolToPattern first then 
       `(⌈$second⌉)
     else 
-      `($first ; $second)
+      `($first ⬝ $second)
 
 end PrettyPrinting
 

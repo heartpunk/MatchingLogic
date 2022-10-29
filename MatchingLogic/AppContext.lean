@@ -16,7 +16,7 @@ namespace ML
   The type of application contexts.
   Application contexts are inductively constructed starting with `□`
   and applying patterns to the left or to the right. 
-  For example, `φ ; (ψ ; (□ ; χ))` represents an application context.
+  For example, `φ ⬝ (ψ ⬝ (□ ⬝ χ))` represents an application context.
   The intention is to then substiute `□` by a pattern, transforming the application context 
   into a concrete pattern of its respective shape.
 -/
@@ -37,8 +37,8 @@ variable {𝕊 : Type}
 @[simp]
 def insert (φ : Pattern 𝕊) : AppContext 𝕊 → Pattern 𝕊
 | empty => φ
-| left ψ C'=> ψ ; (C'.insert φ)
-| right ψ C' => (C'.insert φ) ; ψ
+| left ψ C'=> ψ ⬝ (C'.insert φ)
+| right ψ C' => (C'.insert φ) ⬝ ψ
 
 /-- Notation for `AppContext.insert`-/
 notation C "[" φ "]" => insert φ C
@@ -54,7 +54,7 @@ def insertLeftAtBox (φ : Pattern 𝕊) : AppContext 𝕊 → AppContext 𝕊
 variable {C : AppContext 𝕊} {φ ψ : Pattern 𝕊}
 
 @[simp]
-theorem insert_left_at_box : (C.insertLeftAtBox φ).insert ψ = C.insert (φ ; ψ) := by 
+theorem insert_left_at_box : (C.insertLeftAtBox φ).insert ψ = C.insert (φ ⬝ ψ) := by 
   induction C 
   all_goals simp [*]
 
