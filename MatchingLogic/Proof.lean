@@ -6,7 +6,7 @@ Authors: Horațiu Cheval
 
 import MatchingLogic.Pattern 
 import MatchingLogic.Substitution
-import MatchingLogic.WellFormed
+import MatchingLogic.Positivity
 import MatchingLogic.AppContext
 import MatchingLogic.Premises
 import MatchingLogic.Tautology
@@ -20,7 +20,7 @@ namespace ML
   It is defined as an induction type, with constructors for each axiom and rule. 
 -/
 inductive Proof {𝕊 : Type} (Γ : Premises 𝕊) : Pattern 𝕊 → Type where
-| premise {φ : Pattern 𝕊} (wf : φ.WellFormed) : φ ∈ Γ → Proof Γ φ
+| premise {φ : Pattern 𝕊} (hpos : φ.Positive) : φ ∈ Γ → Proof Γ φ
 -- Propositional Axioms 
 | tautology {φ} (_ : Tautology φ) 
   : Proof Γ φ
@@ -57,7 +57,7 @@ inductive Proof {𝕊 : Type} (Γ : Premises 𝕊) : Pattern 𝕊 → Type where
 -- Fixed point reasoning 
 | substitution {φ} {ψ} {X}
   : ψ.substitutableForSvarIn X φ → Proof Γ φ → Proof Γ (φ.substSvar X ψ)
-| prefixpoint {φ} {X} (wf : (μ X φ).WellFormed) 
+| prefixpoint {φ} {X} (hpos : (μ X φ).Positive) 
   : (μ X φ).substitutableForSvarIn X φ → Proof Γ ((φ.substSvar X (μ X φ)) ⇒ μ X φ)
 | knasterTarski {φ ψ} {X} 
   : ψ.substitutableForSvarIn X φ → Proof Γ ((φ.substSvar X ψ) ⇒ ψ) → Proof Γ (μ X φ ⇒ ψ)
@@ -116,7 +116,7 @@ match prf with
   If `Γ ⊢ φ` and `Γ ⊆ Δ`, then `Δ ⊢ φ`
 -/  
 def weaken {𝕊} {φ : Pattern 𝕊} {Γ Δ : Premises 𝕊} (h : Γ ⊆ Δ) : Γ ⊢ φ → Δ ⊢ φ 
-| premise wf hmem => premise wf (h hmem)
+| premise hpos hmem => premise hpos (h hmem)
 | tautology htauto => tautology htauto
 | modusPonens prf₁ prf₂ => 
   have : prf₁.size < (modusPonens prf₁ prf₂).size := by simp [size, lt_add_succ_left, lt_add_succ_right] 
@@ -143,7 +143,7 @@ def weaken {𝕊} {φ : Pattern 𝕊} {Γ Δ : Premises 𝕊} (h : Γ ⊆ Δ) : 
 | substitution sfi prf => 
   have : prf.size < (substitution sfi prf).size := by simp [size, Nat.lt_succ_self] 
   substitution sfi $ prf.weaken h 
-| prefixpoint wf sfi => prefixpoint wf sfi
+| prefixpoint hpos sfi => prefixpoint hpos sfi
 | knasterTarski sfi prf => 
   have : prf.size < (knasterTarski sfi prf).size := by simp [size, Nat.lt_succ_self] 
   knasterTarski sfi $ prf.weaken h
@@ -497,23 +497,18 @@ section TheoremsAndRules
   section ContextReasoning
 
     variable {𝕊 : Type} {Γ : Premises 𝕊} {φ ψ χ θ : Pattern 𝕊} {C : AppContext 𝕊} {x : EVar}
-      (wfφ : φ.WellFormed := by autowf)
-      (wfψ : ψ.WellFormed := by autowf)
-      -- (wfχ : χ.WellFormed := by autowf)
-      (wfθ : θ.WellFormed := by autowf)
-      (wfC : C.WellFormed := by autowf)
 
-    def propagationBottom {C : AppContext 𝕊} (wfC : C.WellFormed := by autowf): Γ ⊢ C[⊥] ⇒ ⊥ := 
+    def propagationBottom {C : AppContext 𝕊} : Γ ⊢ C[⊥] ⇒ ⊥ := 
     match C with 
     | .empty => implSelf
     | .left χ C' => 
-      let l₁ : Γ ⊢ C'[⊥] ⇒ ⊥ := @propagationBottom C' (by cases wfC <;> assumption)
+      let l₁ : Γ ⊢ C'[⊥] ⇒ ⊥ := @propagationBottom C' 
       let l₂ : Γ ⊢ (C'.left χ) [⊥] ⇒ χ ; ⊥ := framingRight l₁
       let l₃ : Γ ⊢ χ ; ⊥ ⇒ ⊥ := propagationBottomLeft 
       syllogism 
           l₂ l₃
     | .right χ C' => 
-      let l₁ : Γ ⊢ C'[⊥] ⇒ ⊥ := @propagationBottom C' (by cases wfC <;> assumption)
+      let l₁ : Γ ⊢ C'[⊥] ⇒ ⊥ := @propagationBottom C' 
       let l₂ : Γ ⊢ (C'.right χ)[⊥] ⇒ ⊥ ; χ := framingLeft l₁
       let l₃ : Γ ⊢ ⊥ ; χ ⇒ ⊥ := propagationBottomRight 
       syllogism 

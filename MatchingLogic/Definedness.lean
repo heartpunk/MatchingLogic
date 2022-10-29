@@ -122,7 +122,7 @@ section
   variable [HasDefinedness Γ] 
 
   def definedness' {x : EVar} : Γ ⊢ ⌈.evar x⌉ := 
-    let l₁ : Γ ⊢ ∀∀ x ⌈.evar x⌉ := premise (by autowf) HasDefinedness.hasDefinedness  
+    let l₁ : Γ ⊢ ∀∀ x ⌈.evar x⌉ := premise (by autopos) HasDefinedness.hasDefinedness  
     let l₂ : Γ ⊢ ∀∀ x ⌈.evar x⌉ ⇒ ⌈.evar x⌉.substEvar x (.evar x) := @univQuan _ _ (⌈.evar x⌉) x x (Pattern.substitutable_evar_same _ _)
     let l₃ : Γ ⊢ ∀∀ x ⌈.evar x⌉ ⇒ ⌈.evar x⌉ := by rw [Pattern.subst_var_var_eq_self_evar] at l₂ ; exact l₂
     modusPonens l₁ l₃ 

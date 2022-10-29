@@ -6,7 +6,7 @@ Authors: Horațiu Cheval
 
 import MatchingLogic.Pattern 
 import MatchingLogic.Substitution
-import MatchingLogic.WellFormed
+import MatchingLogic.Positivity
 
 set_option autoImplicit false 
 
@@ -187,15 +187,15 @@ theorem subst_var_var_eq_self_evar {C : AppContext 𝕊} {x : EVar} : C[x ⇐ᵉ
   induction C with 
   | _ => simp [*]
 
-section ContextWellFormedness
+section ContextPositivity
 
-  inductive WellFormed : AppContext 𝕊 → Prop where 
-  | empty : WellFormed empty 
-  | left (φ : Pattern 𝕊) (C) : φ.WellFormed → WellFormed C → WellFormed (left φ C)
-  | right (φ : Pattern 𝕊) (C) : φ.WellFormed → WellFormed C → WellFormed (right φ C)
+  inductive Positive : AppContext 𝕊 → Prop where 
+  | empty : Positive empty 
+  | left (φ : Pattern 𝕊) (C) : φ.Positive → Positive C → Positive (left φ C)
+  | right (φ : Pattern 𝕊) (C) : φ.Positive → Positive C → Positive (right φ C)
 
   theorem wf_insert {C : AppContext 𝕊} {φ} :
-    C.WellFormed → φ.WellFormed → C[φ].WellFormed := by 
+    C.Positive → φ.Positive → C[φ].Positive := by 
     intros wfC wfφ 
     induction C with 
     | empty => simp [*]
@@ -204,7 +204,7 @@ section ContextWellFormedness
       specialize ih (by assumption)      
       constructor <;> assumption
 
-end ContextWellFormedness
+end ContextPositivity
 
 macro_rules 
-| `(tactic| autowf) => `(tactic| (try apply AppContext.wf_insert <;> autowf) ; done)
+| `(tactic| autopos) => `(tactic| (try apply AppContext.wf_insert <;> autopos) ; done)
