@@ -459,7 +459,7 @@ section TheoremsAndRules
       let l₁ : Γ ⊢ φ ⇒ φ := (implSelf) 
       existGen not_fv l₁
 
-    def pushExistInConj (not_fv : ¬ψ.isFreeEvar x): Γ ⊢ ∃∃ x (φ ⋀ ψ) ⇒ ∃∃ x φ ⋀ ψ :=
+    def pushExistInConj (not_fv : ¬ψ.isFreeEvar x) : Γ ⊢ ∃∃ x (φ ⋀ ψ) ⇒ ∃∃ x φ ⋀ ψ :=
       let l₁ : Γ ⊢ φ ⇒ ∃∃ x φ := implExistSelf
       let l₂ : Γ ⊢ φ ⋀ ψ ⇒ ∃∃ x φ ⋀ ψ := (conjIntroHypConcLeft) l₁ 
       existGen (by simp [*] at *) l₂
