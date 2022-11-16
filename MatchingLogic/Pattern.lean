@@ -40,7 +40,7 @@ section NotationsAndAbbreviations
   notation "⊥" => bottom 
 
   /-- Notation for `Pattern.implication` -/
-  infixr:60 " ⇒ " => implication
+  infixr:60 (priority := high) " ⇒ " => implication
 
   /-- Notation for `Pattern.application` -/
   infixl:80 " ⬝ " => application
@@ -329,4 +329,3 @@ section Variables
   | _ => 0
 
 end Variables
-

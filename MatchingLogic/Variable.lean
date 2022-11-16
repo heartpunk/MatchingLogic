@@ -15,8 +15,6 @@ def getFresh : List ℕ → ℕ
 | [] => 0 
 | x :: xs => (max x (getFresh xs)) + 1 
 
-example (a b : ℕ) : a ≤ b → a < b + 1 := by ls
-
 theorem lt_get_fresh {xs : List ℕ} {x : ℕ} (h : x ∈ xs) : x < getFresh xs := by 
   induction xs with 
   | nil => simp at h 
