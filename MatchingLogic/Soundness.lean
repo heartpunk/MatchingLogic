@@ -422,7 +422,7 @@ section
     rw [interpret_impl] at h₀ 
     rw [nfv_same_eval] at hExists
     exact h₀ hExists 
-    sorry 
+    ls 
 
   set_option Pattern.pp_interpret_hiding false in 
   theorem union_of_app_left {m m₁ m₂ : M} {x : EVar} : ((φ.interpret I e m₁) ∧ (∃ a, ψ.interpret I { evalEvar := Function.update e.evalEvar x a, evalSvar := e.evalSvar } m₂) ∧ (Interpretation.evalApp I m₁ m₂ m)) ↔ 
@@ -599,7 +599,22 @@ section
       have qq := ih hRightLeft 
       exact And.intro hLeft $ And.intro qq hRightRight 
     case right χ C₁ ih => 
-      sorry 
+      dsimp at h 
+      dsimp at * 
+      cases h with | intro ha hExistsb => 
+      skip 
+      use ha 
+      cases hExistsb with | intro hb hExistsBody => 
+      use hb 
+      skip 
+      cases hExistsBody with | intro hLeft hRightBody => 
+      skip 
+      have qq := ih hLeft 
+      exact And.intro qq hRightBody 
+      
+      
+
+
 
   theorem equiv_formulas_implies_equiv_context_of_formulas {C : AppContext 𝕊} : (Γ ⊧ (φ ⇔ ψ)) → (Γ ⊧ (C[φ] ⇔ C[ψ])) := by 
     sorry 
@@ -705,6 +720,36 @@ section
     rw [sfi_same_eval sfi] at * 
     exact h₀ 
 
+-- ML.Proof.prefixpoint : {𝕊 : Type} →
+  -- {Γ : Premises 𝕊} →
+  --   {φ : Pattern 𝕊} →
+  --     {X : SVar} →
+  --       Pattern.WellFormed (μ X φ) → Pattern.substitutableForSvarIn X (μ X φ) φ = true → Γ ⊢ φ[X ⇐ˢ μ X φ] ⇒ μ X φ
+  set_option Pattern.pp_interpret_hiding false in
+  @[simp]
+  theorem subf_of_mu {X : SVar} { m : M } : φ[X ⇐ˢ μ X φ].interpret I e m ↔ φ.interpret I ({evalEvar := e.evalEvar, evalSvar := Function.update e.evalSvar X ((μ X φ).interpret I e)}) m := by 
+    apply Iff.intro <;> intros h 
+    . dsimp at * 
+      sorry 
+    . dsimp at * 
+      sorry 
+
+  set_option Pattern.pp_interpret_hiding false in
+  @[simp]
+  theorem equiv_of_mu {X : SVar} {m : M} : (φ[X ⇐ˢ μ X φ]).interpret I e m ↔ lfp (fun A => ∥φ//{ evalEvar := e.evalEvar, evalSvar := Function.update e.evalSvar X A }, I∥) m := by 
+    apply Iff.intro <;> intros h 
+    . sorry 
+    . dsimp at * 
+      sorry  
+
+  set_option Pattern.pp_interpret_hiding false in
+  theorem prefixpoint_sound {X : SVar} (wf : (μ X φ).WellFormed) (sfi : Pattern.substitutableForSvarIn X (μ X φ) φ) 
+    : Γ ⊧ φ[X ⇐ˢ μ X φ] ⇒ μ X φ := by 
+    intros M inst I hΓ e m h 
+    dsimp at * 
+    rw [equiv_of_mu] at h 
+    exact h 
+
   theorem Proof.soundness {φ : Pattern 𝕊} : Γ ⊢ φ → Γ ⊧ φ 
   | premise _ prf => premise_sound prf 
   | tautology taut _ => tautology_sound taut
@@ -722,7 +767,7 @@ section
   | framingLeft wf prf => framing_left_sound prf.soundness    
   | framingRight wf prf => framing_right_sound prf.soundness 
   | substitution wf sfi prf => substitution_sound sfi prf.soundness 
-  | prefixpoint wf sfi => sorry 
+  | prefixpoint wf sfi => prefixpoint_sound wf sfi  
   | knasterTarski wf sfi prf => sorry 
 
 end 
