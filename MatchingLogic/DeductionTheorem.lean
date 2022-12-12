@@ -158,6 +158,8 @@ match prf with
     exact Pattern.subst_not_free_svar ⌊ψ⌋ X χ₂ (this X)
   let l₄ := this ▸ l₃
   l₄
+  termination_by _ _ prf _ => prf.size
+  decreasing_by sorry 
 
 
 #print axioms Proof.deductionTheorem

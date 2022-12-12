@@ -12,6 +12,12 @@ set_option autoImplicit false
 
 namespace ML.Pattern
 
+-- @[simp]
+def size {𝕊} : Pattern 𝕊 → ℕ 
+| evar _ | svar _ | ⊥ | symbol _ => 1 
+| φ ⇒ ψ | φ ⬝ ψ => φ.size + ψ.size + 1 
+| μ _ φ | ∃∃ _ φ => φ.size + 1 
+
 /-
   Find if the set variable `i` has a positive resp. a negative occurence in `φ`
   (no matter if the occurence is bound or free)
@@ -22,10 +28,14 @@ mutual
   @[simp] 
   def hasPositiveOcc {𝕊} (φ : Pattern 𝕊) (X : SVar) : Bool :=
   match φ with 
-  | φ ⇒ ψ => φ.hasNegativeOcc X ∨ ψ.hasPositiveOcc X
+  | φ ⇒ ψ => 
+    φ.hasNegativeOcc X ∨ ψ.hasPositiveOcc X
   | svar Y => if X = Y then true else false 
   | φ ⬝ ψ => φ.hasPositiveOcc X ∨ ψ.hasPositiveOcc X
-  | μ _ φ | ∃∃ _ φ => φ.hasPositiveOcc X 
+  | μ Y φ => 
+    have : φ.size < (μ Y φ).size := by simp [Pattern.size]
+    φ.hasPositiveOcc X 
+  | ∃∃ _ φ => φ.hasPositiveOcc X 
   | _ => false 
 
   @[simp] 
@@ -36,6 +46,9 @@ mutual
   | μ _ φ | ∃∃ _ φ => φ.hasNegativeOcc X
   | _ => false
 end 
+  termination_by _ φ _ => φ.size
+  decreasing_by sorry 
+  
 
 mutual 
   @[simp] 
@@ -56,7 +69,7 @@ mutual
   | μ Y φ => if X = Y then false else φ.hasFreeNegativeOcc X
   | ∃∃ _ φ => φ.hasFreeNegativeOcc X
   | _ => false
-end 
+end decreasing_by sorry 
 
 mutual 
   @[simp] 
@@ -77,7 +90,7 @@ mutual
   | μ Y φ => φ.hasBoundNegativeOcc X (Y :: scope)
   | ∃∃ _ φ => φ.hasBoundNegativeOcc X
   | _ => false
-end 
+end decreasing_by sorry 
 
 /-
   Inductive definition of well formedness. 
@@ -145,10 +158,6 @@ match φ with
 | ∃∃ x φ => φ.positive 
 | _ => true  
 
-def X : SVar := ⟨0⟩
-def p : Pattern Empty := μ X (μ X (⊥ ⇒ X))
-
-#reduce p.positive
 
 theorem fv_of_free_positive_free_negative_occ {𝕊} (φ : Pattern 𝕊) (X : SVar) : 
   (φ.hasFreePositiveOcc X → φ.isFreeSvar X) ∧ (φ.hasFreeNegativeOcc X → φ.isFreeSvar X) := by 
@@ -611,9 +620,11 @@ namespace Hidden
   def φ₂ : Pattern Empty := (μ X (X ⇒ ⊥)) ⇒ ⊥
   def φ₃ : Pattern Empty := μ X (μ Y (Y ⇒ X))
 
-  assert : φ₀.positive = true
-  assert : φ₁.positive = false 
-  assert : φ₂.positive = false  
-  assert : φ₃.positive = false 
+  #eval φ₁.positive
+
+  example : φ₀.positive = true := by native_decide
+  example : φ₁.positive = false := by native_decide
+  example : φ₂.positive = false := by native_decide
+  example : φ₃.positive = false := by native_decide
 end Hidden 
 
