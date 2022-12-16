@@ -1,5 +1,6 @@
 /build
 /lean_packages
+/lake-packages
 /MatchingLogic/AbstractPattern.lean 
 /MatchingLogic/AbstractProof.lean
 /MatchingLogic/GenericPattern.lean 
