@@ -93,6 +93,12 @@ def entails (Γ : Premises 𝕊) (φ : Pattern 𝕊) : Prop :=
 
 def substEVarValuation { M : Type } (eval : Valuation M) (x : EVar) (a : M) (arg : EVar) := if arg == x then a else eval.evalEvar arg 
 
+@[simp]
+def 𝔽 {M : Type} {I : Interpretation 𝕊 M} (eval : Valuation M) (X : SVar) (φ : Pattern 𝕊) (B : Set M) := 
+  (μ X φ).interpret I ({evalEvar := eval.evalEvar , evalSvar := Function.update eval.evalSvar X B })  
+
+
+  
 infix:(arrow_precedence + 1) " ⊧ " => entails 
 
 attribute [simp] or_def_imp_neg in
@@ -157,6 +163,19 @@ section
       assumption 
     . simp at * 
       assumption        
+
+  set_option Pattern.pp_interpret_hiding false in 
+  @[simp]
+  theorem equivalence_for_F { X : SVar } { m : M } {B : Set M} : 
+  Pattern.interpret I { evalEvar := e.evalEvar, evalSvar := Function.update e.evalSvar X ((μ X φ).interpret I e) } φ m 
+    ↔ @𝔽 𝕊 M I e X φ ((μ X φ).interpret I e) m := by 
+    apply Iff.intro <;> intros h 
+    . dsimp at * 
+      ls 
+    . dsimp at * 
+      ls  
+
+    
 
   theorem weakening_disj_sound : Γ ⊧ φ ⇒ φ ⋁ ψ := by 
     intros _ _ _ _ _ _ _
@@ -612,7 +631,6 @@ section
       have qq := ih hLeft 
       exact And.intro qq hRightBody 
       
-      
 
 
 
@@ -710,7 +728,8 @@ section
   theorem sfi_same_eval {X : SVar} (sfi : ψ.substitutableForSvarIn X φ) {m : M} : 
     Pattern.interpret I e φ m ↔ Pattern.interpret I e (φ[X ⇐ˢ ψ]) m := by 
     apply Iff.intro <;> intros h 
-    . sorry 
+    . dsimp at * 
+      sorry  
     . sorry 
 
   set_option Pattern.pp_interpret_hiding false in
@@ -734,21 +753,57 @@ section
     . dsimp at * 
       sorry 
 
-  set_option Pattern.pp_interpret_hiding false in
+  
+  set_option Pattern.pp_interpret_hiding false in 
   @[simp]
-  theorem equiv_of_mu {X : SVar} {m : M} : (φ[X ⇐ˢ μ X φ]).interpret I e m ↔ lfp (fun A => ∥φ//{ evalEvar := e.evalEvar, evalSvar := Function.update e.evalSvar X A }, I∥) m := by 
+  theorem equiv_of_Subf_with_evaluation {X : SVar} {δ : Pattern 𝕊} {m : M} : 
+    (φ[X ⇐ˢ δ]).interpret I e m 
+    ↔ φ.interpret I ({evalEvar := e.evalEvar, evalSvar := Function.update e.evalSvar X (δ.interpret I e)}) m := by 
+    sorry 
+
+  set_option Pattern.pp_interpret_hiding false in 
+  @[simp]
+  theorem F_of_mu_evaluation_is_evaluation_of_mu {X : SVar} : ∀ m : M, @𝔽 𝕊 M I e X φ ((μ X φ).interpret I e) m ↔ (μ X φ).interpret I e m := by 
+    intros m 
     apply Iff.intro <;> intros h 
-    . sorry 
-    . dsimp at * 
-      sorry  
+    . simp [*] at h 
+      simp [*] at * 
+    . simp [*] at * 
+      exact h 
+
+  -- set_option Pattern.pp_interpret_hiding false in
+  -- @[simp]
+  -- theorem equiv_of_mu {X : SVar} {m : M} : (φ[X ⇐ˢ μ X φ]).interpret I e m ↔ lfp (fun A => ∥φ//{ evalEvar := e.evalEvar, evalSvar := Function.update e.evalSvar X A }, I∥) m := by 
+  --   apply Iff.intro <;> intros h 
+  --   . sorry 
+  --   . dsimp at * 
+  --     sorry  
 
   set_option Pattern.pp_interpret_hiding false in
   theorem prefixpoint_sound {X : SVar} (wf : (μ X φ).WellFormed) (sfi : Pattern.substitutableForSvarIn X (μ X φ) φ) 
     : Γ ⊧ φ[X ⇐ˢ μ X φ] ⇒ μ X φ := by 
     intros M inst I hΓ e m h 
+    rw [equiv_of_Subf_with_evaluation] at h 
+    have hF : @𝔽 𝕊 M I e X φ ((μ X φ).interpret I e) m := by 
+      simp [*] at h 
+      dsimp at * 
+    rw [F_of_mu_evaluation_is_evaluation_of_mu] at hF 
+    exact hF 
+    
+
+
+  set_option Pattern.pp_interpret_hiding false in 
+  theorem knasterTarski_sound {X : SVar} (wf : (μ X φ).WellFormed) (sfi : Pattern.substitutableForSvarIn X ψ φ)
+    : Γ ⊧ φ[X ⇐ˢ ψ] ⇒ ψ → Γ ⊧ μ X φ ⇒ ψ := by 
+    intros h₀ M inst I hΓ e m h
+    specialize h₀ hΓ e m 
     dsimp at * 
-    rw [equiv_of_mu] at h 
-    exact h 
+    simp [subf_of_mu] at h
+    have hₜ := @subf_of_mu 𝕊 M φ I e X m   
+
+
+
+      
 
   theorem Proof.soundness {φ : Pattern 𝕊} : Γ ⊢ φ → Γ ⊧ φ 
   | premise _ prf => premise_sound prf 
@@ -768,6 +823,6 @@ section
   | framingRight wf prf => framing_right_sound prf.soundness 
   | substitution wf sfi prf => substitution_sound sfi prf.soundness 
   | prefixpoint wf sfi => prefixpoint_sound wf sfi  
-  | knasterTarski wf sfi prf => sorry 
+  | knasterTarski wf sfi prf => knasterTarski_sound wf sfi prf.soundness 
 
 end 
