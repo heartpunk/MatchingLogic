@@ -20,15 +20,9 @@ structure Valuation (M : Type) where
   
 variable {𝕊 : Type} {M : Type}
 
-def lfp { M : Type } : (Set M → Set M) → Set M := sorry 
 def raiseFunction { M : Type } (f : M → M → Set M) : Set M → Set M → Set M := 
   fun A B m => ∃ a ∈ A, ∃ b ∈ B, f a b m
 
-@[simp]
-theorem lfp_fixed { M : Type } { f : Set M → Set M } : (f $ lfp f) = lfp f := by sorry 
-
-@[simp]
-theorem lfp_min { M : Type } { f : Set M → Set M } : ∀ B : Set M, B = f B → lfp f ⊆ f B  := by sorry 
 
 @[simp]
 def Pattern.interpret (I : Interpretation 𝕊 M) (eval : Valuation M) (φ : Pattern 𝕊) : Set M :=
@@ -405,17 +399,6 @@ section
     intro h 
     intros _ _ _ morphism m 
     exact morphism φ h m
-     
-  -- set_option Pattern.pp_interpret_hiding false in 
-  -- example (e₁ e₂ : Valuation M) : (∀ x : EVar, Pattern.isFreeEvar φ x → e₁.evalEvar x = e₂.evalEvar x) → φ.interpret I e₁ = φ.interpret I e₂ := by 
-  --   intros h 
-  --   induction φ with 
-  --   | existential x φ' ih => 
-  --     dsimp
-  --     ext m
-  --     simp at h
-  --     have : ∀ a, Function.update e₁.evalEvar a = Function.update e₂.evalEvar a := sorry 
-  --     rw [this]
   
   theorem existence_sound {x : EVar} : Γ ⊧ ∃∃ x (Pattern.evar x) := by 
     intro _ _ _ _ _ h 
@@ -578,22 +561,6 @@ section
       rw [dn] at h 
       ls
 
-  @[simp]
-  theorem set_transitivity {α : Type} {x y : α} {M : Set α} : M x → Set.singleton x y → M y := by 
-    intros h₀ h₁ 
-    sorry 
-
-  theorem null_intersection_of_compl {α : Type} {x : α} {M : Set α} (h : M x) 
-    : ∀ y : α, ({x} y ∧ ¬(M y)) ↔ False := by 
-    intro y
-    apply Iff.intro <;> intros h'  
-    . cases h' with | intro hLeft' hRight' =>
-      have hP : M y := by 
-        have hₗ : M y := by 
-          exact @set_transitivity α x y M h hLeft'  
-        exact hₗ 
-      exact hRight' hP 
-    . exact False.elim h' 
 
   set_option Pattern.pp_interpret_hiding false in 
   theorem impl_formulas_implies_impl_formulas_right_appl {χ : Pattern 𝕊} {m : M} : (φ ⇒ ψ).interpret I e m → ((φ ; χ) ⇒ (ψ ; χ)).interpret I e m := by 
@@ -607,9 +574,8 @@ section
     cases h₀body with | intro h₀b hbody => 
     use h₀b 
     cases hbody with | intro hLeft hRight =>
-    have hImp : Pattern.interpret I e ψ h₀a := by   
-      
-      sorry 
+    have hImp : Pattern.interpret I e ψ h₀a := by    
+      ls 
     exact { left := hImp, right := hRight }
 
   set_option Pattern.pp_interpret_hiding false in 
@@ -682,19 +648,7 @@ section
     let hpnp : p ∨ ¬p := Classical.em p
     cases hpnp 
     case inl h' => 
-      dsimp at h' 
-      -- have dnip : (Pattern.interpret I e φ) (e.evalEvar x) ↔ ¬Pattern.interpret I e (∼φ) (e.evalEvar x) := by 
-      --   apply Iff.intro <;> intros hlcl 
-      --   . exact dni h'
-      --   . exact dne hlcl 
-      -- have hApplied : (Pattern.interpret I e (Pattern.evar x) (e.evalEvar x) ∧ ¬Pattern.interpret I e φ (e.evalEvar x)) ↔ False 
-      --   := @null_intersection_of_compl M (e.evalEvar x) (Pattern.interpret I e (φ)) h' (e.evalEvar x)
-      -- have hApplied₀ : (Pattern.interpret I e (Pattern.evar x) (e.evalEvar x) ∧ Pattern.interpret I e (∼φ) (e.evalEvar x)) ↔ False := 
-      --   by exact hApplied 
-      -- have hApplied₁ : Pattern.interpret I e ((Pattern.evar x) ⋀ (∼φ)) (e.evalEvar x) ↔ False := by 
-      --   apply Iff.intro <;> intros hlcl 
-      --   . sorry 
-      --   . dsimp at *    
+      dsimp at h'    
       have hLocal : Γ ⊧ (Pattern.evar x ⋀ ∼φ) ⇔ ⊥ := by 
         intros M' inst' I' hΓ' e' m' hLocal₀ 
         simp [*] at hLocal₀ 
@@ -733,7 +687,7 @@ section
     --     simp_rw [interpret_impl] at hG 
 
 
-    --   . sorry 
+    --   .  
     --   -- rw [interpret_app] at hL 
     --   -- have ht : Pattern.interpret I e (Pattern.evar x ⋀ ∼φ) m := by ls 
     --   -- rw [interpret_conj] at ht 
@@ -742,7 +696,7 @@ section
     --   -- exact htR h' 
     -- case inr h' =>
     --   dsimp at h' 
-    --   have ht : Pattern.interpret I e (Pattern.evar x ⋀ φ) m := by sorry 
+    --   have ht : Pattern.interpret I e (Pattern.evar x ⋀ φ) m := by  
     --   rw [interpret_conj] at ht 
     --   cases ht with | intro _ htR =>
     --   exact h' htR 
