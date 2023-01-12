@@ -429,10 +429,10 @@ section TheoremsAndRules
       unfold_tautology!
       exact by_contradiction
 
-
+    -- Why doesn't `unfold_tautology` work anymore???
     def equivSelf : Γ ⊢ φ ⇔ φ := tautology <| by 
-      unfold_tautology!
-      exact Iff.rfl
+      intros _ _ _ _ _
+      simp_rw [Morphism.morphism_equiv]
 
     def topImplSelfImplSelf : Γ ⊢ (⊤ ⇒ φ) ⇒ φ := tautology <| by 
       unfold_tautology!

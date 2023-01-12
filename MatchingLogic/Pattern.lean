@@ -52,31 +52,31 @@ section NotationsAndAbbreviations
   notation "μ " => mu
 
   /-- Negation of a pattern. -/
-  def negation := φ ⇒ ⊥
+  @[match_pattern] def negation := φ ⇒ ⊥
   prefix:70 "∼" => negation 
 
   /-- Disjunction of two patterns. -/
-  def disjunction := ∼φ ⇒ ψ 
+  @[match_pattern] def disjunction := ∼φ ⇒ ψ 
   /-- Notation for `Pattern.disjunction -/
   infixl:65 " ⋁ " => disjunction
 
   /-- Conjunction of two patterns. -/
-  def conjunction := ∼(∼φ ⋁ ∼ψ)
+  @[match_pattern] def conjunction := ∼(∼φ ⋁ ∼ψ)
   /-- Notation for `Pattern.conjunction` -/
   infixl:65 " ⋀ " => conjunction
 
   /-- The canonical "true" pattern, defined as the negation of `⊥`. -/
-  def top : Pattern 𝕊 := ∼⊥
+  @[match_pattern] def top : Pattern 𝕊 := ∼⊥
   /-- Notation for `Pattern.top` -/
   notation "⊤" => top 
 
   /-- The equivalence (or bidirectional implication) of two patterns. -/
-  def equivalence := (φ ⇒ ψ) ⋀ (ψ ⇒ φ)
+  @[match_pattern] def equivalence := (φ ⇒ ψ) ⋀ (ψ ⇒ φ)
   /-- Notation for `Pattern.equivalence` -/
   infix:50 " ⇔ " => equivalence
 
   /-- Universal quantification over a pattern. -/
-  def universal (x : EVar) (φ : Pattern 𝕊) := ∼(∃∃ x (∼φ))
+  @[match_pattern] def universal (x : EVar) (φ : Pattern 𝕊) := ∼(∃∃ x (∼φ))
   /-- Notation for `Pattern.universal` -/
   notation "∀∀ " => universal
 
