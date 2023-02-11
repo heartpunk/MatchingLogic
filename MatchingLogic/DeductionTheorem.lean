@@ -159,7 +159,7 @@ match prf with
   let l₄ := this ▸ l₃
   l₄
   termination_by _ _ prf _ => prf.size
-  decreasing_by sorry 
+
 
 
 #print axioms Proof.deductionTheorem

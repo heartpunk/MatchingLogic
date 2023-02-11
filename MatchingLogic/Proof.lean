@@ -68,7 +68,7 @@ prefix:max "ᴹ" => Proof.modusPonens
 
 namespace Proof 
 
--- @[simp]
+@[simp]
 def size {𝕊} {Γ : Premises 𝕊} {φ : Pattern 𝕊} : Proof Γ φ → ℕ 
 | premise _ _ => 1 
 | tautology h  => 1

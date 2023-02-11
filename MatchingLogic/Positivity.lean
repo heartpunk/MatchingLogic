@@ -12,11 +12,7 @@ set_option autoImplicit false
 
 namespace ML.Pattern
 
--- @[simp]
-def size {𝕊} : Pattern 𝕊 → ℕ 
-| evar _ | svar _ | ⊥ | symbol _ => 1 
-| φ ⇒ ψ | φ ⬝ ψ => φ.size + ψ.size + 1 
-| μ _ φ | ∃∃ _ φ => φ.size + 1 
+
 
 /-
   Find if the set variable `i` has a positive resp. a negative occurence in `φ`
@@ -29,6 +25,8 @@ mutual
   def hasPositiveOcc {𝕊} (φ : Pattern 𝕊) (X : SVar) : Bool :=
   match φ with 
   | φ ⇒ ψ => 
+    -- have : φ.size < (φ ⇒ ψ).size := sorry 
+    -- have : ψ.size < (φ ⇒ ψ).size := sorry 
     φ.hasNegativeOcc X ∨ ψ.hasPositiveOcc X
   | svar Y => if X = Y then true else false 
   | φ ⬝ ψ => φ.hasPositiveOcc X ∨ ψ.hasPositiveOcc X
@@ -47,7 +45,7 @@ mutual
   | _ => false
 end 
   termination_by _ φ _ => φ.size
-  decreasing_by sorry 
+  -- decreasing_by sorry 
   
 
 mutual 
@@ -69,7 +67,8 @@ mutual
   | μ Y φ => if X = Y then false else φ.hasFreeNegativeOcc X
   | ∃∃ _ φ => φ.hasFreeNegativeOcc X
   | _ => false
-end decreasing_by sorry 
+end termination_by _ φ _ => φ.size
+
 
 mutual 
   @[simp] 
@@ -90,7 +89,8 @@ mutual
   | μ Y φ => φ.hasBoundNegativeOcc X (Y :: scope)
   | ∃∃ _ φ => φ.hasBoundNegativeOcc X
   | _ => false
-end decreasing_by sorry 
+end 
+  termination_by _ φ _ _ => φ.size
 
 /-
   Inductive definition of well formedness. 

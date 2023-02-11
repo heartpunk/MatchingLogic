@@ -329,3 +329,15 @@ section Variables
   | _ => 0
 
 end Variables
+
+
+variable {𝕊 : Type}
+
+@[simp]
+def size {𝕊} : Pattern 𝕊 → ℕ 
+| evar _ | svar _ | ⊥ | symbol _ => 1 
+| φ ⇒ ψ | φ ⬝ ψ => φ.size + ψ.size + 1 
+| μ _ φ | ∃∃ _ φ => φ.size + 1 
+
+-- theorem size_impl_left {φ ψ : Pattern 𝕊} : φ.size < (φ ⇒ ψ).size := by dsimp [size] ; linarith 
+-- theorem size_impl_right {φ ψ : Pattern 𝕊} : ψ.size < (φ ⇒ ψ).size := by dsimp [size] ; linarith 
