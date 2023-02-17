@@ -640,3 +640,17 @@ section TheoremsAndRules
 
 end TheoremsAndRules
 
+
+
+variable {𝕊 : Type} {Γ : Premises 𝕊} {C : AppContext 𝕊} 
+
+def singleton' : Γ ⊢ C[⊥] ⇒ ⊥ := 
+  let x : EVar := ⟨0⟩
+  let l₁ : Γ ⊢ ⊥ ⇒ x ⋀ ⊥ := exFalso 
+  let l₂ : Γ ⊢ ⊥ ⇒ x ⋀ ∼⊥ := exFalso 
+  let l₃ : Γ ⊢ C[⊥] ⇒ C[x ⋀ ⊥] := framing l₁
+  let l₄ : Γ ⊢ C[⊥] ⇒ C[x ⋀ ∼⊥] := framing l₂
+  let l₅ : Γ ⊢ C[⊥] ⇒ C[x ⋀ ⊥] ⋀ C[x ⋀ ∼⊥] := conjIntroRule l₃ l₄
+  let l₆ : Γ ⊢ ∼(C[x ⋀ ⊥] ⋀ C[x ⋀ ∼⊥]) := singleton
+  syllogism l₅ l₆
+  
