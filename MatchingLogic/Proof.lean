@@ -644,7 +644,7 @@ end TheoremsAndRules
 
 variable {𝕊 : Type} {Γ : Premises 𝕊} {C : AppContext 𝕊} 
 
-def singleton' : Γ ⊢ C[⊥] ⇒ ⊥ := 
+def propagationBottom' : Γ ⊢ C[⊥] ⇒ ⊥ := 
   let x : EVar := ⟨0⟩
   let l₁ : Γ ⊢ ⊥ ⇒ x ⋀ ⊥ := exFalso 
   let l₂ : Γ ⊢ ⊥ ⇒ x ⋀ ∼⊥ := exFalso 
