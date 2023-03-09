@@ -29,7 +29,7 @@ inductive Definedness where
 instance : HasDefined Definedness := ⟨Definedness.defined⟩
 
 /-- Notation for `Pattern.symbol HasDefined.defined` -/
-notation "⌈" φ "⌉" => (Pattern.symbol HasDefined.defined) ; φ 
+notation "⌈" φ "⌉" => (Pattern.symbol HasDefined.defined) ⬝ φ 
 
 /--
   The definedness axiom, named simply `definedness`: 
@@ -95,7 +95,7 @@ section PrettyPrinting
     if isApplicationOfDefinedSymbolToPattern first then 
       `(⌈$second⌉)
     else 
-      `($first ; $second)
+      `($first ⬝ $second)
 
 end PrettyPrinting
 
@@ -103,9 +103,6 @@ end PrettyPrinting
 section
   open Proof
   variable {𝕊 : Type} [HasDefined 𝕊] {Γ : Premises 𝕊} {φ ψ χ : Pattern 𝕊} {C : AppContext 𝕊}
-    (wfφ : φ.WellFormed := by autowf)
-    (wfψ : ψ.WellFormed := by autowf)
-    (wfC : C.WellFormed := by autowf)
 
   def equivImplEqual : 
     Γ ⊢ φ ⇔ ψ → 
@@ -125,8 +122,8 @@ section
   variable [HasDefinedness Γ] 
 
   def definedness' {x : EVar} : Γ ⊢ ⌈.evar x⌉ := 
-    let l₁ : Γ ⊢ ∀∀ x ⌈.evar x⌉ := premise (by autowf) HasDefinedness.hasDefinedness  
-    let l₂ : Γ ⊢ ∀∀ x ⌈.evar x⌉ ⇒ ⌈.evar x⌉.substEvar x (.evar x) := @univQuan _ _ (⌈.evar x⌉) x x (by autowf) (Pattern.substitutable_evar_same _ _)
+    let l₁ : Γ ⊢ ∀∀ x ⌈.evar x⌉ := premise (by autopos) HasDefinedness.hasDefinedness  
+    let l₂ : Γ ⊢ ∀∀ x ⌈.evar x⌉ ⇒ ⌈.evar x⌉.substEvar x (.evar x) := @univQuan _ _ (⌈.evar x⌉) x x (Pattern.substitutable_evar_same _ _)
     let l₃ : Γ ⊢ ∀∀ x ⌈.evar x⌉ ⇒ ⌈.evar x⌉ := by rw [Pattern.subst_var_var_eq_self_evar] at l₂ ; exact l₂
     modusPonens l₁ l₃ 
 
@@ -146,7 +143,7 @@ section
     l₈
 
 
-  def auxTauto {δ θ} (wfδ : δ.WellFormed := by autowf) (wfθ : θ.WellFormed := by autowf) : Γ ⊢ δ ⋁ θ ⇒ δ ⋀ ∼θ ⋁ θ := tautology <| by 
+  def auxTauto {δ θ} : Γ ⊢ δ ⋁ θ ⇒ δ ⋀ ∼θ ⋁ θ := tautology <| by 
         intros M _ f _ m 
         simp_rw [Morphism.morphism_impl, Morphism.morphism_disj, Morphism.morphism_conj, Morphism.morphism_neg]
         intros h 
@@ -207,7 +204,6 @@ section
     let x : EVar := EVar.getFresh (φ.evars ++ C.evars)
     have not_fv_φ : ¬φ.isFreeEvar x := And.left <| AppContext.not_in_free_evars_insert (EVar.get_fresh_is_fresh _)
     have not_fv_C : ¬C.isFreeEvar x := And.right <| AppContext.not_in_free_evars_insert (EVar.get_fresh_is_fresh _)
-    have : (C[Pattern.evar x ⋀ φ]).WellFormed := by autowf
     let l₉ : Γ ⊢ C[x ⋀ φ] ⇒ ⌈φ⌉ := (ctxImplDefinedAux1) x
     let l₁₀ : Γ ⊢ ∃∃ x (C[x ⋀ φ]) ⇒ ⌈φ⌉ := existGen (by simp [*] at * ; assumption) l₉ 
     let l₁₁ : Γ ⊢ φ ⇒ (∃∃ x (x)) ⋀ φ := 

@@ -10,9 +10,10 @@ set_option autoImplicit false
 
 namespace ML 
 /--
+  Given a signature `𝕊 : Type`,
   `Pattern 𝕊` is the type of applicative matching μ-logic patterns over a signature `𝕊`.
-  It is defined as an inductive type parametrized by a `Type`.
-  The signature, `𝕊`, can thus be any `Type`, to be understood as the type of the symbols.
+  It is defined as a parametrized inductive type. 
+  The signature `𝕊` can be any type, intended to be read as the "type of symbols".
 -/
 inductive Pattern (𝕊 : Type) where
 | evar : EVar → Pattern 𝕊 
@@ -39,10 +40,10 @@ section NotationsAndAbbreviations
   notation "⊥" => bottom 
 
   /-- Notation for `Pattern.implication` -/
-  infixr:60 " ⇒ " => implication
+  infixr:60 (priority := high) " ⇒ " => implication
 
   /-- Notation for `Pattern.application` -/
-  infixl:80 " ; " => application
+  infixl:80 " ⬝ " => application
 
   /-- Notation for `Pattern.existential -/
   notation "∃∃" => existential
@@ -51,31 +52,31 @@ section NotationsAndAbbreviations
   notation "μ " => mu
 
   /-- Negation of a pattern. -/
-  def negation := φ ⇒ ⊥
+  @[match_pattern] def negation := φ ⇒ ⊥
   prefix:70 "∼" => negation 
 
   /-- Disjunction of two patterns. -/
-  def disjunction := ∼φ ⇒ ψ 
+  @[match_pattern] def disjunction := ∼φ ⇒ ψ 
   /-- Notation for `Pattern.disjunction -/
   infixl:65 " ⋁ " => disjunction
 
   /-- Conjunction of two patterns. -/
-  def conjunction := ∼(∼φ ⋁ ∼ψ)
+  @[match_pattern] def conjunction := ∼(∼φ ⋁ ∼ψ)
   /-- Notation for `Pattern.conjunction` -/
   infixl:65 " ⋀ " => conjunction
 
   /-- The canonical "true" pattern, defined as the negation of `⊥`. -/
-  def top : Pattern 𝕊 := ∼⊥
+  @[match_pattern] def top : Pattern 𝕊 := ∼⊥
   /-- Notation for `Pattern.top` -/
   notation "⊤" => top 
 
   /-- The equivalence (or bidirectional implication) of two patterns. -/
-  def equivalence := (φ ⇒ ψ) ⋀ (ψ ⇒ φ)
+  @[match_pattern] def equivalence := (φ ⇒ ψ) ⋀ (ψ ⇒ φ)
   /-- Notation for `Pattern.equivalence` -/
   infix:50 " ⇔ " => equivalence
 
   /-- Universal quantification over a pattern. -/
-  def universal (x : EVar) (φ : Pattern 𝕊) := ∼(∃∃ x (∼φ))
+  @[match_pattern] def universal (x : EVar) (φ : Pattern 𝕊) := ∼(∃∃ x (∼φ))
   /-- Notation for `Pattern.universal` -/
   notation "∀∀ " => universal
 
@@ -90,21 +91,23 @@ section Variables
 
   variable {𝕊 : Type}
 
+  /-- Returns all the element variables occuring in a pattern, as a list. -/
   @[simp]
   def evars : Pattern 𝕊 → List EVar 
   | evar x => [x]
   | svar _ => []
   | ∃∃ _ φ => φ.evars  
   | μ _ φ => φ.evars 
-  | φ ⇒ ψ | φ ; ψ => φ.evars ++ ψ.evars 
+  | φ ⇒ ψ | φ ⬝ ψ => φ.evars ++ ψ.evars 
   | _ => [] 
 
+  /-- Answers whether an element variable occurs in a pattern. -/
   @[simp]
   def isEvar (φ : Pattern 𝕊) (x : EVar) : Bool := 
   match φ with 
   | evar y => if x = y then true else false 
   | ∃∃ _ φ | μ _ φ => φ.isEvar x 
-  | φ ; ψ | φ ⇒ ψ => φ.isEvar x ∨ ψ.isEvar x
+  | φ ⬝ ψ | φ ⇒ ψ => φ.isEvar x ∨ ψ.isEvar x
   | _ => false 
 
   theorem evar_equiv_def (φ : Pattern 𝕊) (x : EVar) : x ∈ φ.evars ↔ φ.isEvar x := by 
@@ -115,15 +118,17 @@ section Variables
       . simp [*]
     | _ => simp [*] at *
 
+  /-- Returns all element variables occurring free in a pattern, as a list. -/
   @[simp]
   def freeEvars : Pattern 𝕊 → List EVar 
   | evar x => [x]
   | svar _ => []
   | ∃∃ x φ => φ.freeEvars.remove x 
   | μ _ φ => φ.freeEvars 
-  | φ ⇒ ψ | φ ; ψ => φ.freeEvars ++ ψ.freeEvars 
+  | φ ⇒ ψ | φ ⬝ ψ => φ.freeEvars ++ ψ.freeEvars 
   | _ => [] 
 
+  /-- Answers whether an element variable occurs free in a pattern. -/
   @[simp]
   def isFreeEvar (φ : Pattern 𝕊) (x : EVar) : Bool :=
   match φ with 
@@ -131,7 +136,7 @@ section Variables
   | svar _ => false 
   | ∃∃ y φ => if x = y then false else φ.isFreeEvar x 
   | μ _ φ => φ.isFreeEvar x
-  | φ ⇒ ψ | φ ; ψ => φ.isFreeEvar x ∨ ψ.isFreeEvar x 
+  | φ ⇒ ψ | φ ⬝ ψ => φ.isFreeEvar x ∨ ψ.isFreeEvar x 
   | _ => false
 
   theorem free_evar_equiv_def (φ : Pattern 𝕊) (x : EVar) : x ∈ φ.freeEvars ↔ φ.isFreeEvar x := by 
@@ -155,12 +160,6 @@ section Variables
         . simp [List.mem_remove_iff, *] at *
         . simp [List.mem_remove_iff, *] at * ; assumption
     | _ => simp [*] at *
-
-
-
-
-    all_goals simp [*] at * 
-
 
   theorem evar_of_free_evar {φ : Pattern 𝕊} {x : EVar} : φ.isFreeEvar x → φ.isEvar x := by 
     intros h 
@@ -189,7 +188,7 @@ section Variables
     | _ => simp [*] at *
   
   @[simp]
-  theorem free_var_appl (φ ψ : Pattern 𝕊) (x : EVar) : (φ ; ψ).isFreeEvar x ↔ φ.isFreeEvar x ∨ ψ.isFreeEvar x := by simp
+  theorem free_var_appl (φ ψ : Pattern 𝕊) (x : EVar) : (φ ⬝ ψ).isFreeEvar x ↔ φ.isFreeEvar x ∨ ψ.isFreeEvar x := by simp
 
   theorem exists_binds (φ : Pattern 𝕊) (x : EVar) : ¬(∃∃ x φ).isFreeEvar x := by simp
 
@@ -198,7 +197,7 @@ section Variables
   match φ with 
   | ∃∃ y φ => if x = y then true else φ.hasBinderOnEvar x 
   | μ _ φ => φ.hasBinderOnEvar x
-  | φ ; ψ | φ ⇒ ψ => φ.hasBinderOnEvar x ∨ ψ.hasBinderOnEvar x 
+  | φ ⬝ ψ | φ ⇒ ψ => φ.hasBinderOnEvar x ∨ ψ.hasBinderOnEvar x 
   | _ => false 
 
   -- we could also give a recursive definition for this, 
@@ -221,7 +220,7 @@ section Variables
   | evar _ => []
   | svar X => [X]
   | ∃∃ _ φ | μ _ φ => φ.svars  
-  | φ ⇒ ψ | φ ; ψ => φ.svars ++ ψ.svars 
+  | φ ⇒ ψ | φ ⬝ ψ => φ.svars ++ ψ.svars 
   | _ => [] 
 
   @[simp]
@@ -229,7 +228,7 @@ section Variables
   match φ with 
   | svar Y => if X = Y then true else false 
   | ∃∃ _ φ | μ _ φ => φ.isSvar X 
-  | φ ; ψ | φ ⇒ ψ => φ.isSvar X ∨ ψ.isSvar X
+  | φ ⬝ ψ | φ ⇒ ψ => φ.isSvar X ∨ ψ.isSvar X
   | _ => false 
 
 
@@ -240,7 +239,7 @@ section Variables
   | svar X => [X]
   | ∃∃ _ φ => φ.freeSvars 
   | μ X φ => φ.freeSvars.remove X
-  | φ ⇒ ψ | φ ; ψ => φ.freeSvars ++ ψ.freeSvars 
+  | φ ⇒ ψ | φ ⬝ ψ => φ.freeSvars ++ ψ.freeSvars 
   | _ => [] 
 
   @[simp]
@@ -250,7 +249,7 @@ section Variables
   | evar _ => false 
   | μ Y φ => if X = Y then false else φ.isFreeSvar X
   | ∃∃ _ φ => φ.isFreeSvar X
-  | φ ⇒ ψ | φ ; ψ => φ.isFreeSvar X ∨ ψ.isFreeSvar X
+  | φ ⇒ ψ | φ ⬝ ψ => φ.isFreeSvar X ∨ ψ.isFreeSvar X
   | _ => false
 
   @[simp]
@@ -301,7 +300,7 @@ section Variables
   @[simp]
   def muCount : Pattern 𝕊 → ℕ 
   | μ _ φ => φ.muCount + 1
-  | φ ; ψ | φ ⇒ ψ => φ.muCount + ψ.muCount 
+  | φ ⬝ ψ | φ ⇒ ψ => φ.muCount + ψ.muCount 
   | ∃∃ _ φ => φ.muCount 
   | _ => 0
 
@@ -309,7 +308,7 @@ section Variables
   @[simp]
   def existCount : Pattern 𝕊 → ℕ 
   | ∃∃ _ φ => φ.existCount + 1
-  | φ;ψ | φ ⇒ ψ => φ.existCount + ψ.existCount 
+  | φ ⬝ ψ | φ ⇒ ψ => φ.existCount + ψ.existCount 
   | μ _ φ => φ.existCount 
   | _ => 0
   
@@ -317,7 +316,7 @@ section Variables
   @[simp]
   def muDepth : Pattern 𝕊 → ℕ 
   | μ _ φ => φ.muDepth + 1 
-  | φ ; ψ | φ ⇒ ψ => max φ.muDepth ψ.muDepth 
+  | φ ⬝ ψ | φ ⇒ ψ => max φ.muDepth ψ.muDepth 
   | ∃∃ _ φ => φ.muDepth 
   | _ => 0
 
@@ -325,9 +324,20 @@ section Variables
   @[simp]
   def existDepth : Pattern 𝕊 → ℕ 
   | ∃∃ _ φ => φ.existDepth + 1 
-  | φ ; ψ | φ ⇒ ψ => max φ.existDepth ψ.existDepth 
+  | φ ⬝ ψ | φ ⇒ ψ => max φ.existDepth ψ.existDepth 
   | μ _ φ => φ.existDepth 
   | _ => 0
 
 end Variables
 
+
+variable {𝕊 : Type}
+
+@[simp]
+def size {𝕊} : Pattern 𝕊 → ℕ 
+| evar _ | svar _ | ⊥ | symbol _ => 1 
+| φ ⇒ ψ | φ ⬝ ψ => φ.size + ψ.size + 1 
+| μ _ φ | ∃∃ _ φ => φ.size + 1 
+
+-- theorem size_impl_left {φ ψ : Pattern 𝕊} : φ.size < (φ ⇒ ψ).size := by dsimp [size] ; linarith 
+-- theorem size_impl_right {φ ψ : Pattern 𝕊} : ψ.size < (φ ⇒ ψ).size := by dsimp [size] ; linarith 

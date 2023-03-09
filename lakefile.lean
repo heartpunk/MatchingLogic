@@ -1,9 +1,10 @@
 import Lake
+
 open Lake DSL
 
 package MatchingLogic
 
-@[defaultTarget]
+@[default_target]
 lean_lib MatchingLogic
 
 require mathlib from git

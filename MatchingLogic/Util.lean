@@ -10,7 +10,7 @@ set_option autoImplicit false
 
 macro "assert" sig:optDeclSig : command => `(example $sig := by rfl)
 
-macro "ls" : tactic => `(library_search)
+macro "ls" : tactic => `(tactic| library_search)
 
 example (a b c : ℕ) : a < b → b ≤ c → a < c := lt_of_lt_of_le
 
@@ -38,7 +38,7 @@ theorem contraposition {p q : Prop} : p → q ↔ (¬q → ¬p) := by
     | inr h => exact False.elim (hnqnp h hp)
 
 
-macro "arrow_precedence" : prec => `(24) 
+macro "arrow_precedence" : prec => `(prec| 24) 
 
 attribute [simp] not_or
 attribute [simp] Nat.not_lt_zero 

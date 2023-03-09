@@ -43,11 +43,6 @@ section
   open Proof 
   
   variable {Γ : Premises 𝕊} [HasDefinedness Γ] {ψ χ₁ χ₂ c : Pattern 𝕊} 
-    (wf₁ : ψ.WellFormed := by autowf)
-    (wf₂ : χ₁.WellFormed := by autowf)
-    (wf₃ : χ₂.WellFormed := by autowf)
-    (wfc : c.WellFormed := by autowf)
-
   
   def deductionTheoremFramingRightAux1 : Γ ⊢ ⌊ψ⌋ ⇒ χ₁ ⇒ χ₂ → Γ ⊢ χ₁ ⇒ χ₂ ⋁ ⌈∼ψ⌉ := 
     fun l₁ :  Γ ⊢ ⌊ψ⌋ ⇒ χ₁ ⇒ χ₂ => 
@@ -67,38 +62,38 @@ section
     let l₆' : Γ ⊢ χ₁ ⇒ χ₂ ⋁ ⌈∼ψ⌉ := modusPonens l₁' l₅' 
     l₆'
 
-  def deductionTheoremFramingRightAux : Γ ⊢ ⌊ψ⌋ ⇒ χ₁ ⇒ χ₂ → Γ ⊢ ⌊ψ⌋ ⇒ c ; χ₁ ⇒ c ; χ₂ := 
+  def deductionTheoremFramingRightAux : Γ ⊢ ⌊ψ⌋ ⇒ χ₁ ⇒ χ₂ → Γ ⊢ ⌊ψ⌋ ⇒ c ⬝ χ₁ ⇒ c ⬝ χ₂ := 
     fun l₁ :  Γ ⊢ ⌊ψ⌋ ⇒ χ₁ ⇒ χ₂ => 
     let l₂ : Γ ⊢ χ₁ ⇒ χ₂ ⋁ ⌈∼ψ⌉ := (deductionTheoremFramingRightAux1) l₁
     let l₃_aux := (@ctxImplDefined _ _ Γ (∼ψ) (AppContext.left c .CtxDefined)) 
-    let l₃ : Γ ⊢ c ; ⌈∼ψ⌉ ⇒ ⌈∼ψ⌉ := l₃_aux
-    let l₄ : Γ ⊢ c ; χ₁ ⇒ c ; (χ₂ ⋁ ⌈∼ψ⌉) := (framingRight) l₂  
-    let l₅ : Γ ⊢ c ; χ₁ ⇒ c ; χ₂ ⋁ c ; ⌈∼ψ⌉ := (syllogism) l₄ (propagationDisjLeft) 
-    let l₆ : Γ ⊢ c ; χ₂ ⋁ c ; ⌈∼ψ⌉ ⇒ c ; χ₂ ⋁ ⌈∼ψ⌉ := (expansion) l₃ 
-    let l₇ : Γ ⊢ c ; χ₁ ⇒ c ; χ₂ ⋁ ⌈∼ψ⌉ := (syllogism) l₅ l₆  
-    let l₈ : Γ ⊢ ⌊ψ⌋ ⇒ c ; χ₁ ⇒ c ; χ₂ := 
-      let l₁' : Γ ⊢ c ; χ₁ ⇒ ⌈∼ψ⌉ ⋁ c ; χ₂ := (syllogism) l₇ (permutationDisj) 
-      let l₂' : Γ ⊢ c ; χ₁ ⇒ ∼⌈∼ψ⌉ ⇒ c ; χ₂ := l₁'
-      let l₃' : Γ ⊢ ∼⌈∼ψ⌉ ⇒ c ; χ₁ ⇒ c ; χ₂ := (permuteHyps) l₂'
-      let l₄' : Γ ⊢ ⌊ψ⌋ ⇒ c ; χ₁ ⇒ c ; χ₂ := l₃'
+    let l₃ : Γ ⊢ c ⬝ ⌈∼ψ⌉ ⇒ ⌈∼ψ⌉ := l₃_aux
+    let l₄ : Γ ⊢ c ⬝ χ₁ ⇒ c ⬝ (χ₂ ⋁ ⌈∼ψ⌉) := (framingRight) l₂  
+    let l₅ : Γ ⊢ c ⬝ χ₁ ⇒ c ⬝ χ₂ ⋁ c ⬝ ⌈∼ψ⌉ := (syllogism) l₄ (propagationDisjLeft) 
+    let l₆ : Γ ⊢ c ⬝ χ₂ ⋁ c ⬝ ⌈∼ψ⌉ ⇒ c ⬝ χ₂ ⋁ ⌈∼ψ⌉ := (expansion) l₃ 
+    let l₇ : Γ ⊢ c ⬝ χ₁ ⇒ c ⬝ χ₂ ⋁ ⌈∼ψ⌉ := (syllogism) l₅ l₆  
+    let l₈ : Γ ⊢ ⌊ψ⌋ ⇒ c ⬝ χ₁ ⇒ c ⬝ χ₂ := 
+      let l₁' : Γ ⊢ c ⬝ χ₁ ⇒ ⌈∼ψ⌉ ⋁ c ⬝ χ₂ := (syllogism) l₇ (permutationDisj) 
+      let l₂' : Γ ⊢ c ⬝ χ₁ ⇒ ∼⌈∼ψ⌉ ⇒ c ⬝ χ₂ := l₁'
+      let l₃' : Γ ⊢ ∼⌈∼ψ⌉ ⇒ c ⬝ χ₁ ⇒ c ⬝ χ₂ := (permuteHyps) l₂'
+      let l₄' : Γ ⊢ ⌊ψ⌋ ⇒ c ⬝ χ₁ ⇒ c ⬝ χ₂ := l₃'
       l₄'
     l₈
     
 
-  def deductionTheoremFramingLeftAux : Γ ⊢ ⌊ψ⌋ ⇒ χ₁ ⇒ χ₂ → Γ ⊢ ⌊ψ⌋ ⇒ χ₁ ; c ⇒ χ₂ ; c :=
+  def deductionTheoremFramingLeftAux : Γ ⊢ ⌊ψ⌋ ⇒ χ₁ ⇒ χ₂ → Γ ⊢ ⌊ψ⌋ ⇒ χ₁ ⬝ c ⇒ χ₂ ⬝ c :=
     fun l₁ :  Γ ⊢ ⌊ψ⌋ ⇒ χ₁ ⇒ χ₂ => 
     let l₂ : Γ ⊢ χ₁ ⇒ χ₂ ⋁ ⌈∼ψ⌉ := (deductionTheoremFramingRightAux1) l₁
     let l₃_aux := (@ctxImplDefined _ _ Γ (∼ψ) (AppContext.right c .CtxDefined)) 
-    let l₃ : Γ ⊢ ⌈∼ψ⌉ ; c⇒ ⌈∼ψ⌉ := l₃_aux
-    let l₄ : Γ ⊢ χ₁ ; c ⇒ (χ₂ ⋁ ⌈∼ψ⌉) ; c := (framingLeft) l₂  
-    let l₅ : Γ ⊢ χ₁ ; c ⇒ χ₂ ; c ⋁ ⌈∼ψ⌉ ; c := (syllogism) l₄ (propagationDisjRight) 
-    let l₆ : Γ ⊢ χ₂ ; c ⋁ ⌈∼ψ⌉ ; c ⇒ χ₂ ; c ⋁ ⌈∼ψ⌉ := (expansion) l₃ 
-    let l₇ : Γ ⊢ χ₁ ; c ⇒ χ₂ ; c ⋁ ⌈∼ψ⌉ := (syllogism) l₅ l₆  
-    let l₈ : Γ ⊢ ⌊ψ⌋ ⇒ χ₁ ; c ⇒ χ₂ ; c := 
-      let l₁' : Γ ⊢ χ₁ ; c ⇒ ⌈∼ψ⌉ ⋁ χ₂ ; c := (syllogism) l₇ (permutationDisj) 
-      let l₂' : Γ ⊢ χ₁ ; c ⇒ ∼⌈∼ψ⌉ ⇒ χ₂ ; c := l₁'
-      let l₃' : Γ ⊢ ∼⌈∼ψ⌉ ⇒ χ₁ ; c ⇒ χ₂ ; c := (permuteHyps) l₂'
-      let l₄' : Γ ⊢ ⌊ψ⌋ ⇒ χ₁ ; c ⇒ χ₂ ; c := l₃'
+    let l₃ : Γ ⊢ ⌈∼ψ⌉ ⬝ c⇒ ⌈∼ψ⌉ := l₃_aux
+    let l₄ : Γ ⊢ χ₁ ⬝ c ⇒ (χ₂ ⋁ ⌈∼ψ⌉) ⬝ c := (framingLeft) l₂  
+    let l₅ : Γ ⊢ χ₁ ⬝ c ⇒ χ₂ ⬝ c ⋁ ⌈∼ψ⌉ ⬝ c := (syllogism) l₄ (propagationDisjRight) 
+    let l₆ : Γ ⊢ χ₂ ⬝ c ⋁ ⌈∼ψ⌉ ⬝ c ⇒ χ₂ ⬝ c ⋁ ⌈∼ψ⌉ := (expansion) l₃ 
+    let l₇ : Γ ⊢ χ₁ ⬝ c ⇒ χ₂ ⬝ c ⋁ ⌈∼ψ⌉ := (syllogism) l₅ l₆  
+    let l₈ : Γ ⊢ ⌊ψ⌋ ⇒ χ₁ ⬝ c ⇒ χ₂ ⬝ c := 
+      let l₁' : Γ ⊢ χ₁ ⬝ c ⇒ ⌈∼ψ⌉ ⋁ χ₂ ⬝ c := (syllogism) l₇ (permutationDisj) 
+      let l₂' : Γ ⊢ χ₁ ⬝ c ⇒ ∼⌈∼ψ⌉ ⇒ χ₂ ⬝ c := l₁'
+      let l₃' : Γ ⊢ ∼⌈∼ψ⌉ ⇒ χ₁ ⬝ c ⇒ χ₂ ⬝ c := (permuteHyps) l₂'
+      let l₄' : Γ ⊢ ⌊ψ⌋ ⇒ χ₁ ⬝ c ⇒ χ₂ ⬝ c := l₃'
       l₄'
     l₈
 
@@ -107,9 +102,8 @@ end
 
 open Proof in
 noncomputable def Proof.deductionTheorem {Γ : Premises 𝕊} [HasDefinedness Γ] {φ ψ : Pattern 𝕊} 
-  (hψ_mu : ψ.muClosed) (hψ_exist : ψ.existClosed) (wfψ : ψ.WellFormed)  (prf : Γ ∪ {ψ} ⊢ φ) (no_kt : ¬prf.usesKnasterTarski) :
+  (hψ_mu : ψ.muClosed) (hψ_exist : ψ.existClosed) (prf : Γ ∪ {ψ} ⊢ φ) (no_kt : ¬prf.usesKnasterTarski) :
   Γ ⊢ ⌊ψ⌋ ⇒ φ := 
-have wfφ : φ.WellFormed := Proof.wf_of_proof prf
 match prf with 
 | premise wf hmem => 
   if hmem_φ_Γ : φ ∈ Γ then 
@@ -122,52 +116,41 @@ match prf with
       . assumption
     let l : Γ ⊢ ⌊ψ⌋ ⇒ ψ := (totalImpl)
     h_φ_eq_ψ ▸ (totalImpl)
-| tautology h wf => tautology <| by 
+| tautology h => tautology <| by 
     intros M _ f _ m 
     simp_rw [Morphism.morphism_impl] 
     intros _ 
     exact h _ _ 
-| existQuan sfi wf => (extraPremise) (existQuan sfi wf)
+| existQuan sfi => (extraPremise) (existQuan sfi)
 | existence => (extraPremise) existence 
-| singleton wf wf' wf'' => (extraPremise) <| singleton wf wf' wf'' 
-| propagationBottomLeft wf => (extraPremise) <| propagationBottomLeft wf
-| propagationBottomRight wf => (extraPremise) <| propagationBottomRight wf
-| propagationDisjLeft wf wf' wf'' => (extraPremise) <| propagationDisjLeft wf wf' wf''
-| propagationDisjRight wf wf' wf'' => (extraPremise) <| propagationDisjRight wf wf' wf''
-| propagationExistLeft wf wf' not_fv  => (extraPremise) <| propagationExistLeft wf wf' not_fv
-| propagationExistRight wf wf' not_fv => (extraPremise) <| propagationExistRight wf wf' not_fv
+| singleton => (extraPremise) <| singleton  
+| propagationBottomLeft => (extraPremise) <| propagationBottomLeft 
+| propagationBottomRight  => (extraPremise) <| propagationBottomRight 
+| propagationDisjLeft => (extraPremise) <| propagationDisjLeft
+| propagationDisjRight => (extraPremise) <| propagationDisjRight
+| propagationExistLeft not_fv  => (extraPremise) <| propagationExistLeft not_fv
+| propagationExistRight not_fv => (extraPremise) <| propagationExistRight not_fv
 | prefixpoint wf sfi => (extraPremise) <| prefixpoint wf sfi
 | @modusPonens _ _ χ χ' prf₁ prf₂ => 
-  have wf₁ := Proof.wf_of_proof prf₁
-  have wf₂ := Proof.wf_of_proof prf₂
-  let prf₁' := prf₁.deductionTheorem hψ_mu hψ_exist (by autowf) (by simp at no_kt ; simp [no_kt]) 
-  let prf₂' := prf₂.deductionTheorem hψ_mu hψ_exist (by autowf) (by simp at no_kt ; simp [no_kt])
+  let prf₁' := prf₁.deductionTheorem hψ_mu hψ_exist (by simp at no_kt ; simp [no_kt]) 
+  let prf₂' := prf₂.deductionTheorem hψ_mu hψ_exist (by simp at no_kt ; simp [no_kt])
   (modusPonensExtraHyp) prf₁' prf₂'
-| @framingRight _ _ χ₁ χ₂ c wf prf => 
-  have wf := Proof.wf_of_proof prf
-  have wf₁ : χ₁.WellFormed := by (cases wf) ; assumption
-  have wf₂ : χ₂.WellFormed := by (cases wf) ; assumption
-  let l₁ : Γ ⊢ ⌊ψ⌋ ⇒ χ₁ ⇒ χ₂ := prf.deductionTheorem hψ_mu hψ_exist (by autowf) (by simp [*] at * ; assumption)
+| @framingRight _ _ χ₁ χ₂ c prf => 
+  let l₁ : Γ ⊢ ⌊ψ⌋ ⇒ χ₁ ⇒ χ₂ := prf.deductionTheorem hψ_mu hψ_exist (by simp [*] at * ; assumption)
   (deductionTheoremFramingRightAux) l₁
-| @framingLeft _ _ χ₁ χ₂ c wf prf => 
-  have wf := Proof.wf_of_proof prf
-  have wf₁ : χ₁.WellFormed := by (cases wf) ; assumption
-  have wf₂ : χ₂.WellFormed := by (cases wf) ; assumption
-  let l₁ : Γ ⊢ ⌊ψ⌋ ⇒ χ₁ ⇒ χ₂ := prf.deductionTheorem hψ_mu hψ_exist (by autowf) (by simp [*] at * ; assumption)
+| @framingLeft _ _ χ₁ χ₂ c prf => 
+  let l₁ : Γ ⊢ ⌊ψ⌋ ⇒ χ₁ ⇒ χ₂ := prf.deductionTheorem hψ_mu hψ_exist (by simp [*] at * ; assumption)
   (deductionTheoremFramingLeftAux) l₁
 | @existGen _ _ χ₁ χ₂ x not_fv prf => 
-  have wf := Proof.wf_of_proof prf
-  have wf₁ : χ₁.WellFormed := by (cases wf) ; assumption
-  have wf₂ : χ₂.WellFormed := by (cases wf) ; assumption
-  let l₁ : Γ ⊢ ⌊ψ⌋ ⇒ χ₁ ⇒ χ₂ := prf.deductionTheorem hψ_mu hψ_exist (by autowf) (by simp [*] at * ; assumption)
+  let l₁ : Γ ⊢ ⌊ψ⌋ ⇒ χ₁ ⇒ χ₂ := prf.deductionTheorem hψ_mu hψ_exist (by simp [*] at * ; assumption)
   let l₂ : Γ ⊢ χ₁ ⇒ ⌊ψ⌋ ⇒ χ₂ := (permuteHyps) l₁
   let l₃ : Γ ⊢ ∃∃ x χ₁ ⇒ ⌊ψ⌋ ⇒ χ₂ := existGen (by (specialize hψ_exist x) ; simp [*] at *) l₂
   let l₄ := (permuteHyps) l₃
   l₄  
-| knasterTarski _ wf prf => False.elim (by simp at no_kt)
-| @substitution _ _ χ₁ χ₂ X wf sfi prf =>  
-  let l₁ := prf.deductionTheorem hψ_mu hψ_exist (by autowf) (by simp [*] at * ; assumption)
-  let l₂ : Γ ⊢ (⌊ψ⌋ ⇒ χ₁).substSvar X χ₂ := @substitution _ _ _ _ X (by autowf) (by simp [*] at * ; exact Pattern.substitutable_svar_into_closed hψ_mu) l₁
+| knasterTarski _ prf => False.elim (by simp at no_kt)
+| @substitution _ _ χ₁ χ₂ X sfi prf =>  
+  let l₁ := prf.deductionTheorem hψ_mu hψ_exist (by simp [*] at * ; assumption)
+  let l₂ : Γ ⊢ (⌊ψ⌋ ⇒ χ₁).substSvar X χ₂ := @substitution _ _ _ _ X (by simp [*] at * ; exact Pattern.substitutable_svar_into_closed hψ_mu) l₁
   have : (⌊ψ⌋ ⇒ χ₁).substSvar X χ₂ = ⌊ψ⌋.substSvar X χ₂ ⇒ χ₁.substSvar X χ₂ := by rfl
   let l₃ := this ▸ l₂ 
   have : ⌊ψ⌋.substSvar X χ₂ = ⌊ψ⌋ := by
@@ -175,6 +158,8 @@ match prf with
     exact Pattern.subst_not_free_svar ⌊ψ⌋ X χ₂ (this X)
   let l₄ := this ▸ l₃
   l₄
+  termination_by _ _ prf _ => prf.size
+
 
 
 #print axioms Proof.deductionTheorem

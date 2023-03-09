@@ -12,6 +12,8 @@ set_option autoImplicit false
 
 namespace ML.Pattern
 
+
+
 /-
   Find if the set variable `i` has a positive resp. a negative occurence in `φ`
   (no matter if the occurence is bound or free)
@@ -22,20 +24,29 @@ mutual
   @[simp] 
   def hasPositiveOcc {𝕊} (φ : Pattern 𝕊) (X : SVar) : Bool :=
   match φ with 
-  | φ ⇒ ψ => φ.hasNegativeOcc X ∨ ψ.hasPositiveOcc X
+  | φ ⇒ ψ => 
+    -- have : φ.size < (φ ⇒ ψ).size := sorry 
+    -- have : ψ.size < (φ ⇒ ψ).size := sorry 
+    φ.hasNegativeOcc X ∨ ψ.hasPositiveOcc X
   | svar Y => if X = Y then true else false 
-  | φ ; ψ => φ.hasPositiveOcc X ∨ ψ.hasPositiveOcc X
-  | μ _ φ | ∃∃ _ φ => φ.hasPositiveOcc X 
+  | φ ⬝ ψ => φ.hasPositiveOcc X ∨ ψ.hasPositiveOcc X
+  | μ Y φ => 
+    have : φ.size < (μ Y φ).size := by simp [Pattern.size]
+    φ.hasPositiveOcc X 
+  | ∃∃ _ φ => φ.hasPositiveOcc X 
   | _ => false 
 
   @[simp] 
   def hasNegativeOcc {𝕊} (φ : Pattern 𝕊) (X : SVar) : Bool :=
   match φ with 
   | φ ⇒ ψ => φ.hasPositiveOcc X ∨ ψ.hasNegativeOcc X 
-  | φ ; ψ => φ.hasNegativeOcc X ∨ ψ.hasNegativeOcc X
+  | φ ⬝ ψ => φ.hasNegativeOcc X ∨ ψ.hasNegativeOcc X
   | μ _ φ | ∃∃ _ φ => φ.hasNegativeOcc X
   | _ => false
 end 
+  termination_by _ φ _ => φ.size
+  -- decreasing_by sorry 
+  
 
 mutual 
   @[simp] 
@@ -43,7 +54,7 @@ mutual
   match φ with 
   | φ ⇒ ψ => φ.hasFreeNegativeOcc X ∨ ψ.hasFreePositiveOcc X
   | svar Y => if X = Y then true else false 
-  | φ ; ψ => φ.hasFreePositiveOcc X ∨ ψ.hasFreePositiveOcc X
+  | φ ⬝ ψ => φ.hasFreePositiveOcc X ∨ ψ.hasFreePositiveOcc X
   | μ Y φ => if X = Y then false else φ.hasFreePositiveOcc X
   | ∃∃ _ φ => φ.hasFreePositiveOcc X 
   | _ => false 
@@ -52,11 +63,12 @@ mutual
   def hasFreeNegativeOcc {𝕊} (φ : Pattern 𝕊) (X : SVar) : Bool :=
   match φ with 
   | φ ⇒ ψ => φ.hasFreePositiveOcc X ∨ ψ.hasFreeNegativeOcc X 
-  | φ ; ψ => φ.hasFreeNegativeOcc X ∨ ψ.hasFreeNegativeOcc X
+  | φ ⬝ ψ => φ.hasFreeNegativeOcc X ∨ ψ.hasFreeNegativeOcc X
   | μ Y φ => if X = Y then false else φ.hasFreeNegativeOcc X
   | ∃∃ _ φ => φ.hasFreeNegativeOcc X
   | _ => false
-end 
+end termination_by _ φ _ => φ.size
+
 
 mutual 
   @[simp] 
@@ -64,7 +76,7 @@ mutual
   match φ with 
   | φ ⇒ ψ => φ.hasBoundNegativeOcc X scope ∨ ψ.hasBoundPositiveOcc X scope
   | svar Y => if X = Y ∧ X ∈ scope then true else false 
-  | φ ; ψ => φ.hasBoundPositiveOcc X scope ∨ ψ.hasBoundPositiveOcc X scope
+  | φ ⬝ ψ => φ.hasBoundPositiveOcc X scope ∨ ψ.hasBoundPositiveOcc X scope
   | μ Y φ => φ.hasBoundPositiveOcc X (Y :: scope) 
   | ∃∃ _ φ => φ.hasBoundPositiveOcc X scope
   | _ => false 
@@ -73,30 +85,31 @@ mutual
   def hasBoundNegativeOcc {𝕊} (φ : Pattern 𝕊) (X : SVar) (scope : List SVar := []) : Bool :=
   match φ with 
   | φ ⇒ ψ => φ.hasBoundPositiveOcc X scope ∨ ψ.hasBoundNegativeOcc X scope
-  | φ ; ψ => φ.hasBoundNegativeOcc X scope ∨ ψ.hasBoundNegativeOcc X scope
+  | φ ⬝ ψ => φ.hasBoundNegativeOcc X scope ∨ ψ.hasBoundNegativeOcc X scope
   | μ Y φ => φ.hasBoundNegativeOcc X (Y :: scope)
   | ∃∃ _ φ => φ.hasBoundNegativeOcc X
   | _ => false
 end 
+  termination_by _ φ _ _ => φ.size
 
 /-
   Inductive definition of well formedness. 
   A pattern is well formed iff no bound set variable occurs under an odd number of implications.
 -/
-inductive WellFormed {𝕊} : Pattern 𝕊 → Prop where 
-| mu {X} {φ} : WellFormed φ → ¬φ.hasFreeNegativeOcc X → WellFormed (μ X φ) 
-| implication {φ ψ} : WellFormed φ → WellFormed ψ → WellFormed (φ ⇒ ψ) 
-| application {φ ψ} : WellFormed φ → WellFormed ψ → WellFormed (φ ; ψ) 
-| existential {x} {φ} : WellFormed φ → WellFormed (∃∃ x φ) 
-| bottom : WellFormed ⊥
-| svar {i} : WellFormed (svar i) 
-| evar {i} : WellFormed (evar i)
-| symbol {σ} : WellFormed (symbol σ)
+inductive Positive {𝕊} : Pattern 𝕊 → Prop where 
+| mu {X} {φ} : Positive φ → ¬φ.hasFreeNegativeOcc X → Positive (μ X φ) 
+| implication {φ ψ} : Positive φ → Positive ψ → Positive (φ ⇒ ψ) 
+| application {φ ψ} : Positive φ → Positive ψ → Positive (φ ⬝ ψ) 
+| existential {x} {φ} : Positive φ → Positive (∃∃ x φ) 
+| bottom : Positive ⊥
+| svar {i} : Positive (svar i) 
+| evar {i} : Positive (evar i)
+| symbol {σ} : Positive (symbol σ)
 
 -- inductive BoundOcc {𝕊} : SVar → Pattern 𝕊 → Prop where 
 -- | mu {X} {φ} : BoundOcc X (μ X φ)
 
--- example {𝕊} (φ : Pattern 𝕊) (X : SVar) : φ.hasBoundNegativeOcc X → ¬φ.WellFormed := by 
+-- example {𝕊} (φ : Pattern 𝕊) (X : SVar) : φ.hasBoundNegativeOcc X → ¬φ.Positive := by 
 --   intros neg 
 --   induction φ with 
 --   | mu Y φ' ih => 
@@ -112,20 +125,20 @@ inductive WellFormed {𝕊} : Pattern 𝕊 → Prop where
 
 --   done 
 
--- inductive WellFormedFree {𝕊} : Pattern 𝕊 → Prop where 
--- | mu {X} {φ} : WellFormedFree φ → ¬φ.hasFreeNegativeOcc X → WellFormedFree (μ X φ) 
--- | implication {φ ψ} : WellFormedFree φ → WellFormedFree ψ → WellFormedFree (φ ⇒ ψ) 
--- | application {φ ψ} : WellFormedFree φ → WellFormedFree ψ → WellFormedFree (φ ; ψ) 
--- | existential {x} {φ} : WellFormedFree φ → WellFormedFree (∃∃ x φ) 
--- | bottom : WellFormedFree ⊥
--- | svar {i} : WellFormedFree (svar i) 
--- | evar {i} : WellFormedFree (evar i)
--- | symbol {σ} : WellFormedFree (symbol σ)
+-- inductive PositiveFree {𝕊} : Pattern 𝕊 → Prop where 
+-- | mu {X} {φ} : PositiveFree φ → ¬φ.hasFreeNegativeOcc X → PositiveFree (μ X φ) 
+-- | implication {φ ψ} : PositiveFree φ → PositiveFree ψ → PositiveFree (φ ⇒ ψ) 
+-- | application {φ ψ} : PositiveFree φ → PositiveFree ψ → PositiveFree (φ ⬝ ψ) 
+-- | existential {x} {φ} : PositiveFree φ → PositiveFree (∃∃ x φ) 
+-- | bottom : PositiveFree ⊥
+-- | svar {i} : PositiveFree (svar i) 
+-- | evar {i} : PositiveFree (evar i)
+-- | symbol {σ} : PositiveFree (symbol σ)
 
 
 
 
--- example {𝕊} (φ : Pattern 𝕊) : φ.WellFormedFree → φ.WellFormed := by 
+-- example {𝕊} (φ : Pattern 𝕊) : φ.PositiveFree → φ.Positive := by 
 --   intros wf 
 --   induction φ with 
 --   | mu X φ' ih => 
@@ -135,20 +148,16 @@ inductive WellFormed {𝕊} : Pattern 𝕊 → Prop where
 --   done 
 
 /-
-  Compute if a pattern is well formed, as a decision procedure for `WellFormed`
+  Compute if a pattern is well formed, as a decision procedure for `Positive`
 -/
 @[simp]
-def wellFormed {𝕊} (φ : Pattern 𝕊) : Bool := 
+def positive {𝕊} (φ : Pattern 𝕊) : Bool := 
 match φ with 
-| μ X φ => φ.wellFormed ∧ ¬φ.hasFreeNegativeOcc X 
-| φ ; ψ | φ ⇒ ψ => φ.wellFormed ∧ ψ.wellFormed
-| ∃∃ x φ => φ.wellFormed 
+| μ X φ => φ.positive ∧ ¬φ.hasFreeNegativeOcc X 
+| φ ⬝ ψ | φ ⇒ ψ => φ.positive ∧ ψ.positive
+| ∃∃ x φ => φ.positive 
 | _ => true  
 
-def X : SVar := ⟨0⟩
-def p : Pattern Empty := μ X (μ X (⊥ ⇒ X))
-
-#reduce p.wellFormed
 
 theorem fv_of_free_positive_free_negative_occ {𝕊} (φ : Pattern 𝕊) (X : SVar) : 
   (φ.hasFreePositiveOcc X → φ.isFreeSvar X) ∧ (φ.hasFreeNegativeOcc X → φ.isFreeSvar X) := by 
@@ -217,9 +226,9 @@ theorem fv_of_free_positive_free_negative_occ {𝕊} (φ : Pattern 𝕊) (X : SV
     φ.hasFreeNegativeOcc X → φ.isFreeSvar X := (fv_of_free_positive_free_negative_occ _ _).2
 
 /-
-  TODO: Prove the compatibility between `WellFormed` and `wellFormed`.
+  TODO: Prove the compatibility between `Positive` and `positive`.
 -/
-theorem wf_equivalent {𝕊} {φ : Pattern 𝕊} : φ.WellFormed ↔ φ.wellFormed := by 
+theorem wf_equivalent {𝕊} {φ : Pattern 𝕊} : φ.Positive ↔ φ.positive := by 
   apply Iff.intro
   . intros h 
     induction h 
@@ -266,60 +275,60 @@ section
   /--
     Tries to prove the well-formedness of a pattern by brute-force, unintelligent means.
   -/
-  syntax "autowf" : tactic
-  macro_rules | `(tactic| autowf) => `(tactic| (repeat_bounded 300 (constructor <;> try assumption)) ; done)
-  macro_rules | `(tactic| autowf) => `(tactic| assumption)
-  macro_rules | `(tactic| autowf) => `(tactic| (simp_rw [wf_equivalent] at * ; simp [*] at *) ; done)
+  syntax "autopos" : tactic
+  macro_rules | `(tactic| autopos) => `(tactic| (repeat_bounded 300 (constructor <;> try assumption)) ; done)
+  macro_rules | `(tactic| autopos) => `(tactic| assumption)
+  macro_rules | `(tactic| autopos) => `(tactic| (simp_rw [wf_equivalent] at * ; simp [*] at *) ; done)
  
-  syntax "autowfc" : tactic 
-  macro_rules | `(tactic| autowfc) => `(tactic| (apply ML.AppContext.wf_insert <;> autowf) ; done)
+  syntax "autoposc" : tactic 
+  macro_rules | `(tactic| autoposc) => `(tactic| (apply ML.AppContext.wf_insert <;> autopos) ; done)
 
-  @[simp] theorem wf_implication : WellFormed (φ ⇒ ψ) ↔ WellFormed φ ∧ WellFormed ψ := by 
+  @[simp] theorem wf_implication : Positive (φ ⇒ ψ) ↔ Positive φ ∧ Positive ψ := by 
     apply Iff.intro <;> intros h 
     . cases h 
       constructor <;> assumption
-    . cases h <;> autowf
+    . cases h <;> autopos
 
-  @[simp] theorem wf_application : WellFormed (φ ; ψ) ↔ WellFormed φ ∧ WellFormed ψ := by
+  @[simp] theorem wf_application : Positive (φ ⬝ ψ) ↔ Positive φ ∧ Positive ψ := by
     apply Iff.intro <;> intros h 
     . cases h 
       constructor <;> assumption
-    . cases h <;> autowf
+    . cases h <;> autopos
 
-  @[simp] theorem wf_existential : WellFormed (∃∃ x φ) ↔ WellFormed φ := by 
+  @[simp] theorem wf_existential : Positive (∃∃ x φ) ↔ Positive φ := by 
     apply Iff.intro <;> intros h 
     . cases h <;> assumption 
-    . autowf
+    . autopos
 
-  @[simp] theorem wf_symbol {σ : 𝕊} : WellFormed (symbol σ) := by autowf 
+  @[simp] theorem wf_symbol {σ : 𝕊} : Positive (symbol σ) := by autopos 
 
-  @[simp] theorem wf_evar : WellFormed (@evar 𝕊 x) := by autowf
+  @[simp] theorem wf_evar : Positive (@evar 𝕊 x) := by autopos
 
-  @[simp] theorem wf_svar : WellFormed (@svar 𝕊 X) := by autowf
+  @[simp] theorem wf_svar : Positive (@svar 𝕊 X) := by autopos
 
-  @[simp] theorem wf_bottom : WellFormed (⊥ : Pattern 𝕊) := by autowf
+  @[simp] theorem wf_bottom : Positive (⊥ : Pattern 𝕊) := by autopos
   
-  @[simp] theorem wf_negation : WellFormed (∼φ) ↔ WellFormed φ := by 
+  @[simp] theorem wf_negation : Positive (∼φ) ↔ Positive φ := by 
     apply Iff.intro <;> intros h 
     . cases h 
       assumption
-    . autowf
+    . autopos
 
-  @[simp] theorem wf_disjunction : WellFormed (φ ⋁ ψ) ↔ WellFormed φ ∧ WellFormed ψ := by 
+  @[simp] theorem wf_disjunction : Positive (φ ⋁ ψ) ↔ Positive φ ∧ Positive ψ := by 
     apply Iff.intro <;> intros h 
     . cases h 
       rw [wf_negation] at * 
       constructor <;> assumption 
     . cases h 
-      autowf
+      autopos
 
-  @[simp] theorem wf_conjunction : WellFormed (φ ⋀ ψ) ↔ WellFormed φ ∧ WellFormed ψ := by 
+  @[simp] theorem wf_conjunction : Positive (φ ⋀ ψ) ↔ Positive φ ∧ Positive ψ := by 
     apply Iff.intro <;> intros h 
     . cases h 
       rw [wf_disjunction, wf_negation, wf_negation] at * 
       assumption
     . cases h 
-      autowf
+      autopos
 
 
   theorem no_negative_positive_occ_subst_evar (x y : EVar) (X : SVar) : 
@@ -433,7 +442,7 @@ section
     ¬φ.hasFreePositiveOcc X → ¬(φ.substEvar x y).hasFreePositiveOcc X := 
     (no_free_negative_positive_occ_subst_evar _ _ _).2
       
-  theorem wf_subst_evar (x y : EVar) : WellFormed φ → WellFormed (φ.substEvar x y) := by 
+  theorem wf_subst_evar (x y : EVar) : Positive φ → Positive (φ.substEvar x y) := by 
     intros wf 
     induction φ with 
     | evar z => 
@@ -542,8 +551,8 @@ section
           
 
 
-    theorem wf_subst_svar (X : SVar) (ψ : Pattern 𝕊) (sfi : ψ.substitutableForSvarIn X φ) (wfψ : ψ.WellFormed) :
-      WellFormed φ → WellFormed (φ.substSvar X ψ) := by 
+    theorem wf_subst_svar (X : SVar) (ψ : Pattern 𝕊) (sfi : ψ.substitutableForSvarIn X φ) (wfψ : ψ.Positive) :
+      Positive φ → Positive (φ.substSvar X ψ) := by 
       intros h 
       induction φ with 
       | svar Y => 
@@ -595,7 +604,7 @@ section
 
 
     macro_rules
-    | `(tactic| autowf) => `(tactic| simp [*, wf_subst_evar] at * ; done)
+    | `(tactic| autopos) => `(tactic| simp [*, wf_subst_evar] at * ; done)
 
 end 
 
@@ -611,9 +620,11 @@ namespace Hidden
   def φ₂ : Pattern Empty := (μ X (X ⇒ ⊥)) ⇒ ⊥
   def φ₃ : Pattern Empty := μ X (μ Y (Y ⇒ X))
 
-  assert : φ₀.wellFormed = true
-  assert : φ₁.wellFormed = false 
-  assert : φ₂.wellFormed = false  
-  assert : φ₃.wellFormed = false 
+  #eval φ₁.positive
+
+  example : φ₀.positive = true := by native_decide
+  example : φ₁.positive = false := by native_decide
+  example : φ₂.positive = false := by native_decide
+  example : φ₃.positive = false := by native_decide
 end Hidden 
 

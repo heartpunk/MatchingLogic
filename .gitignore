@@ -1,10 +1,10 @@
 /build
-/lean_packages
+/lake-packages
 /MatchingLogic/AbstractPattern.lean 
 /MatchingLogic/AbstractProof.lean
 /MatchingLogic/GenericPattern.lean 
 /MatchingLogic/NamedPattern.lean
 /MatchingLogic/Playground.lean
-/MatchingLogic/Positivity.lean
 /MatchingLogic/SubstitutionWithDepth.lean
 /MatchingLogic/Substitution2.lean
+/MatchingLogic/Extraction 

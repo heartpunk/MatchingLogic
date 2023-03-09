@@ -68,5 +68,7 @@ end Morphism
 def Tautology (φ : Pattern 𝕊) : Prop := 
   ∀ {M : Type} [Inhabited M] (f : Pattern 𝕊 → Set M) [Morphism f], ∀ m : M, f φ m  
 
-macro "unfold_tautology" : tactic => `(simp_rw [ML.Morphism.morphism_conj, ML.Morphism.morphism_disj, ML.Morphism.morphism_impl, ML.Morphism.morphism_neg, ML.Morphism.morphism_equiv, Morphism.morphism_true]) 
-macro "unfold_tautology!" : tactic => `(try intros _ _ _ _ _ ; unfold_tautology)
+macro "unfold_tautology" : tactic => 
+  `(tactic| simp_rw [ML.Morphism.morphism_conj, ML.Morphism.morphism_disj, ML.Morphism.morphism_impl, ML.Morphism.morphism_neg, ML.Morphism.morphism_equiv, Morphism.morphism_true]) 
+macro "unfold_tautology!" : tactic => 
+  `(tactic| try intros _ _ _ _ _ ; unfold_tautology)
