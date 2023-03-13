@@ -471,140 +471,140 @@ section
       constructor
 
 
-
-    theorem no_free_negative_positive_occ_subst_svar (X Y : SVar) (φ ψ : Pattern 𝕊) (no_neg_occ : ¬ψ.isFreeSvar Y) (hXY : X ≠ Y) (sfi : ψ.substitutableForSvarIn X φ) :
-      (¬φ.hasFreeNegativeOcc Y → ¬(φ.substSvar X ψ).hasFreeNegativeOcc Y) ∧ 
-      (¬φ.hasFreePositiveOcc Y → ¬(φ.substSvar X ψ).hasFreePositiveOcc Y) := by 
-      induction φ with 
-      | svar Z => 
-        by_cases h : X = Z <;> by_cases h' : Y = Z 
-        . simp [*] at * 
-        . simp [*] at *
-          apply And.intro 
-          . have := (contraposition.1 <| fv_of_free_negative_occ ψ Y) 
-            simp at this 
-            exact this no_neg_occ
-          . have := (contraposition.1 <| fv_of_free_positive_occ ψ Y) 
-            simp at this 
-            exact this no_neg_occ
-        . simp [*] at * 
-        . simp [*] at *
-      | implication φ₁ φ₂ ih₁ ih₂ => 
-        simp at sfi 
-        cases sfi with | intro sfi₁ sfi₂ => 
-        specialize ih₁ sfi₁ 
-        specialize ih₂ sfi₂
-        cases ih₁ with | intro ih₁₁ ih₁₂ =>
-        cases ih₂ with | intro ih₂₁ ih₂₂ => 
+  set_option maxHeartbeats 1000000 in
+  theorem no_free_negative_positive_occ_subst_svar (X Y : SVar) (φ ψ : Pattern 𝕊) (no_neg_occ : ¬ψ.isFreeSvar Y) (hXY : X ≠ Y) (sfi : ψ.substitutableForSvarIn X φ) :
+    (¬φ.hasFreeNegativeOcc Y → ¬(φ.substSvar X ψ).hasFreeNegativeOcc Y) ∧ 
+    (¬φ.hasFreePositiveOcc Y → ¬(φ.substSvar X ψ).hasFreePositiveOcc Y) := by 
+    induction φ with 
+    | svar Z => 
+      by_cases h : X = Z <;> by_cases h' : Y = Z 
+      . simp [*] at * 
+      . simp [*] at *
+        apply And.intro 
+        . have := (contraposition.1 <| fv_of_free_negative_occ ψ Y) 
+          simp at this 
+          exact this no_neg_occ
+        . have := (contraposition.1 <| fv_of_free_positive_occ ψ Y) 
+          simp at this 
+          exact this no_neg_occ
+      . simp [*] at * 
+      . simp [*] at *
+    | implication φ₁ φ₂ ih₁ ih₂ => 
+      simp at sfi 
+      cases sfi with | intro sfi₁ sfi₂ => 
+      specialize ih₁ sfi₁ 
+      specialize ih₂ sfi₂
+      cases ih₁ with | intro ih₁₁ ih₁₂ =>
+      cases ih₂ with | intro ih₂₁ ih₂₂ => 
+      apply And.intro 
+      . intros h 
+        simp [*] at * 
+        specialize ih₁₂ h.1
+        specialize ih₂₁ h.2
+        exact And.intro ih₁₂ ih₂₁
+      . intros h 
+        simp [*] at * 
+        specialize ih₁₁ h.1 
+        specialize ih₂₂ h.2
+        exact And.intro ih₁₁ ih₂₂
+    | mu Z φ' ih => 
+      by_cases h : X = Z 
+      . simp [*] at * 
+      . have := substitutable_svar_of_mu h sfi
+        specialize ih this 
+        cases ih with | intro ih₁ ih₂ => 
+        apply And.intro 
+        . intros h
+          by_cases h' : Y = Z 
+          . simp [*] at *
+          . simp [*] at * 
+            exact ih₁ h
+        . intros h 
+          by_cases h' : Y = Z 
+          . simp [*] at * 
+          . simp [*] at * 
+            exact ih₂ h 
+    | application φ₁ φ₂ ih₁ ih₂ =>
+      simp at sfi 
+      cases sfi with | intro sfi₁ sfi₂ =>
+      specialize ih₁ sfi₁ 
+      specialize ih₂ sfi₂
+      cases ih₁ with | intro ih₁₁ ih₁₂ =>
+      cases ih₂ with | intro ih₂₁ ih₂₂ => 
+      apply And.intro <;> intros h <;> simp [*] at * 
+      . exact And.intro (ih₁₁ h.1) (ih₂₁ h.2)
+      . exact And.intro (ih₁₂ h.1) (ih₂₂ h.2)
+    | existential x φ' ih => 
+      have := substitutable_evar_of_exist sfi
+      by_cases h' : isFreeSvar φ' X
+      . 
+        simp [*] at *
+        cases ih with | intro ih₁ ih₂ => 
         apply And.intro 
         . intros h 
           simp [*] at * 
-          specialize ih₁₂ h.1
-          specialize ih₂₁ h.2
-          exact And.intro ih₁₂ ih₂₁
         . intros h 
           simp [*] at * 
-          specialize ih₁₁ h.1 
-          specialize ih₂₂ h.2
-          exact And.intro ih₁₁ ih₂₂
-      | mu Z φ' ih => 
-        by_cases h : X = Z 
-        . simp [*] at * 
-        . have := substitutable_svar_of_mu h sfi
-          specialize ih this 
-          cases ih with | intro ih₁ ih₂ => 
-          apply And.intro 
-          . intros h
-            by_cases h' : Y = Z 
-            . simp [*] at *
-            . simp [*] at * 
-              exact ih₁ h
-          . intros h 
-            by_cases h' : Y = Z 
-            . simp [*] at * 
-            . simp [*] at * 
-              exact ih₂ h 
-      | application φ₁ φ₂ ih₁ ih₂ =>
-        simp at sfi 
-        cases sfi with | intro sfi₁ sfi₂ =>
-        specialize ih₁ sfi₁ 
-        specialize ih₂ sfi₂
-        cases ih₁ with | intro ih₁₁ ih₁₂ =>
-        cases ih₂ with | intro ih₂₁ ih₂₂ => 
-        apply And.intro <;> intros h <;> simp [*] at * 
-        . exact And.intro (ih₁₁ h.1) (ih₂₁ h.2)
-        . exact And.intro (ih₁₂ h.1) (ih₂₂ h.2)
-      | existential x φ' ih => 
-        have := substitutable_evar_of_exist sfi
-        by_cases h' : isFreeSvar φ' X
-        . 
-          simp [*] at *
-          cases ih with | intro ih₁ ih₂ => 
-          apply And.intro 
-          . intros h 
-            simp [*] at * 
-          . intros h 
-            simp [*] at * 
-        . simp [*] at * --mindfuck
+      . simp [*] at * --mindfuck
 
-      | _ => simp [*] at * 
+    | _ => simp [*] at * 
           
 
 
-    theorem wf_subst_svar (X : SVar) (ψ : Pattern 𝕊) (sfi : ψ.substitutableForSvarIn X φ) (wfψ : ψ.Positive) :
-      Positive φ → Positive (φ.substSvar X ψ) := by 
-      intros h 
-      induction φ with 
-      | svar Y => 
-        by_cases h' : X = Y 
-        . simp [*]
-        . simp [*]
-      | implication φ₁ φ₂ ih₁ ih₂ => 
-        cases h with 
-        | implication h₁ h₂ => 
-        simp at sfi 
-        constructor 
-        . exact ih₁ sfi.1 h₁  
-        . exact ih₂ sfi.2 h₂ 
-      | mu Y φ' ih => 
-        by_cases h' : X = Y 
-        . simpa [h']
-        . 
-          have sfi' : substitutableForSvarIn X ψ φ' := substitutable_svar_of_mu h' sfi
-          by_cases h'' : φ'.isFreeSvar X 
-          . simp [*] at sfi 
-            simp [*]
-            cases h with | mu h nonneg => 
-            constructor 
-            . exact ih sfi' h
-            . have := no_free_negative_positive_occ_subst_svar X Y φ' ψ
-              simp at this nonneg
-              specialize this sfi h' sfi'
-              have := this.1 nonneg 
-              simp [*]
-          . simp [*]
-      | application φ₁ φ₂ ih₁ ih₂ => 
-        cases h with | application h₁ h₂ =>
-        simp at sfi 
-        specialize ih₁ sfi.1 h₁
-        specialize ih₂ sfi.2 h₂
-        simp [*]
-      | existential x φ' ih => 
-        by_cases h' : φ'.isFreeSvar X 
-        . simp [*] at sfi
-          cases h with | existential h => 
-          specialize ih sfi.2 h 
+  theorem wf_subst_svar (X : SVar) (ψ : Pattern 𝕊) (sfi : ψ.substitutableForSvarIn X φ) (wfψ : ψ.Positive) :
+    Positive φ → Positive (φ.substSvar X ψ) := by 
+    intros h 
+    induction φ with 
+    | svar Y => 
+      by_cases h' : X = Y 
+      . simp [*]
+      . simp [*]
+    | implication φ₁ φ₂ ih₁ ih₂ => 
+      cases h with 
+      | implication h₁ h₂ => 
+      simp at sfi 
+      constructor 
+      . exact ih₁ sfi.1 h₁  
+      . exact ih₂ sfi.2 h₂ 
+    | mu Y φ' ih => 
+      by_cases h' : X = Y 
+      . simpa [h']
+      . 
+        have sfi' : substitutableForSvarIn X ψ φ' := substitutable_svar_of_mu h' sfi
+        by_cases h'' : φ'.isFreeSvar X 
+        . simp [*] at sfi 
           simp [*]
-        . simp [*] at * 
-          assumption
-      | _ => simp [*] at * 
+          cases h with | mu h nonneg => 
+          constructor 
+          . exact ih sfi' h
+          . have := no_free_negative_positive_occ_subst_svar X Y φ' ψ
+            simp at this nonneg
+            specialize this sfi h' sfi'
+            have := this.1 nonneg 
+            simp [*]
+        . simp [*]
+    | application φ₁ φ₂ ih₁ ih₂ => 
+      cases h with | application h₁ h₂ =>
+      simp at sfi 
+      specialize ih₁ sfi.1 h₁
+      specialize ih₂ sfi.2 h₂
+      simp [*]
+    | existential x φ' ih => 
+      by_cases h' : φ'.isFreeSvar X 
+      . simp [*] at sfi
+        cases h with | existential h => 
+        specialize ih sfi.2 h 
+        simp [*]
+      . simp [*] at * 
+        assumption
+    | _ => simp [*] at * 
 
 
-        
+      
 
 
-    macro_rules
-    | `(tactic| autopos) => `(tactic| simp [*, wf_subst_evar] at * ; done)
+  macro_rules
+  | `(tactic| autopos) => `(tactic| simp [*, wf_subst_evar] at * ; done)
 
 end 
 
