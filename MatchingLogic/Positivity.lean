@@ -165,13 +165,7 @@ theorem fv_of_free_positive_free_negative_occ {𝕊} (φ : Pattern 𝕊) (X : SV
   | svar Y => 
     by_cases h : X = Y <;> apply And.intro <;> intros h' <;> simp [*] at * 
   | mu Y φ' ih => 
-    by_cases h : X = Y <;> apply And.intro <;> intros h'
-    . simp [*] at *
-    . simp [*] at * 
-    . simp [*] at *  
-      exact ih.1 h' 
-    . simp [*] at * 
-      exact ih.2 h' 
+    by_cases h : X = Y <;> apply And.intro <;> intros h' <;> simp_all
   | implication φ₁ φ₂ ih₁ ih₂ => 
     apply And.intro <;> intros h 
     . simp at h 

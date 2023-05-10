@@ -46,9 +46,12 @@ theorem get_fresh_is_fresh' (xs : List ℕ) : ∀ x ∈ xs, getFresh xs ≠ x :=
 @[ext]
 structure EVar where 
   val : ℕ 
-deriving DecidableEq, Inhabited
+deriving DecidableEq, Inhabited, Repr
 
 namespace EVar 
+
+  instance : ToString EVar where 
+    toString x := s!"x{x.val}"
 
   theorem evar_eq_def (x y : EVar) : x = y ↔ x.val = y.val := by 
     apply Iff.intro <;> intros h 
@@ -86,9 +89,12 @@ end EVar
 @[ext]
 structure SVar where 
   val : ℕ
-deriving DecidableEq, Inhabited
+deriving DecidableEq, Inhabited, Repr
 
 namespace SVar 
+
+  instance : ToString SVar where 
+    toString X := s!"X{X.val}"
 
   theorem svar_eq_def (x y : SVar) : x = y ↔ x.val = y.val := by 
     apply Iff.intro <;> intros h 

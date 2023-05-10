@@ -28,7 +28,7 @@ inductive Pattern (𝕊 : Type) where
   implication : Pattern 𝕊 → Pattern 𝕊 → Pattern 𝕊 
 | existential : EVar → Pattern 𝕊 → Pattern 𝕊 
 | mu : SVar → Pattern 𝕊 → Pattern 𝕊 
-deriving DecidableEq, Inhabited
+deriving DecidableEq, Inhabited, Repr
 
 namespace Pattern
 
@@ -91,7 +91,10 @@ section Variables
 
   variable {𝕊 : Type}
 
-  /-- Returns all the element variables occuring in a pattern, as a list. -/
+  /-- 
+    Returns all the element variables occuring in a pattern, as a list.
+    The `x` in `∃∃ x φ` **is not** included
+  -/
   @[simp]
   def evars : Pattern 𝕊 → List EVar 
   | evar x => [x]
@@ -100,6 +103,18 @@ section Variables
   | μ _ φ => φ.evars 
   | φ ⇒ ψ | φ ⬝ ψ => φ.evars ++ ψ.evars 
   | _ => [] 
+
+  /-- 
+    Returns all the element variables occuring in a pattern, as a list.
+    The `x` in `∃∃ x φ` **is** included
+  -/
+  def allEVars : Pattern 𝕊 → List EVar 
+  | .evar x => [x] 
+  | .svar X => []
+  | φ ⇒ ψ | φ ⬝ ψ => φ.allEVars ++ ψ.allEVars 
+  | ∃∃ x φ => x :: φ.allEVars 
+  | μ X φ => φ.allEVars 
+  | _ => []
 
   /-- Answers whether an element variable occurs in a pattern. -/
   @[simp]
@@ -223,6 +238,14 @@ section Variables
   | φ ⇒ ψ | φ ⬝ ψ => φ.svars ++ ψ.svars 
   | _ => [] 
 
+  def allSVars : Pattern 𝕊 → List SVar 
+  | .evar x => [] 
+  | .svar X => [X]
+  | φ ⇒ ψ | φ ⬝ ψ => φ.allSVars ++ ψ.allSVars 
+  | ∃∃ x φ => φ.allSVars 
+  | μ X φ => X :: φ.allSVars 
+  | _ => []
+
   @[simp]
   def isSvar (φ : Pattern 𝕊) (X : SVar) : Bool := 
   match φ with 
@@ -338,6 +361,17 @@ def size {𝕊} : Pattern 𝕊 → ℕ
 | evar _ | svar _ | ⊥ | symbol _ => 1 
 | φ ⇒ ψ | φ ⬝ ψ => φ.size + ψ.size + 1 
 | μ _ φ | ∃∃ _ φ => φ.size + 1 
+
+protected def toString [ToString 𝕊] (φ : Pattern 𝕊) : String := 
+  match φ with 
+  | evar x => toString x 
+  | svar X => toString X 
+  | ⊥ => "⊥"
+  | φ ⇒ ψ => s!"({φ.toString} ⇒ {ψ.toString})"
+  | φ ⬝ ψ => s!"({φ.toString} ⬝ {ψ.toString})"
+  | ∃∃ x φ => s!"(∃∃{toString x} {φ.toString})"
+  | μ X φ => s!"(μ{toString X} {φ.toString})"
+  | symbol σ => toString σ
 
 -- theorem size_impl_left {φ ψ : Pattern 𝕊} : φ.size < (φ ⇒ ψ).size := by dsimp [size] ; linarith 
 -- theorem size_impl_right {φ ψ : Pattern 𝕊} : ψ.size < (φ ⇒ ψ).size := by dsimp [size] ; linarith 

@@ -24,7 +24,7 @@ inductive AppContext (𝕊 : Type) where
 | empty : AppContext 𝕊
 | left : Pattern 𝕊 → AppContext 𝕊 → AppContext 𝕊
 | right : Pattern 𝕊 → AppContext 𝕊 → AppContext 𝕊 
-deriving Inhabited, DecidableEq
+deriving Inhabited, DecidableEq, Repr 
 
 namespace AppContext 
 
@@ -44,6 +44,10 @@ def insert (φ : Pattern 𝕊) : AppContext 𝕊 → Pattern 𝕊
 notation C "[" φ "]" => insert φ C
 /-- Notation for `AppContext.empty` -/
 notation "□" => empty
+/-- Notation for `C.right φ` -/
+notation C "<⬝" φ => AppContext.right φ C
+/-- Notation for `C.left φ` -/
+notation φ "⬝>" C => AppContext.left φ C
 
 @[simp]
 def insertLeftAtBox (φ : Pattern 𝕊) : AppContext 𝕊 → AppContext 𝕊 
