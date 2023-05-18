@@ -381,10 +381,7 @@ theorem subf_xy_eq_eval_xey {x y : EVar}  : ∀ m : M,
       simp [Function.update]
       apply @Classical.byCases (x₁ = x)
       . intros eq
-        rw [← eq] at not_fv
-        exfalso
-        apply not_fv
-        apply H₁
+        exfalso; apply not_fv; rw [← eq, H₁]
       . intros neq
         simp [neq]
     . intros x₂ H₂
