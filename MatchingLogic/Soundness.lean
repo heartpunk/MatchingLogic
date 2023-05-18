@@ -373,7 +373,23 @@ theorem subf_xy_eq_eval_xey {x y : EVar}  : ∀ m : M,
     φ.interpret I ⟨ Function.update e.evalEvar x (e.evalEvar y), e.evalSvar ⟩ m
 := by
   intro m
-  apply @Classical.byCases (¬φ.isFreeEvar x)
+  apply @Classical.byCases (φ.isFreeEvar x)
+  . intros Hfv
+    induction φ with
+    | evar ev =>
+      intros Hs
+      simp at *
+      simp [Hfv, Function.update]
+    | svar sv => intros; simp [*]
+    | bottom => simp
+    | symbol => simp
+    | application φ ψ ih₁ ih₂ =>
+      intro ⟨ Hs₁, Hs₂ ⟩ 
+      -- Safe to assume x is free in φ and ψ
+      sorry
+    | implication => sorry
+    | existential => sorry
+    | mu => sorry
   . intros not_fv H
     rw [Pattern.subst_not_free_evar _ _ _ not_fv]
     rw [only_free_var_relevant]
@@ -386,7 +402,6 @@ theorem subf_xy_eq_eval_xey {x y : EVar}  : ∀ m : M,
         simp [neq]
     . intros x₂ H₂
       simp [Function.update]
-  . sorry
 
 
 set_option Pattern.pp_interpret_hiding false in 
