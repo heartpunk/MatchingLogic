@@ -458,7 +458,21 @@ theorem subf_xy_eq_eval_xey {x y : EVar}  : ∀ (m : M) (e : Valuation M),
         rw [Function.update_comm neq_z_y]
         simp [Function.update] at hₐ
         simp [Function.update, neq_y_z, hₐ]
-    | mu sv ψ ih => sorry
+    | mu sv ψ ih =>
+      intro m e Hs
+      simp
+      simp at Hfv
+      simp at Hs
+      apply Iff.intro
+      . intro H₁ B H₂
+        apply H₁
+        rw [ih Hfv _ _ Hs]
+        simp [H₂]
+      . intro H₁ B H₂
+        apply H₁
+        rw [ih Hfv _ _ Hs] at H₂
+        simp at H₂
+        simp [H₂]
   . intros Hnot_fv
     apply case_not_fv φ Hnot_fv
  where
@@ -468,7 +482,7 @@ theorem subf_xy_eq_eval_xey {x y : EVar}  : ∀ (m : M) (e : Valuation M),
       =
       φ.interpret I ⟨ Function.update e.evalEvar x (e.evalEvar y), e.evalSvar ⟩ m
   := by
-    intro H
+    intros
     rw [Pattern.subst_not_free_evar _ _ _ Hnot_fv]
     rw [only_free_var_relevant]
     . intros x₁ H₁
@@ -478,7 +492,7 @@ theorem subf_xy_eq_eval_xey {x y : EVar}  : ∀ (m : M) (e : Valuation M),
         exfalso; apply Hnot_fv; rw [← eq, H₁]
       . intros neq
         simp [neq]
-    . intros x₂ H₂
+    . intros
       simp [Function.update]
 
 
@@ -486,7 +500,7 @@ set_option Pattern.pp_interpret_hiding false in
 theorem existQuan_sound {x y : EVar} :
   Pattern.substitutableForEvarIn x y φ → Γ ⊧ φ[x ⇐ᵉ Pattern.evar y] ⇒ ∃∃ x φ
 := by
-    intros h₁ M _ I hΓ eval m hₘ
+    intros h₁ M _ I _ eval m hₘ
     simp at *
     exists eval.evalEvar y
     -- Corollary 3.71
