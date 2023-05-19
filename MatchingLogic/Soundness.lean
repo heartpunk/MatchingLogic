@@ -366,13 +366,12 @@ theorem only_free_var_relevant : ∀ (fe₁ fe₂ : EVar → M) (fs₁ fs₂ : S
 set_option Pattern.pp_interpret_hiding false in 
 @[simp]
 -- Similar to Proposition 3.70
-theorem subf_xy_eq_eval_xey {x y : EVar}  : ∀ m : M,
+theorem subf_xy_eq_eval_xey {x y : EVar}  : ∀ (m : M) (e : Valuation M),
   Pattern.substitutableForEvarIn x y φ →  
   Pattern.interpret I e (Pattern.substEvar φ x y) m
     =
     φ.interpret I ⟨ Function.update e.evalEvar x (e.evalEvar y), e.evalSvar ⟩ m
 := by
-  intro m
   apply @Classical.byCases (φ.isFreeEvar x)
   . intros Hfv
     induction φ with
@@ -383,21 +382,100 @@ theorem subf_xy_eq_eval_xey {x y : EVar}  : ∀ m : M,
     | svar sv => intros; simp [*]
     | bottom => simp
     | symbol => simp
-    | application φ ψ ih₁ ih₂ =>
-      intro ⟨ Hs₁, Hs₂ ⟩ 
-      -- Safe to assume x is free in φ and ψ
-      sorry
-    | implication => sorry
-    | existential => sorry
-    | mu => sorry
-  . intros not_fv H
-    rw [Pattern.subst_not_free_evar _ _ _ not_fv]
+    | application ψ χ ih₁ ih₂ =>
+      simp
+      intro m e Hsφ Hsχ
+      apply Iff.intro
+      . intro ⟨a₁, h₁, a₂, h₂, h₃⟩
+        exists a₁
+        apply And.intro
+        . apply @Classical.byCases (ψ.isFreeEvar x)
+          . intros
+            rw [← ih₁] <;> try assumption
+          . intro Hnot_fvψ
+            rw [← case_not_fv ψ] <;> try assumption
+        . exists a₂
+          apply And.intro
+          . apply @Classical.byCases (χ.isFreeEvar x)
+            . intro Hfvχ
+              rw [← ih₂] <;> try assumption
+            . intro Hnot_fvχ
+              rw [← case_not_fv χ] <;> try assumption
+          . assumption
+      . intro ⟨a₁, h₁, a₂, h₂, h₃⟩
+        exists a₁
+        apply And.intro
+        . apply @Classical.byCases (ψ.isFreeEvar x)
+          . intros
+            rw [ih₁] <;> try assumption
+          . intro Hnot_fvψ
+            rw [case_not_fv ψ] <;> try assumption
+        . exists a₂
+          apply And.intro
+          . apply @Classical.byCases (χ.isFreeEvar x)
+            . intro Hfvχ
+              rw [ih₂] <;> try assumption
+            . intro Hnot_fvχ
+              rw [case_not_fv χ] <;> try assumption
+          . assumption
+    | implication ψ χ ih₁ ih₂ =>
+      simp
+      intro m e Hsφ Hsχ
+      apply @Classical.byCases (ψ.isFreeEvar x)
+      . intros Hfvψ
+        rw [ih₁] <;> try assumption
+        apply @Classical.byCases (χ.isFreeEvar x)
+        . intros Hfvψ
+          rw [ih₂] <;> try assumption
+        . intro Hnot_fvχ
+          rw [case_not_fv χ] <;> try assumption
+      . intro Hnot_fvψ
+        rw [case_not_fv ψ] <;> try assumption
+        apply @Classical.byCases (χ.isFreeEvar x)
+        . intro Hfvχ
+          rw [ih₂] <;> try assumption
+        . intro Hnot_fvχ
+          rw [case_not_fv χ] <;> try assumption
+    | existential z ψ ih =>
+      simp
+      simp at Hfv
+      cases Hfv with | intro Hneq_xz Hfv =>
+      intro m e H
+      cases H Hneq_xz Hfv with | intro Hneq_zy Hs =>
+      simp [Hneq_xz]
+      have neq_y_z : ¬y = z := by intro Heq; apply Hneq_zy; symm; assumption
+      have neq_z_y : ¬z = x := by intro Heq; apply Hneq_xz; symm; assumption
+      apply Iff.intro
+      . intro ⟨a, hₐ⟩
+        exists a
+        rw [ih] at hₐ <;> try assumption
+        simp [Function.update, neq_y_z] at hₐ
+        rw [Function.update_comm Hneq_xz]
+        simp [Function.update, hₐ]
+      . intro ⟨a, hₐ⟩
+        exists a
+        rw [ih] <;> try assumption
+        rw [Function.update_comm neq_z_y]
+        simp [Function.update] at hₐ
+        simp [Function.update, neq_y_z, hₐ]
+    | mu sv ψ ih => sorry
+  . intros Hnot_fv
+    apply case_not_fv φ Hnot_fv
+ where
+  case_not_fv {x y : EVar} φ (Hnot_fv : ¬Pattern.isFreeEvar φ x = true) (m : M) (e : Valuation M) :
+    Pattern.substitutableForEvarIn x y φ →  
+    Pattern.interpret I e (Pattern.substEvar φ x y) m
+      =
+      φ.interpret I ⟨ Function.update e.evalEvar x (e.evalEvar y), e.evalSvar ⟩ m
+  := by
+    intro H
+    rw [Pattern.subst_not_free_evar _ _ _ Hnot_fv]
     rw [only_free_var_relevant]
     . intros x₁ H₁
       simp [Function.update]
       apply @Classical.byCases (x₁ = x)
       . intros eq
-        exfalso; apply not_fv; rw [← eq, H₁]
+        exfalso; apply Hnot_fv; rw [← eq, H₁]
       . intros neq
         simp [neq]
     . intros x₂ H₂
@@ -412,7 +490,7 @@ theorem existQuan_sound {x y : EVar} :
     simp at *
     exists eval.evalEvar y
     -- Corollary 3.71
-    rw [subf_xy_eq_eval_xey _ h₁] at hₘ
+    rw [subf_xy_eq_eval_xey _ _ h₁] at hₘ
     apply hₘ
 
   theorem propagationBottomLeft_sound {c : Pattern 𝕊} : Γ ⊧ c ⬝  ⊥ ⇒ ⊥ := by sorry
