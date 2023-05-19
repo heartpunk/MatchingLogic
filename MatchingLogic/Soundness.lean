@@ -365,7 +365,7 @@ theorem only_free_var_relevant : ∀ (fe₁ fe₂ : EVar → M) (fs₁ fs₂ : S
 
 set_option Pattern.pp_interpret_hiding false in 
 @[simp]
--- Similar to Proposition 3.70
+-- Similar to Proposition 3.70, for δ := y
 theorem subf_xy_eq_eval_xey {x y : EVar}  : ∀ (m : M) (e : Valuation M),
   Pattern.substitutableForEvarIn x y φ →  
   Pattern.interpret I e (Pattern.substEvar φ x y) m
