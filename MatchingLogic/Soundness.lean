@@ -264,6 +264,7 @@ section
 open Classical
 
 -- Similar to Proposition 3.8
+set_option Pattern.pp_interpret_hiding false in 
 theorem only_free_var_relevant : ∀ (fe₁ fe₂ : EVar → M) (fs₁ fs₂ : SVar → Set M),
   (∀ x, φ.isFreeEvar x → fe₁ x = fe₂ x) →
   (∀ x, φ.isFreeSvar x → fs₁ x = fs₂ x) →
@@ -507,101 +508,105 @@ theorem existQuan_sound {x y : EVar} :
     rw [subf_xy_eq_eval_xey _ _ h₁] at hₘ
     apply hₘ
 
-  theorem propagationBottomLeft_sound {c : Pattern 𝕊} : Γ ⊧ c ⬝  ⊥ ⇒ ⊥ := by sorry
---     intros _ _ _ _ _ _ h 
---     cases h with | intro _ hexists =>
---     cases hexists with | intro _ hand =>
---     cases hand with | intro _ hbot =>
---     cases hbot with | intro hleftbot _ =>  
---     assumption 
+theorem propagationBottomLeft_sound {c : Pattern 𝕊} : Γ ⊧ c ⬝ ⊥ ⇒ ⊥ := by
+    intros _ _ _ _ _ _ h 
+    cases h with | intro _ hexists =>
+    cases hexists with | intro _ hand =>
+    cases hand with | intro _ hbot =>
+    cases hbot with | intro hleftbot _ =>
+    assumption 
 
-  theorem propagationBottomRight_sound {c : Pattern 𝕊} : Γ ⊧ ⊥ ⬝ c ⇒ ⊥ := by sorry
---     intros _ _ _ _ _ _ h 
---     cases h with | intro _ hexists =>
---     cases hexists with | intro _ hand =>
---     cases hand with | intro hleft _ => 
---     assumption 
+theorem propagationBottomRight_sound {c : Pattern 𝕊} : Γ ⊧ ⊥ ⬝ c ⇒ ⊥ := by
+    intros _ _ _ _ _ _ h 
+    cases h with | intro _ hexists =>
+    cases hexists with | intro _ hand =>
+    cases hand with | intro hleft _ => 
+    assumption
 
-  set_option Pattern.pp_interpret_hiding false in 
-  theorem framing_right_sound {χ} : Γ ⊧ φ ⇒ ψ → Γ ⊧ χ ⬝ φ ⇒ χ ⬝ ψ := by sorry
---     intros h 
---     intros M _ I hΓ e m hφ
---     dsimp at hφ ⊢
---     cases hφ with | _ a ha => 
---     cases ha with | _ b hb =>
---     cases hb with | _ ha hb => 
---     cases hb with | _ hb happ => 
---     use a 
---     use b 
---     apply And.intro 
---     . exact ha 
---     . dsimp at h 
---       specialize h hΓ e b
---       rw [interpret_impl] at h
---       exact ⟨h hb, happ⟩
+set_option Pattern.pp_interpret_hiding false in 
+theorem framing_right_sound {χ} : Γ ⊧ φ ⇒ ψ → Γ ⊧ χ ⬝ φ ⇒ χ ⬝ ψ := by
+    intros h 
+    intros M _ I hΓ e m hφ
+    dsimp at hφ ⊢
+    cases hφ with | _ a ha => 
+    cases ha with | _ b hb =>
+    cases hb with | _ ha hb => 
+    cases hb with | _ hb happ => 
+    use a 
+    use b 
+    apply And.intro 
+    . exact ha 
+    . dsimp at h 
+      specialize h hΓ e b
+      rw [interpret_impl] at h
+      exact ⟨h hb, happ⟩
  
- set_option Pattern.pp_interpret_hiding false in 
-  theorem framing_left_sound {χ} : Γ ⊧ φ ⇒ ψ → Γ ⊧ φ ⬝ χ ⇒ ψ ⬝ χ := by sorry
---     intros h 
---     intros M _ I hΓ e m hφ
---     dsimp at hφ ⊢ 
---     cases hφ with | _ a ha => 
---     cases ha with | _ b hb =>
---     cases hb with | _ ha hb => 
---     cases hb with | _ hb happ => 
---     use a 
---     use b 
---     apply And.intro 
---     . specialize h hΓ e a 
---       dsimp at h 
---       exact h ha 
---     . apply And.intro <;> assumption 
+set_option Pattern.pp_interpret_hiding false in 
+theorem framing_left_sound {χ} : Γ ⊧ φ ⇒ ψ → Γ ⊧ φ ⬝ χ ⇒ ψ ⬝ χ := by
+  intros h 
+  intros M _ I hΓ e m hφ
+  dsimp at hφ ⊢ 
+  cases hφ with | _ a ha => 
+  cases ha with | _ b hb =>
+  cases hb with | _ ha hb => 
+  cases hb with | _ hb happ => 
+  use a 
+  use b 
+  apply And.intro 
+  . specialize h hΓ e a 
+    dsimp at h 
+    exact h ha 
+  . apply And.intro <;> assumption
 
-  theorem implies_false_implies_is_disj { p q : Prop } : ((p → False) → q) ↔ p ∨ q := by 
-    apply Iff.intro <;> intro h 
-    . rw [implies_false_is_neg] at h
-      simpa 
-    . rw [implies_false_is_neg] at * 
-      simp [*] at * 
-      assumption 
+theorem implies_false_implies_is_disj { p q : Prop } : ((p → False) → q) ↔ p ∨ q := by 
+  apply Iff.intro <;> intro h 
+  . rw [implies_false_is_neg] at h
+    simpa 
+  . rw [implies_false_is_neg] at * 
+    simp [*] at * 
+    assumption 
 
-  set_option Pattern.pp_interpret_hiding false in 
-  theorem propagationDisjLeft_sound {c : Pattern 𝕊} : Γ ⊧ c ⬝ (φ ⋁ ψ) ⇒ (c ⬝ φ) ⋁ (c ⬝ ψ) := by sorry
-  --   intros _ _ _ _ _ _ h 
-  --   dsimp at h 
-  --   simp_rw [implies_false_implies_is_disj] at h 
-  --   dsimp at * 
-  --   simp_rw [implies_false_implies_is_disj] at * 
-  --   cases h with | intro a haexists => 
-  --   cases haexists with | intro b hexists => 
-  --   cases hexists with | intro cInterp hright => 
-  --   cases hright with | intro hPatterns hEvalApp => 
-  --   apply Or.elim hPatterns 
-  --   . intro hPhi 
-  --     let left := And.intro cInterp (And.intro hPhi hEvalApp) 
-  --     exact Or.inl $ Exists.intro a $ Exists.intro b left  
-  --   . intro hPsi 
-  --     let right := And.intro cInterp (And.intro hPsi hEvalApp)
-  --     exact Or.inr $ Exists.intro a $ Exists.intro b right 
+set_option Pattern.pp_interpret_hiding false in 
+theorem propagationDisjLeft_sound {c : Pattern 𝕊} :
+  Γ ⊧ c ⬝ (φ ⋁ ψ) ⇒ (c ⬝ φ) ⋁ (c ⬝ ψ)
+:= by
+    intros _ _ _ _ _ _ h 
+    dsimp at h 
+    simp_rw [implies_false_implies_is_disj] at h 
+    dsimp at * 
+    simp_rw [implies_false_implies_is_disj] at * 
+    cases h with | intro a haexists => 
+    cases haexists with | intro b hexists => 
+    cases hexists with | intro cInterp hright => 
+    cases hright with | intro hPatterns hEvalApp => 
+    apply Or.elim hPatterns 
+    . intro hPhi 
+      let left := And.intro cInterp (And.intro hPhi hEvalApp) 
+      exact Or.inl $ Exists.intro a $ Exists.intro b left  
+    . intro hPsi 
+      let right := And.intro cInterp (And.intro hPsi hEvalApp)
+      exact Or.inr $ Exists.intro a $ Exists.intro b right
       
-  set_option Pattern.pp_interpret_hiding false in 
-  theorem propagationDisjRight_sound {c : Pattern 𝕊} : Γ ⊧ (φ ⋁ ψ) ⬝ c ⇒ (φ ⬝ c) ⋁ (ψ ⬝ c) := by sorry
-  --     intros _ _ _ _ _ _ h 
-  --     dsimp at h 
-  --     simp_rw [implies_false_implies_is_disj] at h 
-  --     dsimp at * 
-  --     simp_rw [implies_false_implies_is_disj] at * 
-  --     cases h with | intro a haexists => 
-  --     cases haexists with | intro b hexists => 
-  --     cases hexists with | intro hPatterns hright => 
-  --     cases hright with | intro cInterp hEvalApp => 
-  --     apply Or.elim hPatterns 
-  --     . intro hPhi 
-  --       let left := And.intro hPhi (And.intro cInterp hEvalApp) 
-  --       exact Or.inl $ Exists.intro a $ Exists.intro b left  
-  --     . intro hPsi 
-  --       let right := And.intro hPsi (And.intro cInterp hEvalApp)
-  --       exact Or.inr $ Exists.intro a $ Exists.intro b right 
+set_option Pattern.pp_interpret_hiding false in 
+theorem propagationDisjRight_sound {c : Pattern 𝕊}
+  : Γ ⊧ (φ ⋁ ψ) ⬝ c ⇒ (φ ⬝ c) ⋁ (ψ ⬝ c)
+:= by
+  intros _ _ _ _ _ _ h 
+  dsimp at h 
+  simp_rw [implies_false_implies_is_disj] at h 
+  dsimp at * 
+  simp_rw [implies_false_implies_is_disj] at * 
+  cases h with | intro a haexists => 
+  cases haexists with | intro b hexists => 
+  cases hexists with | intro hPatterns hright => 
+  cases hright with | intro cInterp hEvalApp => 
+  apply Or.elim hPatterns 
+  . intro hPhi 
+    let left := And.intro hPhi (And.intro cInterp hEvalApp) 
+    exact Or.inl $ Exists.intro a $ Exists.intro b left  
+  . intro hPsi 
+    let right := And.intro hPsi (And.intro cInterp hEvalApp)
+    exact Or.inr $ Exists.intro a $ Exists.intro b right 
 
   instance : Morphism (Pattern.interpret I e) where
     morphism_false := fun _ => interpret_bottom
@@ -617,25 +622,27 @@ theorem existQuan_sound {x y : EVar} :
     intros _ _ _ morphism m 
     exact morphism φ h m
   
-  theorem existence_sound {x : EVar} : Γ ⊧ ∃∃ x (Pattern.evar x) := by sorry
-    -- intro _ _ _ _ _ h 
-    -- simp [*]
-    -- use h 
+theorem existence_sound {x : EVar} : Γ ⊧ ∃∃ x (Pattern.evar x) := by sorry
+  -- intro _ _ _ _ _ h 
+  -- simp [*]
+  -- use h
 
   @[simp]
   theorem nfv_same_eval {x : EVar} (nfv : ¬φ.isFreeEvar x) {m a : M} : 
     φ.interpret I ⟨Function.update e.evalEvar x a, e.evalSvar⟩ m ↔ φ.interpret I e m := by sorry 
 
-  set_option Pattern.pp_interpret_hiding false in
-  theorem existGen_sound {x : EVar} (nfv : ¬ψ.isFreeEvar x) : Γ ⊧ φ ⇒ ψ → Γ ⊧ ∃∃ x φ ⇒ ψ := by sorry
-  --   intros h₀ M inst I hΓ e m h
-  --   simp at h 
-  --   cases h with | intro a hExists =>
-  --   specialize h₀ hΓ e m
-  --   rw [interpret_impl] at h₀ 
-  --   rw [nfv_same_eval] at hExists
-  --   exact h₀ hExists 
-  --   ls 
+set_option Pattern.pp_interpret_hiding false in
+theorem existGen_sound {x : EVar} (nfv : ¬ψ.isFreeEvar x) :
+  Γ ⊧ φ ⇒ ψ → Γ ⊧ ∃∃ x φ ⇒ ψ
+:= by sorry
+    -- intros h₀ M inst I hΓ e m h
+    -- simp at h 
+    -- cases h with | intro a hExists =>
+    -- specialize h₀ hΓ e m
+    -- rw [interpret_impl] at h₀ 
+    -- rw [nfv_same_eval] at hExists
+    -- exact h₀ hExists 
+    -- ls 
 
   set_option Pattern.pp_interpret_hiding false in 
   theorem union_of_app_left {m m₁ m₂ : M} {x : EVar} : ((φ.interpret I e m₁) ∧ (∃ a, ψ.interpret I { evalEvar := Function.update e.evalEvar x a, evalSvar := e.evalSvar } m₂) ∧ (Interpretation.evalApp I m₁ m₂ m)) ↔ 
@@ -654,60 +661,60 @@ theorem existQuan_sound {x y : EVar} :
         exact h 
 
     
-  set_option Pattern.pp_interpret_hiding false in 
-  theorem propagationExistLeft_sound {c : Pattern 𝕊} {x : EVar} (nfv : ¬c.isFreeEvar x) : Γ ⊧ c ⬝ ∃∃ x φ ⇒ ∃∃ x (c ⬝ φ) := by sorry
-  --   intro M _ I _ e m 
-  --   rw [interpret_impl] at *
-  --   intro hLeft
-  --   rw [interpret_app] at hLeft
-  --   simp_rw [interpret_exists] at hLeft 
-  --   cases hLeft with | intro a haBody =>
-  --   cases haBody with | intro b hbBody =>
-  --   rw [union_of_app_left] at hbBody 
-  --   have hBody :  ∃ a₁,
-  --     Pattern.interpret I { evalEvar := Function.update e.evalEvar x a₁, evalSvar := e.evalSvar } c a ∧
-  --     Pattern.interpret I { evalEvar := Function.update e.evalEvar x a₁, evalSvar := e.evalSvar } φ b ∧
-  --     Interpretation.evalApp I a b m := by 
-  --       cases hbBody with | intro a₁ hbBodyBody =>
-  --       cases hbBodyBody with | intro hbBodyLeft hbBodyRight =>
-  --       have hNfvLocal := @nfv_same_eval 𝕊 M c I e x nfv a a₁
-  --       have hNfvLocalLeft := Iff.elim_right hNfvLocal
-  --       have hBodyLeft' := hNfvLocalLeft hbBodyLeft 
-  --       use a₁ 
-  --   cases hBody with | intro a₁ ha₁Body =>
-  --   rw [interpret_exists] at * 
-  --   use a₁ 
-  --   rw [interpret_app] at *
-  --   use a
-  --   use b
+set_option Pattern.pp_interpret_hiding false in 
+theorem propagationExistLeft_sound
+  {ψ : Pattern 𝕊} {x : EVar} (Hnfv : ¬ψ.isFreeEvar x) :
+    Γ ⊧ ψ ⬝ ∃∃ x φ ⇒ ∃∃ x (ψ ⬝ φ)
+:= by
+    intros M _ I _ e m
+    simp at *
+    intro a₁ Hψ a₂ a₃ _ _
+    exists a₃
+    exists a₁
+    constructor
+    . rw
+        [ only_free_var_relevant
+            (Function.update e.evalEvar x a₃)
+            e.evalEvar
+            e.evalSvar
+            e.evalSvar
+        ]
+      apply Hψ
+      { intros x₀ Hfv
+        simp [Function.update]
+        intros eq; rw [eq] at Hfv; rw [Hnfv] at Hfv; contradiction
+      }
+      { simp }
+    . exists a₂
 
-  set_option Pattern.pp_interpret_hiding false in 
-  theorem propagationExistRight_sound {c : Pattern 𝕊} {x : EVar} (nfv : ¬c.isFreeEvar x) : Γ ⊧ ∃∃ x φ ⬝ c ⇒ ∃∃ x (φ ⬝ c) := by sorry
-  --   intro M _ I _ e m 
-  --   rw [interpret_impl] at *
-  --   intro hLeft
-  --   rw [interpret_app] at hLeft
-  --   simp_rw [interpret_exists] at hLeft 
-  --   cases hLeft with | intro a haBody =>
-  --   cases haBody with | intro b hbBody =>
-  --   rw [union_of_app_right] at hbBody 
-  --   have hBody :  ∃ a₁,
-  --     Pattern.interpret I { evalEvar := Function.update e.evalEvar x a₁, evalSvar := e.evalSvar } φ a ∧
-  --     Pattern.interpret I { evalEvar := Function.update e.evalEvar x a₁, evalSvar := e.evalSvar } c b ∧
-  --     Interpretation.evalApp I a b m := by 
-  --       cases hbBody with | intro a₁ hbBodyBody =>
-  --       cases hbBodyBody with | intro hbBodyBodyLeft hbBodyBodyRight =>
-  --       cases hbBodyBodyRight with | intro hbBodyLeft _ =>
-  --       have hNfvLocal := @nfv_same_eval 𝕊 M c I e x nfv b a₁
-  --       have hNfvLocalLeft := Iff.elim_right hNfvLocal
-  --       have hBodyLeft' := hNfvLocalLeft hbBodyLeft 
-  --       use a₁ 
-  --   cases hBody with | intro a₁ ha₁Body =>
-  --   rw [interpret_exists] at * 
-  --   use a₁ 
-  --   rw [interpret_app] at *
-  --   use a
-  --   use b
+set_option Pattern.pp_interpret_hiding false in 
+theorem propagationExistRight_sound
+  {ψ : Pattern 𝕊} {x : EVar} (nfv : ¬ψ.isFreeEvar x) :
+    Γ ⊧ ∃∃ x φ ⬝ ψ ⇒ ∃∃ x (φ ⬝ ψ)
+:= by
+  intros M _ I _ e m 
+  simp at *
+  intros a₁ a₂ Hφ a₃ Hψ Happ
+  exists a₂
+  exists a₁
+  constructor
+  . apply Hφ
+  . exists a₃
+    constructor
+    rw 
+      [ only_free_var_relevant
+          (Function.update e.evalEvar x a₂)
+          e.evalEvar
+          e.evalSvar
+          e.evalSvar
+      ]
+    apply Hψ
+    { intros h₀ Hfv
+      simp [Function.update]
+      intros eq; rw [eq] at Hfv; rw [nfv] at Hfv; contradiction
+    }
+    { simp }
+    apply Happ
 
   theorem dni { p : Prop } : p → ¬¬p := 
     fun hp : p =>
@@ -1016,16 +1023,16 @@ theorem existQuan_sound {x y : EVar} :
   | propagationDisjLeft => propagationDisjLeft_sound 
   | propagationDisjRight => propagationDisjRight_sound 
   | propagationExistLeft nfv => propagationExistLeft_sound nfv 
-  | propagationExistRight nfv => propagationExistRight_sound nfv 
+  | propagationExistRight nfv => propagationExistRight_sound nfv
   | prefixpoint wf sfi => sorry -- prefixpoint_sound wf sfi  
-  | existence => existence_sound 
-  | singleton => singleton_sound 
+  | existence => sorry -- existence_sound 
+  | singleton => sorry -- singleton_sound 
 
   | modusPonens prf₁ prf₂ => modus_ponens_sound prf₁.soundness prf₂.soundness 
-  | existGen nfv prf => existGen_sound nfv prf.soundness 
+  | existGen nfv prf => sorry -- existGen_sound nfv prf.soundness 
   | framingLeft prf => framing_left_sound prf.soundness    
   | framingRight prf => framing_right_sound prf.soundness 
-  | substitution sfi prf => substitution_sound sfi prf.soundness 
+  | substitution sfi prf => sorry -- substitution_sound sfi prf.soundness 
   | knasterTarski sfi prf => sorry -- knasterTarski_sound wf sfi prf.soundness 
 
 end 
