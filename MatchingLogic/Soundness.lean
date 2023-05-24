@@ -477,11 +477,11 @@ theorem subf_xy_eq_eval_xey {x y : EVar}  : ∀ (m : M) (e : Valuation M),
   . intros Hnot_fv
     apply case_not_fv φ Hnot_fv
  where
-  case_not_fv {x y : EVar} φ (Hnot_fv : ¬Pattern.isFreeEvar φ x = true) (m : M) (e : Valuation M) :
+  case_not_fv {x y : EVar} φ (Hnot_fv : ¬Pattern.isFreeEvar φ x = true) m e :
     Pattern.substitutableForEvarIn x y φ →  
     Pattern.interpret I e (Pattern.substEvar φ x y) m
       =
-      φ.interpret I ⟨ Function.update e.evalEvar x (e.evalEvar y), e.evalSvar ⟩ m
+      φ.interpret I ⟨Function.update e.evalEvar x (e.evalEvar y), e.evalSvar⟩ m
   := by
     intros
     rw [Pattern.subst_not_free_evar _ _ _ Hnot_fv]
@@ -1013,6 +1013,160 @@ theorem propagationExistRight_sound
   -- theorem knasterTarski_sound {X : SVar} (wf : (μ X φ).WellFormed) (sfi : Pattern.substitutableForSvarIn X ψ φ)
   --   : (Γ ⊧ φ[X ⇐ˢ ψ] ⇒ ψ) → (Γ ⊧ μ X φ ⇒ ψ) := Subf_implies_pattern_imp_mu_implies_pattern sfi 
       
+
+def 𝓕 -- \MCF
+  (I : Interpretation 𝕊 M) (e : Valuation M) (φ : Pattern 𝕊) (X : SVar)
+  (B : Set M) :
+  Set M
+:=
+  φ.interpret I ⟨ e.evalEvar, Function.update e.evalSvar X B ⟩
+
+def 𝓖 -- \MCG
+  (I : Interpretation 𝕊 M) (e : Valuation M) (φ : Pattern 𝕊) (X : SVar)
+  (B : Set M) :
+  Set M
+:=
+  λ a => ¬ (φ.interpret I ⟨ e.evalEvar, Function.update e.evalSvar X B ⟩) a
+
+def monotone (F : Set M → Set M) :=
+  ∀ (B C : Set M), (∀ m, B m → C m) → ∀ m, (F B m) → (F C m)
+
+set_option Pattern.pp_interpret_hiding false in 
+-- Similar to Proposition 3.79
+theorem 𝓕𝓖_monotone :
+  ∀ (φ : Pattern 𝕊) (X : SVar),
+    ((¬Pattern.hasFreeNegativeOcc φ X = true) ->
+      (∀ (I : Interpretation 𝕊 M) e, monotone (𝓕 I e φ X))
+    )
+    ∧
+    ((¬Pattern.hasFreePositiveOcc φ X = true) ->
+      (∀ (I : Interpretation 𝕊 M) e, monotone (𝓖 I e φ X))
+    )
+:= by
+  intros φ X
+  induction φ with
+  | evar _ => constructor <;> (intros; rw [monotone]; intros; assumption)
+  | svar sv =>
+    constructor
+    . intros _ I e
+      rw [monotone]
+      intros B C Hmem m
+      simp only [𝓕, Function.update]
+      apply @Classical.byCases (sv = X)
+      . intros Heq
+        rw [Heq, Pattern.interpret, Pattern.interpret]
+        simp only [Eq.symm, dif_pos]
+        exact Hmem m
+      . intro Hneq
+        simp only [Pattern.interpret, Pattern.interpret, Eq.symm]
+        rw [dif_neg, dif_neg] <;> try assumption
+        apply id
+    . intros Hpos
+      rw [Pattern.hasFreePositiveOcc] at Hpos
+      apply @Classical.byCases (sv = X)
+      . intro Heq; rw [Heq, if_pos] at Hpos; contradiction; rfl
+      . intro Heq I e
+        rw [monotone]
+        intros B C _ m H
+        simp only [𝓖, Function.update, Pattern.interpret, Eq.symm, dif_neg]
+        rw [dif_neg] <;> try assumption
+        simp only [𝓖, Function.update, Pattern.interpret, Eq.symm] at H
+        rw [dif_neg] at H <;> try assumption
+  | bottom => constructor <;> (intros; rw [monotone]; intros; assumption)
+  | symbol => constructor <;> (intros; rw [monotone]; intros; assumption)
+  | application ψ χ ih₁ ih₂ =>
+    cases ih₁ with | intro ih₁𝓕 ih₁𝓖 =>
+    cases ih₂ with | intro ih₂𝓕 ih₂𝓖 =>
+    constructor
+    . intros Hpos I e
+      rw [monotone] at *
+      intros B C hm₁  m HB
+
+      rw [𝓕, Pattern.interpret, ← 𝓕, ← 𝓕]
+      rw [𝓕, Pattern.interpret, ← 𝓕, ← 𝓕] at HB
+
+      have Hpos := eq_false_of_ne_true Hpos
+      rw [Pattern.hasFreeNegativeOcc] at Hpos
+      have Hpos := Bool.of_decide_false Hpos; rw [not_or] at Hpos
+      cases Hpos with | intro Hposψ Hposχ =>
+
+      match HB with
+      | ⟨a, b, H₁, H₂, H₃⟩ =>
+      exists a; exists b
+      constructor <;> try constructor <;> try assumption
+      . apply ih₁𝓕 <;> assumption
+      . apply ih₂𝓕 <;> assumption
+    . intros Hpos I e
+      rw [monotone] at *
+      intros B C hm₁ m HB
+
+      rw [𝓖, Pattern.interpret, ← 𝓕, ← 𝓕]
+      rw [𝓖, Pattern.interpret, ← 𝓕, ← 𝓕] at HB
+
+      have Hpos := eq_false_of_ne_true Hpos
+      rw [Pattern.hasFreePositiveOcc] at Hpos
+      have Hpos := Bool.of_decide_false Hpos; rw [not_or] at Hpos
+      cases Hpos with | intro Hposψ Hposχ =>
+
+      intro ⟨a, b, H₁, H₂, H₃⟩
+      apply HB
+      exists a; exists b
+      constructor <;> try constructor <;> try assumption
+      . have ih' := ih₁𝓖 Hposψ I e B C hm₁ a
+        rw [𝓖, 𝓖, not_imp_not] at ih'
+        rw [𝓕]; rw [𝓕] at H₁;
+        apply ih'; assumption
+      . have ih' := ih₂𝓖 Hposχ I e B C hm₁ b
+        rw [𝓖, 𝓖, not_imp_not] at ih'
+        rw [𝓕]
+        apply ih'; assumption
+  | implication => sorry
+  | existential => sorry
+  | mu => sorry
+
+set_option Pattern.pp_interpret_hiding false in 
+-- Similar to Proposition 3.75
+theorem subf_Xδ_eq_eval_Xeδ {X : SVar} {δ : Pattern 𝕊} :
+  ∀ (m : M) (e : Valuation M),
+  Pattern.substitutableForSvarIn X δ φ →  
+  Pattern.interpret I e (Pattern.substSvar φ X δ) m
+    =
+    φ.interpret I
+      ⟨ e.evalEvar, Function.update e.evalSvar X (Pattern.interpret I e δ) ⟩
+      m
+:= sorry
+ where
+  case_not_fv {X : SVar} {δ : Pattern 𝕊}
+    φ (Hnot_fv : ¬Pattern.isFreeSvar φ X = true) m e :
+  Pattern.substitutableForSvarIn X δ φ →  
+  Pattern.interpret I e (Pattern.substSvar φ X δ) m
+    =
+    φ.interpret I
+      ⟨ e.evalEvar, Function.update e.evalSvar X (Pattern.interpret I e δ) ⟩
+      m
+  := by
+    sorry
+
+set_option Pattern.pp_interpret_hiding false in 
+theorem prefixpoint_sound {X : SVar}
+  (φ_pos_X: ¬Pattern.hasFreeNegativeOcc φ X = true)
+  (sfi : Pattern.substitutableForSvarIn X (μ X φ) φ = true) :
+  Γ ⊧ φ[X ⇐ˢ μ X φ] ⇒ μ X φ
+:= by
+  intros
+  intro M _ I _ e m
+  rw [Pattern.interpret]
+  intro H
+  rw [subf_Xδ_eq_eval_Xeδ] at H <;> try assumption
+  
+  have monotone𝓕 : monotone (𝓕 I e φ X) := by
+    apply (𝓕𝓖_monotone φ X).1; assumption
+
+  sorry
+  -- I need Proposition 3.80 (i)
+  -- So most likely I need Proposition 3.79 (i)
+  -- So most likely I need the Knaster-Tarski theorem
+
 -- Global ?
   theorem Proof.soundness {φ : Pattern 𝕊} : Γ ⊢ φ → Γ ⊧ φ 
   | premise _ prf => premise_sound prf 
@@ -1024,7 +1178,10 @@ theorem propagationExistRight_sound
   | propagationDisjRight => propagationDisjRight_sound 
   | propagationExistLeft nfv => propagationExistLeft_sound nfv 
   | propagationExistRight nfv => propagationExistRight_sound nfv
-  | prefixpoint wf sfi => sorry -- prefixpoint_sound wf sfi  
+  | @prefixpoint _ _ ψ X wf sfi => by
+    cases wf with
+    | mu _ φ_pos_X =>
+    apply prefixpoint_sound φ_pos_X sfi
   | existence => sorry -- existence_sound 
   | singleton => sorry -- singleton_sound 
 
