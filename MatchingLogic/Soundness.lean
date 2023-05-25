@@ -269,100 +269,107 @@ theorem only_free_var_relevant : ∀ (fe₁ fe₂ : EVar → M) (fs₁ fs₂ : S
   (∀ x, φ.isFreeEvar x → fe₁ x = fe₂ x) →
   (∀ x, φ.isFreeSvar x → fs₁ x = fs₂ x) →
   ∀ m,
-    φ.interpret I ⟨ fe₁, fs₁ ⟩ m =
+    φ.interpret I ⟨ fe₁, fs₁ ⟩ m ↔
     φ.interpret I ⟨ fe₂, fs₂ ⟩ m
 := by
   induction φ with
-  | evar ev => intros; simp [*]
-  | svar sv => intros; simp [*]
-  | bottom => simp
-  | symbol => simp
+  | evar ev =>
+    intros _ _ _ _ H₁ _ _
+    simp only [Pattern.interpret]
+    rw [H₁ ev]
+    simp only [Pattern.isFreeEvar]
+  | svar sv =>
+    intros _ _ _ _ _ H₂ _
+    simp only [Pattern.interpret]
+    rw [H₂ sv]
+    simp only [Pattern.isFreeSvar]
+  | bottom =>
+    intros
+    simp only [*, Pattern.interpret, Pattern.isFreeEvar, Pattern.isFreeSvar]
+  | symbol =>
+    intros
+    simp only [*, Pattern.interpret, Pattern.isFreeEvar, Pattern.isFreeSvar]
   | application ψ χ ih₁ ih₂ =>
-    simp
     intros fe₁ fe₂ fs₁ fs₂ H₁ H₂ m
     apply Iff.intro
-    . intro ⟨a₁, h₁, a₂, h₂, h₃⟩
-      exists a₁
+    . intro ⟨a₁, a₂, h₁, h₂, h₃⟩
+      exists a₁; exists a₂
       apply And.intro
       . rw [ih₁ fe₂ fe₁ fs₂ fs₁]; assumption
         . intro _ Hfv₁
-          rw [H₁]
-          intro Hfv₂; rw [Hfv₁] at Hfv₂; contradiction
+          simp only [*, Bool.decide_iff, H₁, Pattern.isFreeEvar, Or.inl]
         . intro _ Hfv₁
-          rw [H₂]
-          intro Hfv₂; rw [Hfv₁] at Hfv₂; contradiction
-      . exists a₂
-        rw [ih₂ fe₂ fe₁ fs₂ fs₁]
+          simp only [*, Bool.decide_iff, H₂, Pattern.isFreeSvar, Or.inl]
+      . rw [ih₂ fe₂ fe₁ fs₂ fs₁]
         . apply And.intro <;> assumption
         . intro x Hfv₁
-          rw [H₁]
-          intros
-          assumption
+          simp only [*, Bool.decide_iff, H₁, Pattern.isFreeEvar, Or.inr]
         . intro x Hfv₁
-          rw [H₂]
-          intros
-          assumption
-    . intro ⟨a₁, h₁, a₂, h₂, h₃⟩
-      exists a₁
+          simp only [*, Bool.decide_iff, H₂, Pattern.isFreeSvar, Or.inr]
+    . intro ⟨a₁, a₂, h₁, h₂, h₃⟩
+      exists a₁; exists a₂
       apply And.intro
       . rw [ih₁ fe₁ fe₂ fs₁ fs₂]; assumption
         . intro _ Hfv₁
-          rw [H₁]
-          intro Hfv₂
-          rw [Hfv₁] at Hfv₂ ; contradiction
+          simp only [*, Bool.decide_iff, H₁, Pattern.isFreeEvar, Or.inl]
         . intro _ Hfv₁
-          rw [H₂]
-          intro Hfv₂
-          rw [Hfv₁] at Hfv₂ ; contradiction
-      . exists a₂
-        rw [ih₂ fe₁ fe₂ fs₁ fs₂]
+          simp only [*, Bool.decide_iff, H₂, Pattern.isFreeSvar, Or.inl]
+      . rw [ih₂ fe₁ fe₂ fs₁ fs₂]
         . apply And.intro <;> assumption
-        . intros; rw [H₁]; intros; assumption
-        . intros; rw [H₂]; intros; assumption
+        . intros;
+          simp only [*, Bool.decide_iff, H₁, Pattern.isFreeEvar, Or.inr]
+        . intros;
+          simp only [*, Bool.decide_iff, H₂, Pattern.isFreeSvar, Or.inr]
   | implication ψ χ ih₁ ih₂ =>
-    simp
     intros fe₁ fe₂ fs₁ fs₂ H₁ H₂ m
+    simp only [Pattern.interpret]
     rw [ih₁, ih₂]
-    . intros; rw [H₁]; intros; assumption
-    . intros; rw [H₂]; intros; assumption
+    . intros; rw [H₁]; intros;
+      simp only [Pattern.isFreeEvar, Bool.decide_iff, Or.inr, *];
+    . intros; rw [H₂]; intros;
+      simp only [Pattern.isFreeSvar, Bool.decide_iff, Or.inr, *];
     . intros _ Hfv₁
       rw [H₁]
-      intros Hfv₂; rw [Hfv₁] at Hfv₂ ; contradiction
+      simp only [Pattern.isFreeEvar, Bool.decide_iff, Or.inl, *];
     . intros _ Hfv₁
       apply H₂
-      intros Hfv₂; rw [Hfv₁] at Hfv₂ ; contradiction
+      simp only [Pattern.isFreeSvar, Bool.decide_iff, Or.inl, *];
   | existential a ψ ih =>
     intros fe₁ fe₂ fs₁ fs₂ H₁ H₂ m
     simp at H₁
-    simp
+    simp only [Pattern.interpret]
     apply Iff.intro <;> intro ⟨a₁, _⟩ <;> exists a₁ <;> rw [ih] <;> try assumption
     . intro x _
-      simp [Function.update]
-      apply @Classical.byCases (x = a) <;> intro _ <;> simp [*]
+      simp only [Function.update]
+      apply @Classical.byCases (x = a)
+        <;> intro _ <;> simp only [*, Pattern.isFreeEvar, dif_pos]
     . intro x _
       rw [H₂]
-      simp [*]
+      simp only [Pattern.isFreeSvar, *]
     . intro x _
-      simp [Function.update]
-      apply @Classical.byCases (x = a) <;> intro _ <;> simp [*]
+      simp only [Function.update]
+      apply @Classical.byCases (x = a)
+        <;> intro _ <;> simp only [*, Pattern.isFreeEvar, dif_pos]
   | mu sv ψ ih =>
     intros fe₁ fe₂ fs₁ fs₂ H₁ H₂ m
-    simp
+    simp only [Pattern.interpret]
     apply Iff.intro
     . intro H B Hψ
       apply H
       rw [ih]; assumption
-      . intros _ Hf; simp [H₁, Hf]
+      . intros _ Hf; simp only [*, Pattern.isFreeEvar]
       . intros x Hf
-        simp [Function.update]
-        apply @Classical.byCases (x = sv) <;> intro _ <;> simp [*]
+        simp only [Function.update]
+        apply @Classical.byCases (x = sv)
+          <;> intro _ <;> simp only [*, Pattern.isFreeSvar, dif_pos]
     . intro H B Hψ
       apply H
       rw [ih]; assumption
-      . intros _ Hf; simp [H₁, Hf]
+      . intros _ Hf; simp only [*, Pattern.isFreeEvar]
       . intros x Hf
-        simp [Function.update]
-        apply @Classical.byCases (x = sv) <;> intro _ <;> simp [*]
+        simp only [Function.update]
+        apply @Classical.byCases (x = sv)
+          <;> intro _ <;> simp only [*, Pattern.isFreeSvar, dif_pos]
 
 set_option Pattern.pp_interpret_hiding false in 
 @[simp]
