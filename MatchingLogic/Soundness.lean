@@ -1120,15 +1120,91 @@ theorem 𝓕𝓖_monotone :
       exists a; exists b
       constructor <;> try constructor <;> try assumption
       . have ih' := ih₁𝓖 Hposψ I e B C hm₁ a
-        rw [𝓖, 𝓖, not_imp_not] at ih'
-        rw [𝓕]; rw [𝓕] at H₁;
-        apply ih'; assumption
+        rw [𝓖, 𝓖, not_imp_not, ← 𝓕, ← 𝓕] at ih'
+        simp only [*]
       . have ih' := ih₂𝓖 Hposχ I e B C hm₁ b
-        rw [𝓖, 𝓖, not_imp_not] at ih'
-        rw [𝓕]
-        apply ih'; assumption
-  | implication => sorry
-  | existential => sorry
+        rw [𝓖, 𝓖, not_imp_not, ← 𝓕, ← 𝓕] at ih'
+        simp only [*]
+  | implication ψ χ ih₁ ih₂ =>
+    cases ih₁ with | intro ih₁𝓕 ih₁𝓖 =>
+    cases ih₂ with | intro ih₂𝓕 ih₂𝓖 =>
+    constructor
+    . intros Hpos I e
+      rw [monotone] at *
+      intros B C hm₁ m HB
+
+      rw [𝓕, Pattern.interpret, ← 𝓕, ← 𝓕]
+      rw [𝓕, Pattern.interpret, ← 𝓕, ← 𝓕] at HB
+
+      have Hpos := eq_false_of_ne_true Hpos
+      rw [Pattern.hasFreeNegativeOcc] at Hpos
+      have Hpos := Bool.of_decide_false Hpos; rw [not_or] at Hpos
+      cases Hpos with
+      | intro Hposψ Hposχ =>
+      intros
+      apply ih₂𝓕 Hposχ I e B C; assumption
+      apply HB
+      have ih' := ih₁𝓖 Hposψ I e B C hm₁ m
+      rw [𝓖, 𝓖, not_imp_not, ← 𝓕, ← 𝓕] at ih'
+      simp only [*]
+    . intros Hpos I e
+      rw [monotone] at *
+      intros B C hm₁ m HB
+
+      rw [𝓖, Pattern.interpret, ← 𝓕, ← 𝓕]
+      rw [𝓖, Pattern.interpret, ← 𝓕, ← 𝓕] at HB
+
+      have Hpos := eq_false_of_ne_true Hpos
+      rw [Pattern.hasFreePositiveOcc] at Hpos
+      have Hpos := Bool.of_decide_false Hpos; rw [not_or] at Hpos
+      cases Hpos with
+      | intro Hposψ Hposχ =>
+      intro Hcontra
+      apply HB
+      intros
+      have ih'1 := ih₂𝓖 Hposχ I e B C hm₁ m
+      rw [𝓖, 𝓖, not_imp_not, ← 𝓕, ← 𝓕] at ih'1
+      have ih'2 := ih₁𝓕 Hposψ I e B C hm₁ m
+      apply ih'1; apply Hcontra; apply ih'2; assumption
+  | existential x ψ ih =>
+    cases ih with
+    | intro ih₁𝓕 ih₁𝓖 =>
+    constructor
+    . intros Hpos I e
+      rw [monotone] at *
+      intros B C hm₁ m HB
+      rw [𝓕, Pattern.interpret]
+      rw [𝓕, Pattern.interpret] at HB
+      simp only [Valuation]
+      simp only [Valuation] at HB
+
+      rw [Pattern.hasFreeNegativeOcc] at Hpos
+
+      cases HB with
+      | intro a Ha =>
+      exists a
+      have ih' :=
+        ih₁𝓕 Hpos I ⟨Function.update e.evalEvar x a, e.evalSvar⟩ B C hm₁ m
+      apply ih'
+      apply Ha
+    . intros Hpos I e
+      rw [monotone] at *
+      intros B C hm₁ m HB
+      rw [𝓖, Pattern.interpret]
+      rw [𝓖, Pattern.interpret] at HB
+      simp only [Valuation]
+      simp only [Valuation] at HB
+
+      rw [Pattern.hasFreePositiveOcc] at Hpos
+
+      intro ⟨a, Ha⟩
+      apply HB
+      exists a
+      have ih' :=
+        ih₁𝓖 Hpos I ⟨Function.update e.evalEvar x a, e.evalSvar⟩ B C hm₁ m
+      rw [𝓖, 𝓖, ← 𝓕, ← 𝓕, not_imp_not] at ih'
+      apply ih'
+      apply Ha
   | mu => sorry
 
 set_option Pattern.pp_interpret_hiding false in 
