@@ -1205,7 +1205,50 @@ theorem 𝓕𝓖_monotone :
       rw [𝓖, 𝓖, ← 𝓕, ← 𝓕, not_imp_not] at ih'
       apply ih'
       apply Ha
-  | mu => sorry
+  | mu Z ψ ih =>
+    apply @Classical.byCases (Z = X)
+    . intros Heq
+      simp only
+        [ Heq, if_pos, monotone
+        , Pattern.hasFreeNegativeOcc, Pattern.hasFreePositiveOcc
+        ]
+      constructor <;>
+      ( intros _ I e B C hm₁ m
+        simp only [𝓕, 𝓖]
+        rw
+          [ only_free_var_relevant e.evalEvar e.evalEvar
+            (Function.update e.evalSvar X B)
+            (Function.update e.evalSvar X C)
+          ]; exact id
+        . intros; rfl
+        . intro X' Hf
+          simp only [Pattern.isFreeSvar] at Hf
+          apply @Classical.byCases (X' = X)
+          . intros; simp only [*, if_pos] at Hf;
+          . intros; simp only [*, Function.update, dif_neg]
+      )
+    . intros Hneq
+      cases ih with
+      | intro ih𝓕 ih𝓖 => sorry
+      -- constructor
+      -- . intro Hpos I e
+      --   simp only [monotone]
+      --   intros B C hm₁ m
+      --   simp only [𝓕, Pattern.interpret]
+      --   intros HB D
+      --   have HB := HB D
+      --   intro HC
+      --   apply HB
+      --   rw [Function.update_comm]
+      --   let e_zd : Valuation M := ⟨e.evalEvar, (Function.update e.evalSvar Z D)⟩
+      --   have fe_eq : e.evalEvar = e_zd.evalEvar := rfl
+      --   have
+      --     fs_eq :
+      --       Function.update (Function.update e.evalSvar Z D) X B
+      --         =
+      --       Function.update e_zd.evalSvar X B
+      --     := by simp only [Function.update]
+      --   rw [fe_eq, fs_eq, ← 𝓕]
 
 set_option Pattern.pp_interpret_hiding false in 
 -- Similar to Proposition 3.75
