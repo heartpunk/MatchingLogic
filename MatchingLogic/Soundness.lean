@@ -1242,44 +1242,78 @@ theorem 𝓕𝓖_monotone :
       )
     . intros Hneq
       cases ih with
-      | intro ih𝓕 ih𝓖 => sorry
-      -- constructor
-      -- . intro Hpos I e
-      --   have Hpos := eq_false_of_ne_true Hpos
-      --   simp only [Pattern.hasFreeNegativeOcc] at Hpos
-      --   rw [if_neg] at Hpos <;> (try (intro; apply Hneq; symm; assumption))
-      --   simp only [monotone]
-      --   intros B C hm₁ m
-      --   simp only [𝓕, Pattern.interpret]
-      --   intros HB 
-        -- have HB := HB
-        -- intro HC
-        -- apply HB
-        -- rw [Function.update_comm] at HB
-        --   <;> (try (intro; apply Hneq; symm; assumption))
-        -- let e_zd : Valuation M := ⟨e.evalEvar, (Function.update e.evalSvar Z D)⟩
-        -- have fe_eq : e.evalEvar = e_zd.evalEvar := rfl
-        -- have
-        --   fs_eq :
-        --     Function.update (Function.update e.evalSvar Z D) X B
-        --       =
-        --     Function.update e_zd.evalSvar X B
-        --   := by simp only [Function.update]
-        -- have
-        --   fs_eq₂ :
-        --     Function.update (Function.update e.evalSvar Z D) X C
-        --       =
-        --     Function.update e_zd.evalSvar X C
-        --   := by simp only [Function.update]
+      | intro ih𝓕 ih𝓖 =>
+      constructor
+      . intro Hpos I e
+        have Hpos := eq_false_of_ne_true Hpos
+        simp only [Pattern.hasFreeNegativeOcc] at Hpos
+        rw [if_neg] at Hpos <;> (try (intro; apply Hneq; symm; assumption))
+        simp only [monotone]
+        intros B C hm₁ m
+        simp only [𝓕, Pattern.interpret]
+        intros HB D; have HB := HB D
+        rw [Function.update_comm] at *
+          <;> (try (intro; apply Hneq; symm; assumption))        
+        let e_zd : Valuation M := ⟨e.evalEvar, (Function.update e.evalSvar Z D)⟩
+        have fe_eq : e.evalEvar = e_zd.evalEvar := rfl
+        have
+          fs_eq₁ :
+            Function.update (Function.update e.evalSvar Z D) X B
+              =
+            Function.update e_zd.evalSvar X B
+          := by simp only [Function.update]
+        have
+          fs_eq₂ :
+            Function.update (Function.update e.evalSvar Z D) X C
+              =
+            Function.update e_zd.evalSvar X C
+          := by simp only [Function.update]
+        rw [fe_eq, fs_eq₁, ← 𝓕] at HB
+        rw [fe_eq, fs_eq₂, ← 𝓕]
+        intros HiC
+        apply HB
+        intros m H𝓕B
+        apply HiC
+        apply ih𝓕
+        . apply ne_true_of_eq_false ; try assumption
+        . apply hm₁
+        . assumption 
+      . intro Hpos I e
+        simp only [monotone]
+        intros B C hm₁ m
+        simp only [𝓖, Pattern.interpret]
+        rw [not_imp_not]
+        intros HC D;
+        have HC := HC D
+        rw [Function.update_comm] at *
+          <;> (try (intro; apply Hneq; symm; assumption))    
+        let e_zd : Valuation M := ⟨e.evalEvar, (Function.update e.evalSvar Z D)⟩
+        have fe_eq : e.evalEvar = e_zd.evalEvar := rfl
+        have
+          fs_eq₁ :
+            Function.update (Function.update e.evalSvar Z D) X B
+              =
+            Function.update e_zd.evalSvar X B
+          := by simp only [Function.update]
+        have
+          fs_eq₂ :
+            Function.update (Function.update e.evalSvar Z D) X C
+              =
+            Function.update e_zd.evalSvar X C
+          := by simp only [Function.update]
         
-        -- rw [fe_eq, fs_eq, ← 𝓕] at HB
-        -- rw [Function.update_comm]
-        --   <;> (try (intro; apply Hneq; symm; assumption))
-        -- rw [fe_eq, fs_eq₂, ← 𝓕]
-        -- intros HC𝓕
-
-
-        -- apply ih𝓕; apply ne_true_of_eq_false; assumption
+        rw [fe_eq, fs_eq₂, ← 𝓕] at HC
+        rw [fe_eq, fs_eq₁, ← 𝓕]
+        intros HiB
+        apply HC
+        intros m H𝓕C
+        apply HiB
+        revert H𝓕C
+        have Hneq : ¬ X = Z := by intro; apply Hneq; symm; assumption
+        simp only [Pattern.hasFreePositiveOcc, Hneq, if_false] at Hpos
+        have ih𝓖 := ih𝓖 Hpos I e_zd B C hm₁ m
+        rw [𝓖, 𝓖, not_imp_not, ← 𝓕, ← 𝓕] at ih𝓖
+        assumption
 
 set_option Pattern.pp_interpret_hiding false in 
 -- Similar to Proposition 3.75
