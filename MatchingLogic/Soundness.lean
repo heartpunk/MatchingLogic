@@ -642,10 +642,11 @@ theorem propagationDisjRight_sound {c : Pattern 𝕊}
     intros _ _ _ morphism m 
     exact morphism φ h m
   
-theorem existence_sound {x : EVar} : Γ ⊧ ∃∃ x (Pattern.evar x) := by sorry
-  -- intro _ _ _ _ _ h 
-  -- simp [*]
-  -- use h
+theorem existence_sound {x : EVar} : Γ ⊧ ∃∃ x (Pattern.evar x) := by
+  intro _ _ _ _ _ h 
+  simp only [Pattern.interpret, Function.update_same]
+  use h
+  triv
 
   @[simp]
   theorem nfv_same_eval {x : EVar} (nfv : ¬φ.isFreeEvar x) {m a : M} : 
@@ -1082,9 +1083,9 @@ theorem 𝓕𝓖_monotone :
         rw [dif_neg, dif_neg] <;> try assumption
         apply id
     . intros Hpos
-      rw [Pattern.hasFreePositiveOcc] at Hpos
       apply @Classical.byCases (sv = X)
-      . intro Heq; rw [Heq, if_pos] at Hpos; contradiction; rfl
+      . intro Heq
+        rw [Pattern.hasFreePositiveOcc, Heq, if_pos] at Hpos; contradiction; rfl
       . intro Heq I e
         rw [monotone]
         intros B C _ m H
@@ -1304,11 +1305,7 @@ theorem 𝓕𝓖_monotone :
         
         rw [fe_eq, fs_eq₂, ← 𝓕] at HC
         rw [fe_eq, fs_eq₁, ← 𝓕]
-        intros HiB
-        apply HC
-        intros m H𝓕C
-        apply HiB
-        revert H𝓕C
+        intros HiB; apply HC; intros m H𝓕C; apply HiB; revert H𝓕C
         have Hneq : ¬ X = Z := by intro; apply Hneq; symm; assumption
         simp only [Pattern.hasFreePositiveOcc, Hneq, if_false] at Hpos
         have ih𝓖 := ih𝓖 Hpos I e_zd B C hm₁ m
@@ -1373,7 +1370,7 @@ theorem prefixpoint_sound {X : SVar}
     cases wf with
     | mu _ φ_pos_X =>
     apply prefixpoint_sound φ_pos_X sfi
-  | existence => sorry -- existence_sound 
+  | existence => existence_sound 
   | singleton => sorry -- singleton_sound 
 
   | modusPonens prf₁ prf₂ => modus_ponens_sound prf₁.soundness prf₂.soundness 
