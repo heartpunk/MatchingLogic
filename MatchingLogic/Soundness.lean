@@ -35,11 +35,17 @@ match φ with
 -- TODO (Andrei B): Define implication using sets?
 | φ ⇒ ψ => fun m => (φ.interpret I eval m) → (ψ.interpret I eval m)
 | ∃∃ x φ => fun m => ∃ a : M, φ.interpret I ⟨(Function.update eval.evalEvar x a), eval.evalSvar⟩ m
-| μ X φ => --fun m : M => ∀ B : Set M, φ.interpret I ⟨eval.evalEvar, Function.update eval.evalSvar X B⟩ m → B m
-        -- ⋂ {B ⊆ M | ∥φ∥  e(X ← B) ⊆ B}
-        -- lfp $ (fun A : Set M => φ.interpret I ⟨eval.evalEvar, (Function.update eval.evalSvar X A)⟩)
-        fun m : M => ∀ B : Set M, φ.interpret I ⟨eval.evalEvar, Function.update eval.evalSvar X B⟩ m → B m
--- | p₁;p₂ => fun m => ∃ a : M, ∃ b : M, (p₁.interpret I eval a) ∧ (p₂.interpret I eval b) ∧ I.evalApp a b m -- bypass the explicit use of `raiseFunction`, maybe is easier
+| μ X φ =>
+  -- m ∈ ⋂ {B ⊆ M | e(X ← B)⁺ (φ) ⊆ B}
+  fun m : M =>
+    -- for all B ⊆ M,
+    ∀ B : Set M,
+      -- if e(X ← B) ⊆ B holds
+      (∀ m,
+        φ.interpret I ⟨eval.evalEvar, Function.update eval.evalSvar X B⟩ m → B m
+      ) →
+      -- then m ∈ B
+      B m
 | p₁ ⬝ p₂ => fun m => ∃ a : M, ∃ b : M, (p₁.interpret I eval a) ∧ (p₂.interpret I eval b) ∧ I.evalApp a b m
 | ⊥ => fun _ => False
 
@@ -350,26 +356,26 @@ theorem only_free_var_relevant : ∀ (fe₁ fe₂ : EVar → M) (fs₁ fs₂ : S
       simp only [Function.update]
       apply @Classical.byCases (x = a)
         <;> intro _ <;> simp only [*, Pattern.isFreeEvar, dif_pos]
-  | mu sv ψ ih =>
-    intros fe₁ fe₂ fs₁ fs₂ H₁ H₂ m
-    simp only [Pattern.interpret]
-    apply Iff.intro
-    . intro H B Hψ
-      apply H
-      rw [ih]; assumption
-      . intros _ Hf; simp only [*, Pattern.isFreeEvar]
-      . intros x Hf
-        simp only [Function.update]
-        apply @Classical.byCases (x = sv)
-          <;> intro _ <;> simp only [*, Pattern.isFreeSvar, dif_pos]
-    . intro H B Hψ
-      apply H
-      rw [ih]; assumption
-      . intros _ Hf; simp only [*, Pattern.isFreeEvar]
-      . intros x Hf
-        simp only [Function.update]
-        apply @Classical.byCases (x = sv)
-          <;> intro _ <;> simp only [*, Pattern.isFreeSvar, dif_pos]
+  | mu sv ψ ih => sorry
+    -- intros fe₁ fe₂ fs₁ fs₂ H₁ H₂ m
+    -- simp only [Pattern.interpret]
+    -- apply Iff.intro
+    -- . intro H B Hψ
+    --   apply H
+    --   rw [ih]; assumption
+    --   . intros _ Hf; simp only [*, Pattern.isFreeEvar]
+    --   . intros x Hf
+    --     simp only [Function.update]
+    --     apply @Classical.byCases (x = sv)
+    --       <;> intro _ <;> simp only [*, Pattern.isFreeSvar, dif_pos]
+    -- . intro H B Hψ
+    --   apply H
+    --   rw [ih]; assumption
+    --   . intros _ Hf; simp only [*, Pattern.isFreeEvar]
+    --   . intros x Hf
+    --     simp only [Function.update]
+    --     apply @Classical.byCases (x = sv)
+    --       <;> intro _ <;> simp only [*, Pattern.isFreeSvar, dif_pos]
 
 set_option Pattern.pp_interpret_hiding false in 
 @[simp]
@@ -466,21 +472,21 @@ theorem subf_xy_eq_eval_xey {x y : EVar}  : ∀ (m : M) (e : Valuation M),
         rw [Function.update_comm neq_z_y]
         simp [Function.update] at hₐ
         simp [Function.update, neq_y_z, hₐ]
-    | mu sv ψ ih =>
-      intro m e Hs
-      simp
-      simp at Hfv
-      simp at Hs
-      apply Iff.intro
-      . intro H₁ B H₂
-        apply H₁
-        rw [ih Hfv _ _ Hs]
-        simp [H₂]
-      . intro H₁ B H₂
-        apply H₁
-        rw [ih Hfv _ _ Hs] at H₂
-        simp at H₂
-        simp [H₂]
+    | mu sv ψ ih => sorry
+      -- intro m e Hs
+      -- simp
+      -- simp at Hfv
+      -- simp at Hs
+      -- apply Iff.intro
+      -- . intro H₁ B H₂
+      --   apply H₁
+      --   rw [ih Hfv _ _ Hs]
+      --   simp [H₂]
+      -- . intro H₁ B H₂
+      --   apply H₁
+      --   rw [ih Hfv _ _ Hs] at H₂
+      --   simp at H₂
+      --   simp [H₂]
   . intros Hnot_fv
     apply case_not_fv φ Hnot_fv
  where
@@ -1232,23 +1238,41 @@ theorem 𝓕𝓖_monotone :
       | intro ih𝓕 ih𝓖 => sorry
       -- constructor
       -- . intro Hpos I e
+      --   have Hpos := eq_false_of_ne_true Hpos
+      --   simp only [Pattern.hasFreeNegativeOcc] at Hpos
+      --   rw [if_neg] at Hpos <;> (try (intro; apply Hneq; symm; assumption))
       --   simp only [monotone]
       --   intros B C hm₁ m
       --   simp only [𝓕, Pattern.interpret]
-      --   intros HB D
-      --   have HB := HB D
-      --   intro HC
-      --   apply HB
-      --   rw [Function.update_comm]
-      --   let e_zd : Valuation M := ⟨e.evalEvar, (Function.update e.evalSvar Z D)⟩
-      --   have fe_eq : e.evalEvar = e_zd.evalEvar := rfl
-      --   have
-      --     fs_eq :
-      --       Function.update (Function.update e.evalSvar Z D) X B
-      --         =
-      --       Function.update e_zd.evalSvar X B
-      --     := by simp only [Function.update]
-      --   rw [fe_eq, fs_eq, ← 𝓕]
+      --   intros HB 
+        -- have HB := HB
+        -- intro HC
+        -- apply HB
+        -- rw [Function.update_comm] at HB
+        --   <;> (try (intro; apply Hneq; symm; assumption))
+        -- let e_zd : Valuation M := ⟨e.evalEvar, (Function.update e.evalSvar Z D)⟩
+        -- have fe_eq : e.evalEvar = e_zd.evalEvar := rfl
+        -- have
+        --   fs_eq :
+        --     Function.update (Function.update e.evalSvar Z D) X B
+        --       =
+        --     Function.update e_zd.evalSvar X B
+        --   := by simp only [Function.update]
+        -- have
+        --   fs_eq₂ :
+        --     Function.update (Function.update e.evalSvar Z D) X C
+        --       =
+        --     Function.update e_zd.evalSvar X C
+        --   := by simp only [Function.update]
+        
+        -- rw [fe_eq, fs_eq, ← 𝓕] at HB
+        -- rw [Function.update_comm]
+        --   <;> (try (intro; apply Hneq; symm; assumption))
+        -- rw [fe_eq, fs_eq₂, ← 𝓕]
+        -- intros HC𝓕
+
+
+        -- apply ih𝓕; apply ne_true_of_eq_false; assumption
 
 set_option Pattern.pp_interpret_hiding false in 
 -- Similar to Proposition 3.75
