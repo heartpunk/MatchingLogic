@@ -359,37 +359,19 @@ theorem only_free_var_relevant : ∀ (fe₁ fe₂ : EVar → M) (fs₁ fs₂ : S
   | mu X ψ ih =>
     intros fe₁ fe₂ fs₁ fs₂ H₁ H₂ m
     simp only [Pattern.interpret]
-    apply Iff.intro
-    . intro H B Hψ
+    apply Iff.intro <;>
+    ( intro H B Hψ
       apply H
       intro m₀
-      rw
-        [ih
-          fe₁
-          fe₂
-          (Function.update fs₁ X B)
-          (Function.update fs₂ X B)
-        ]; apply Hψ m₀
-      . intros _ Hf; simp only [*, Pattern.isFreeEvar]
+      have Hψ := Hψ m₀
+      try rw [ih fe₁ fe₂ (Function.update fs₁ X B) (Function.update fs₂ X B)]
+      try rw [ih fe₁ fe₂ (Function.update fs₁ X B) (Function.update fs₂ X B)] at Hψ
+      repeat assumption
       . intros X' Hf
         simp only [Function.update]
         apply @Classical.byCases (X' = X)
-          <;> intro _ <;> simp only [*, Pattern.isFreeSvar, dif_pos]
-    . intro H B Hψ
-      apply H
-      intro m₀
-      rw
-        [ih
-          fe₂
-          fe₁
-          (Function.update fs₂ X B)
-          (Function.update fs₁ X B)
-        ]; apply Hψ m₀
-      . intros _ Hf; simp only [*, Pattern.isFreeEvar]
-      . intros X' Hf
-        simp only [Function.update]
-        apply @Classical.byCases (X' = X)
-          <;> intro _ <;> simp only [*, Pattern.isFreeSvar, dif_pos]
+          <;> intros <;> simp only [*, Pattern.isFreeSvar, dif_pos]
+    )
 
 set_option Pattern.pp_interpret_hiding false in 
 @[simp]
