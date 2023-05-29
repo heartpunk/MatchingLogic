@@ -468,21 +468,25 @@ theorem subf_xy_eq_eval_xey {x y : EVar}  : ∀ (m : M) (e : Valuation M),
         rw [Function.update_comm neq_z_y]
         simp [Function.update] at hₐ
         simp [Function.update, neq_y_z, hₐ]
-    | mu sv ψ ih => sorry
-      -- intro m e Hs
-      -- simp
-      -- simp at Hfv
-      -- simp at Hs
-      -- apply Iff.intro
-      -- . intro H₁ B H₂
-      --   apply H₁
-      --   rw [ih Hfv _ _ Hs]
-      --   simp [H₂]
-      -- . intro H₁ B H₂
-      --   apply H₁
-      --   rw [ih Hfv _ _ Hs] at H₂
-      --   simp at H₂
-      --   simp [H₂]
+    | mu sv ψ ih =>
+      intro m e Hs
+      simp
+      simp at Hfv
+      simp at Hs
+      apply Iff.intro
+      . intro H₁ B H₂
+        apply H₁
+        intro m
+        rw [ih Hfv _ _ Hs]
+        simp [H₂ m]
+        apply H₂ m
+      . intro H₁ B H₂
+        apply H₁
+        intro m
+        have H₂ := H₂ m
+        rw [ih Hfv _ _ Hs] at H₂
+        simp at H₂
+        apply H₂
   . intros Hnot_fv
     apply case_not_fv φ Hnot_fv
  where
