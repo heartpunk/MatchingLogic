@@ -1333,7 +1333,18 @@ theorem subf_Xδ_eq_eval_Xeδ {X : SVar} {δ : Pattern 𝕊} :
       ⟨ e.evalEvar, Function.update e.evalSvar X (Pattern.interpret I e δ) ⟩
       m
   := by
-    sorry
+    intros
+    rw [Pattern.subst_not_free_svar _ _ _ Hnot_fv]
+    rw [only_free_var_relevant]
+    . intros
+      simp only [Function.update]
+    . intros X' H'
+      simp only [Function.update]
+      apply @Classical.byCases (X' = X)
+      . intros eq
+        exfalso; apply Hnot_fv; rw [← eq, H']
+      . intros neq
+        simp only [neq, dif_neg]
 
 set_option Pattern.pp_interpret_hiding false in 
 theorem prefixpoint_sound {X : SVar}
