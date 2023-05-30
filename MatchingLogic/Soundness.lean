@@ -507,15 +507,14 @@ theorem subf_xy_eq_eval_xey {x y : EVar}  : ∀ (m : M) (e : Valuation M),
     rw [Pattern.subst_not_free_evar _ _ _ Hnot_fv]
     rw [only_free_var_relevant]
     . intros x₁ H₁
-      simp [Function.update]
+      simp only [Function.update]
       apply @Classical.byCases (x₁ = x)
       . intros eq
         exfalso; apply Hnot_fv; rw [← eq, H₁]
       . intros neq
-        simp [neq]
+        simp only [neq, dif_neg]
     . intros
-      simp [Function.update]
-
+      simp only [Function.update]
 
 set_option Pattern.pp_interpret_hiding false in 
 theorem existQuan_sound {x y : EVar} :
