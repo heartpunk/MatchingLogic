@@ -1471,45 +1471,72 @@ theorem subf_Xδ_eq_eval_Xeδ {X : SVar} {δ : Pattern 𝕊} :
       simp only [Pattern.interpret, eq_iff_iff, Pattern.substSvar]
       simp only [Pattern.substitutableForSvarIn, Hfv, if_true, Bool.decide_iff]
         at Hs
+      cases Hs with
+      | intro Hfvδ Hs =>
       simp only
         [Pattern.isFreeSvar, Bool.ite_eq_true_distrib, if_false_left_eq_and]
         at Hfv
       cases Hfv with
       | intro Hneq Hfv =>
-      simp only [Hneq, if_false]
-      cases Hs with
-      | intro Hfvδ Hs =>
-      sorry
-      -- apply Iff.intro
-      -- . intros H₁ B H₂
-      --   simp only [Pattern.interpret] at H₁
-        -- apply H₁
-        -- intro m H
-        -- apply H₂
-        -- rw [ih] at H
-        -- simp only [Valuation] at H
-        -- let e' : Valuation M := ⟨e.evalEvar, Function.update e.evalSvar Z B ⟩
-        -- have
-        --   eqδ : Pattern.interpret I e' δ = λ x => Pattern.interpret I e' δ x := rfl
-        -- -- rw [eqδ] at H
-        -- have
-        --   eqδ : forall x, Pattern.interpret I e δ x = Pattern.interpret I e' δ x
-        --     := by
-        --   intro x
-        --   rw
-        --     [ only_free_var_relevant
-        --         e.evalEvar
-        --         e'.evalEvar
-        --         e.evalSvar
-        --         e'.evalSvar
-        --     ]
-        --   . intros X' f; simp only [Valuation]
-        --   . intros X' f; simp only [Valuation, Function.update]
-        --     apply @byCases (X' = Z)
-        --     . intros Heq; simp only [Heq] at f; contradiction
-        --     . intros Hneq; simp only [Hneq, dif_neg];
-        
-
+      simp only [Hneq, if_false, Pattern.interpret]
+      apply Iff.intro
+      . intros H₁ B H₂
+        let e_zb : Valuation M := ⟨e.evalEvar, Function.update e.evalSvar Z B ⟩
+        apply H₁
+        intros m' H
+        rw [ih Hfv m' e_zb Hs] at H
+        have
+          eqδ : Pattern.interpret I e_zb δ = λ x => Pattern.interpret I e_zb δ x := rfl
+        rw [eqδ] at H
+        have
+          eqδ' : forall x, Pattern.interpret I e_zb δ x = Pattern.interpret I e δ x
+            := by
+          intro x
+          rw
+            [ only_free_var_relevant
+                e.evalEvar
+                e_zb.evalEvar
+                e.evalSvar
+                e_zb.evalSvar
+            ]
+          . intros X' f; simp only [Valuation]
+          . intros X' f; simp only [Valuation, Function.update]
+            apply @byCases (X' = Z)
+            . intros Heq; simp only [Heq] at f; contradiction
+            . intros Hneq; simp only [Hneq, dif_neg];
+        simp only [eqδ'] at H
+        apply H₂
+        rw [Function.update_comm Hneq]
+        exact H
+      . intros H₂ B H₁
+        let e_zb : Valuation M := ⟨e.evalEvar, Function.update e.evalSvar Z B ⟩
+        apply H₂
+        intros m' H
+        apply H₁
+        rw [ih Hfv m' e_zb Hs]
+        have
+          eqδ : Pattern.interpret I e_zb δ = λ x => Pattern.interpret I e_zb δ x := rfl
+        rw [eqδ]
+        have
+          eqδ' : forall x, Pattern.interpret I e_zb δ x = Pattern.interpret I e δ x
+            := by
+          intro x
+          rw
+            [ only_free_var_relevant
+                e.evalEvar
+                e_zb.evalEvar
+                e.evalSvar
+                e_zb.evalSvar
+            ]
+          . intros X' f; simp only [Valuation]
+          . intros X' f; simp only [Valuation, Function.update]
+            apply @byCases (X' = Z)
+            . intros Heq; simp only [Heq] at f; contradiction
+            . intros Hneq; simp only [Hneq, dif_neg];
+        simp only [eqδ']
+        rw [Function.update_comm]
+          <;> try (intro contra; simp only [Eq.symm contra] at Hneq)
+        exact H
   . intros Hnot_fv
     apply case_not_fv φ Hnot_fv
  where
