@@ -1577,7 +1577,7 @@ theorem prefixpoint_sound {X : SVar}
   have monotone𝓕 : monotone (𝓕 I e φ X) := by
     apply (𝓕𝓖_monotone φ X).1; assumption
   
-  -- Case "⊆" from Claim 1 from the Knaster-Tarski Theorem
+  -- Case "⊆" of Claim 1 from the Knaster-Tarski Theorem
   intro B
   rw [← 𝓕]
   intro HB
