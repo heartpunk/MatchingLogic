@@ -1570,17 +1570,26 @@ theorem prefixpoint_sound {X : SVar}
 := by
   intros
   intro M _ I _ e m
-  rw [Pattern.interpret]
-  intro H
-  rw [subf_Xδ_eq_eval_Xeδ] at H <;> try assumption
+  simp only [Pattern.interpret]
+  intro 𝓕_μ𝓕
+  rw [subf_Xδ_eq_eval_Xeδ] at 𝓕_μ𝓕 <;> try assumption
   
   have monotone𝓕 : monotone (𝓕 I e φ X) := by
     apply (𝓕𝓖_monotone φ X).1; assumption
-
-  sorry
-  -- I need Proposition 3.80 (i)
-  -- So most likely I need Proposition 3.79 (i)
-  -- So most likely I need the Knaster-Tarski theorem
+  
+  -- Case "⊆" from Claim 1 from the Knaster-Tarski Theorem
+  intro B
+  rw [← 𝓕]
+  intro HB
+  rw [← 𝓕] at 𝓕_μ𝓕
+  apply HB
+  apply monotone𝓕 (Pattern.interpret I e (μ X φ))
+  simp only [Pattern.interpret]
+  intro m Hμ
+  apply Hμ
+  intros m' Hm'
+  rw [← 𝓕] at Hm'
+  apply HB; apply Hm'; exact 𝓕_μ𝓕
 
 -- Global ?
   theorem Proof.soundness {φ : Pattern 𝕊} : Γ ⊢ φ → Γ ⊧ φ 
