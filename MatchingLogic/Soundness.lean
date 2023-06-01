@@ -653,14 +653,14 @@ section
     use h
     triv
 
-  @[simp]
-  theorem nfv_same_eval {x : EVar} (nfv : ¬φ.isFreeEvar x) {m a : M} : 
-    φ.interpret I ⟨Function.update e.evalEvar x a, e.evalSvar⟩ m ↔ φ.interpret I e m := by sorry 
+  -- @[simp]
+  -- theorem nfv_same_eval {x : EVar} (nfv : ¬φ.isFreeEvar x) {m a : M} : 
+  --   φ.interpret I ⟨Function.update e.evalEvar x a, e.evalSvar⟩ m ↔ φ.interpret I e m := by sorry 
 
-  set_option Pattern.pp_interpret_hiding false in
-  theorem existGen_sound {x : EVar} (nfv : ¬ψ.isFreeEvar x) :
-    Γ ⊧ φ ⇒ ψ → Γ ⊧ ∃∃ x φ ⇒ ψ
-  := by sorry
+  -- set_option Pattern.pp_interpret_hiding false in
+  -- theorem existGen_sound {x : EVar} (nfv : ¬ψ.isFreeEvar x) :
+  --   Γ ⊧ φ ⇒ ψ → Γ ⊧ ∃∃ x φ ⇒ ψ
+  -- := by sorry
     -- intros h₀ M inst I hΓ e m h
     -- simp at h 
     -- cases h with | intro a hExists =>
@@ -860,8 +860,8 @@ section
   --     exact And.intro qq hRightBody 
       
 
-  theorem equiv_formulas_implies_equiv_context_of_formulas {C : AppContext 𝕊} : (Γ ⊧ (φ ⇔ ψ)) → (Γ ⊧ (C[φ] ⇔ C[ψ])) := by 
-    sorry 
+  -- theorem equiv_formulas_implies_equiv_context_of_formulas {C : AppContext 𝕊} : (Γ ⊧ (φ ⇔ ψ)) → (Γ ⊧ (C[φ] ⇔ C[ψ])) := by 
+  --   sorry 
   
   -- set_option Pattern.pp_interpret_hiding false in  
   -- theorem false_formula_implies_false_context_of_formula {C : AppContext 𝕊} (hg : Γ ⊧ φ ⇔ ⊥) 
@@ -883,8 +883,8 @@ section
 
   -- set_option maxHeartbeats 2000000
 
-  set_option Pattern.pp_interpret_hiding false in 
-  theorem singleton_sound {C₁ C₂ : AppContext 𝕊} {x : EVar} : Γ ⊧ ∼(C₁[Pattern.evar x ⋀ φ] ⋀ C₂[Pattern.evar x ⋀ ∼φ]) := by sorry
+  -- set_option Pattern.pp_interpret_hiding false in 
+  -- theorem singleton_sound {C₁ C₂ : AppContext 𝕊} {x : EVar} : Γ ⊧ ∼(C₁[Pattern.evar x ⋀ φ] ⋀ C₂[Pattern.evar x ⋀ ∼φ]) := by sorry
   --   intro M inst I hΓ e m h 
   --   rw [interpret_conj] at h 
   --   rw [interpret_bottom] at * 
@@ -955,8 +955,8 @@ section
   --     sorry  
   --   . sorry 
 
-  set_option Pattern.pp_interpret_hiding false in
-  theorem substitution_sound {X : SVar} (sfi : ψ.substitutableForSvarIn X φ) : Γ ⊧ φ → Γ ⊧ Pattern.substSvar φ X ψ := by sorry
+  -- set_option Pattern.pp_interpret_hiding false in
+  -- theorem substitution_sound {X : SVar} (sfi : ψ.substitutableForSvarIn X φ) : Γ ⊧ φ → Γ ⊧ Pattern.substSvar φ X ψ := by sorry
   --   intros h₀ M inst I hΓ e m
   --   specialize h₀ hΓ e m 
   --   rw [sfi_same_eval sfi] at * 
