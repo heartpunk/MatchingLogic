@@ -342,7 +342,7 @@ section
         simp only [Pattern.isFreeSvar, Bool.decide_iff, Or.inl, *];
     | existential a ψ ih =>
       intros fe₁ fe₂ fs₁ fs₂ H₁ H₂ m
-      simp at H₁
+      simp only [Pattern.isFreeEvar] at H₁
       simp only [Pattern.interpret]
       apply Iff.intro <;> intro ⟨a₁, _⟩ <;> exists a₁ <;> rw [ih] <;> try assumption
       . intro x _
@@ -527,7 +527,7 @@ section
     Pattern.substitutableForEvarIn x y φ → Γ ⊧ φ[x ⇐ᵉ Pattern.evar y] ⇒ ∃∃ x φ
   := by
       intros h₁ M _ I _ eval m hₘ
-      simp at *
+      simp only [Pattern.interpret]
       exists eval.evalEvar y
       -- Corollary 3.71
       rw [subf_xy_eq_eval_xey _ _ h₁] at hₘ
@@ -692,55 +692,49 @@ section
     {ψ : Pattern 𝕊} {x : EVar} (Hnfv : ¬ψ.isFreeEvar x) :
       Γ ⊧ ψ ⬝ ∃∃ x φ ⇒ ∃∃ x (ψ ⬝ φ)
   := by
-      intros M _ I _ e m
-      simp at *
-      intro a₁ Hψ a₂ a₃ _ _
-      exists a₃
-      exists a₁
-      constructor
-      . rw
-          [ only_free_var_relevant
-              (Function.update e.evalEvar x a₃)
-              e.evalEvar
-              e.evalSvar
-              e.evalSvar
-          ]
-        apply Hψ
-        { intros x₀ Hfv
-          simp [Function.update]
-          intros eq; rw [eq] at Hfv; rw [Hnfv] at Hfv; contradiction
-        }
-        { simp }
-      . exists a₂
+    intros M _ I _ e m
+    simp only [Pattern.interpret]
+    intro ⟨a₁, a₂, Hψ, ⟨a₃, Hφ⟩, He⟩ 
+    exists a₃; exists a₁; exists a₂
+    simp only [*, and_true]
+    rw
+      [ only_free_var_relevant
+          (Function.update e.evalEvar x a₃)
+          e.evalEvar
+          e.evalSvar
+          e.evalSvar
+      ]; assumption
+    { intros x₀ Hfv
+      simp only
+        [Function.update, eq_rec_constant, dite_eq_ite, ite_eq_right_iff]
+      intros eq; rw [eq] at Hfv; exfalso; apply Hnfv; apply Hfv
+    }
+    { simp only [implies_true] }
 
   set_option Pattern.pp_interpret_hiding false in 
   theorem propagationExistRight_sound
-    {ψ : Pattern 𝕊} {x : EVar} (nfv : ¬ψ.isFreeEvar x) :
+    {ψ : Pattern 𝕊} {x : EVar} (Hnfv : ¬ψ.isFreeEvar x) :
       Γ ⊧ ∃∃ x φ ⬝ ψ ⇒ ∃∃ x (φ ⬝ ψ)
   := by
     intros M _ I _ e m 
-    simp at *
-    intros a₁ a₂ Hφ a₃ Hψ Happ
-    exists a₂
-    exists a₁
-    constructor
-    . apply Hφ
-    . exists a₃
-      constructor
-      rw 
-        [ only_free_var_relevant
-            (Function.update e.evalEvar x a₂)
-            e.evalEvar
-            e.evalSvar
-            e.evalSvar
-        ]
-      apply Hψ
-      { intros h₀ Hfv
-        simp [Function.update]
-        intros eq; rw [eq] at Hfv; rw [nfv] at Hfv; contradiction
-      }
-      { simp }
-      apply Happ
+    simp only [Pattern.interpret]
+    intro ⟨a₁, a₂, ⟨a₃, Hφ⟩, ⟨Hψ, He⟩⟩
+    exists a₃; exists a₁; exists a₂
+    simp only [*, and_true, true_and]
+    -- constructor
+    rw
+      [ only_free_var_relevant
+          (Function.update e.evalEvar x a₃)
+          e.evalEvar
+          e.evalSvar
+          e.evalSvar
+      ]; assumption
+    { intros x₀ Hfv
+      simp only
+        [Function.update, eq_rec_constant, dite_eq_ite, ite_eq_right_iff]
+      intros eq; rw [eq] at Hfv; exfalso; apply Hnfv; apply Hfv
+    }
+    { simp only [implies_true] }
 
   theorem dni { p : Prop } : p → ¬¬p := 
     fun hp : p =>
