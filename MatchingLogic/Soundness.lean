@@ -965,13 +965,6 @@ section
   --   . dsimp at * 
   --     sorry  
   --   . sorry 
-
-  -- set_option Pattern.pp_interpret_hiding false in
-  -- theorem substitution_sound {X : SVar} (sfi : ψ.substitutableForSvarIn X φ) : Γ ⊧ φ → Γ ⊧ Pattern.substSvar φ X ψ := by sorry
-  --   intros h₀ M inst I hΓ e m
-  --   specialize h₀ hΓ e m 
-  --   rw [sfi_same_eval sfi] at * 
-  --   exact h₀ 
   
   -- set_option Pattern.pp_interpret_hiding false in 
   -- @[simp]
@@ -1596,6 +1589,18 @@ section
     rw [← 𝓕] at Hm'
     apply HB; apply Hm'; exact 𝓕_μ𝓕
 
+  set_option Pattern.pp_interpret_hiding false in
+  theorem substitution_sound {X : SVar} (sfi : ψ.substitutableForSvarIn X φ) :
+    Γ ⊧ φ → Γ ⊧ Pattern.substSvar φ X ψ
+  := by
+    intros h M inst I hΓ e m
+    let
+      e' : Valuation M :=
+        ⟨e.evalEvar, Function.update e.evalSvar X (Pattern.interpret I e ψ)⟩
+    specialize h hΓ e' m
+    rw [subf_Xδ_eq_eval_Xeδ]
+    assumption; assumption
+
   -- Global?
   theorem Proof.soundness {φ : Pattern 𝕊} : Γ ⊢ φ → Γ ⊧ φ 
   | premise _ prf => premise_sound prf 
@@ -1618,7 +1623,7 @@ section
   | existGen Hnfv prf => existGen_sound Hnfv prf.soundness 
   | framingLeft prf => framing_left_sound prf.soundness    
   | framingRight prf => framing_right_sound prf.soundness 
-  | substitution sfi prf => sorry -- substitution_sound sfi prf.soundness 
+  | substitution sfi prf => substitution_sound sfi prf.soundness 
   | knasterTarski sfi prf => sorry -- knasterTarski_sound wf sfi prf.soundness 
 
 end 
