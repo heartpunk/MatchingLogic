@@ -657,18 +657,29 @@ section
   -- theorem nfv_same_eval {x : EVar} (nfv : ¬φ.isFreeEvar x) {m a : M} : 
   --   φ.interpret I ⟨Function.update e.evalEvar x a, e.evalSvar⟩ m ↔ φ.interpret I e m := by sorry 
 
-  -- set_option Pattern.pp_interpret_hiding false in
-  -- theorem existGen_sound {x : EVar} (nfv : ¬ψ.isFreeEvar x) :
-  --   Γ ⊧ φ ⇒ ψ → Γ ⊧ ∃∃ x φ ⇒ ψ
-  -- := by sorry
-    -- intros h₀ M inst I hΓ e m h
-    -- simp at h 
-    -- cases h with | intro a hExists =>
-    -- specialize h₀ hΓ e m
-    -- rw [interpret_impl] at h₀ 
-    -- rw [nfv_same_eval] at hExists
-    -- exact h₀ hExists 
-    -- ls 
+  set_option Pattern.pp_interpret_hiding false in
+  theorem existGen_sound {x : EVar} (Hnfv : ¬ψ.isFreeEvar x) :
+    Γ ⊧ φ ⇒ ψ → Γ ⊧ ∃∃ x φ ⇒ ψ
+  := by
+    intros h M _ I hΓ e m
+    simp only [Pattern.interpret] at *
+    intro ⟨a, hφ⟩ 
+    let e' : Valuation M := ⟨Function.update e.evalEvar x a, e.evalSvar⟩
+    specialize h hΓ e' m
+    have hψ := h hφ
+    rw
+      [ only_free_var_relevant
+          (Function.update e.evalEvar x a)
+          e.evalEvar
+          e.evalSvar
+          e.evalSvar
+      ] at hψ
+    assumption
+    { intros x₀ Hfv
+      simp only [Function.update]
+      apply @Classical.byCases (x₀ = x) <;> (intro; simp only [dif_neg, *] at *)
+    }
+    { intros; rfl }
 
   set_option Pattern.pp_interpret_hiding false in 
   theorem union_of_app_left {m m₁ m₂ : M} {x : EVar} : ((φ.interpret I e m₁) ∧ (∃ a, ψ.interpret I { evalEvar := Function.update e.evalEvar x a, evalSvar := e.evalSvar } m₂) ∧ (Interpretation.evalApp I m₁ m₂ m)) ↔ 
@@ -879,15 +890,15 @@ section
   --   rw [interpret_bottom] at htemp
   --   rw [htemp] at h
   --   simp [*] at h
-    
-
-  -- set_option maxHeartbeats 2000000
 
   -- set_option Pattern.pp_interpret_hiding false in 
-  -- theorem singleton_sound {C₁ C₂ : AppContext 𝕊} {x : EVar} : Γ ⊧ ∼(C₁[Pattern.evar x ⋀ φ] ⋀ C₂[Pattern.evar x ⋀ ∼φ]) := by sorry
+  -- theorem singleton_sound {C₁ C₂ : AppContext 𝕊} {x : EVar} :
+  --   Γ ⊧ ∼(C₁[Pattern.evar x ⋀ φ] ⋀ C₂[Pattern.evar x ⋀ ∼φ])
+  -- := by
   --   intro M inst I hΓ e m h 
   --   rw [interpret_conj] at h 
-  --   rw [interpret_bottom] at * 
+  --   rw [interpret_bottom]
+
   --   let p := (Pattern.interpret I e φ) (e.evalEvar x)
   --   let hpnp : p ∨ ¬p := Classical.em p
   --   cases hpnp 
@@ -1604,7 +1615,7 @@ section
   | singleton => sorry -- singleton_sound 
 
   | modusPonens prf₁ prf₂ => modus_ponens_sound prf₁.soundness prf₂.soundness 
-  | existGen nfv prf => sorry -- existGen_sound nfv prf.soundness 
+  | existGen Hnfv prf => existGen_sound Hnfv prf.soundness 
   | framingLeft prf => framing_left_sound prf.soundness    
   | framingRight prf => framing_right_sound prf.soundness 
   | substitution sfi prf => sorry -- substitution_sound sfi prf.soundness 
