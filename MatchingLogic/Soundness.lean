@@ -291,10 +291,10 @@ section
       simp only [Pattern.isFreeSvar]
     | bottom =>
       intros
-      simp only [*, Pattern.interpret, Pattern.isFreeEvar, Pattern.isFreeSvar]
+      simp only [*, Pattern.interpret]
     | symbol =>
       intros
-      simp only [*, Pattern.interpret, Pattern.isFreeEvar, Pattern.isFreeSvar]
+      simp only [*, Pattern.interpret]
     | application ψ χ ih₁ ih₂ =>
       intros fe₁ fe₂ fs₁ fs₂ H₁ H₂ m
       apply Iff.intro
@@ -344,18 +344,18 @@ section
       intros fe₁ fe₂ fs₁ fs₂ H₁ H₂ m
       simp only [Pattern.isFreeEvar] at H₁
       simp only [Pattern.interpret]
-      apply Iff.intro <;> intro ⟨a₁, _⟩ <;> exists a₁ <;> rw [ih] <;> try assumption
+      apply Iff.intro <;> (intro ⟨a₁, _⟩; exists a₁; rw [ih] <;> try assumption)
       . intro x _
         simp only [Function.update]
         apply @Classical.byCases (x = a)
-          <;> intro _ <;> simp only [*, Pattern.isFreeEvar, dif_pos]
+          <;> intro <;> simp only [*, Pattern.isFreeEvar, dif_pos]
       . intro x _
         rw [H₂]
         simp only [Pattern.isFreeSvar, *]
       . intro x _
         simp only [Function.update]
         apply @Classical.byCases (x = a)
-          <;> intro _ <;> simp only [*, Pattern.isFreeEvar, dif_pos]
+          <;> intro <;> simp only [*, Pattern.isFreeEvar, dif_pos]
     | mu X ψ ih =>
       intros fe₁ fe₂ fs₁ fs₂ H₁ H₂ m
       simp only [Pattern.interpret]
@@ -388,13 +388,12 @@ section
       | evar ev =>
         intros Hs
         rw [Pattern.isFreeEvar, Ne.ite_eq_left_iff] at Hfv
+          <;> try intro; contradiction
         intros e _
         simp only
-          [ Pattern.substEvar, Hfv
-          , ite_true, Function.update, Pattern.interpret, dite_true
-          , eq_rec_constant, dite_eq_ite
+          [ Pattern.substEvar, Pattern.interpret, Hfv, Function.update
+          , ite_true, eq_rec_constant, dite_eq_ite
           ]
-        intro contra; contradiction;
       | svar sv => intros; simp only [Pattern.interpret]
       | bottom => intros; simp only [Pattern.interpret]
       | symbol => intros; simp only [Pattern.interpret]
@@ -404,8 +403,7 @@ section
         simp only [eq_iff_iff]
         apply Iff.intro
         . intro ⟨a₁, a₂, h₁, h₂, h₃⟩
-          exists a₁
-          exists a₂
+          exists a₁; exists a₂
           apply And.intro
           . apply @Classical.byCases (ψ.isFreeEvar x)
             . intros
@@ -420,8 +418,7 @@ section
                 rw [← case_not_fv χ] <;> try assumption
             . assumption
         . intro ⟨a₁, a₂, h₁, h₂, h₃⟩
-          exists a₁
-          exists a₂
+          exists a₁; exists a₂
           apply And.intro
           . apply @Classical.byCases (ψ.isFreeEvar x)
             . intros
@@ -457,8 +454,7 @@ section
         simp only
           [ Pattern.substitutableForEvarIn, Pattern.isFreeEvar
           , Bool.ite_eq_true_distrib
-          , if_false_left_eq_and, ite_eq_left_iff, not_not, if_true_right_eq_or
-          , or_def_imp_neg
+          , if_false_left_eq_and, if_true_right_eq_or, not_not, or_def_imp_neg
           ]
         simp only
           [ Pattern.isFreeEvar, Bool.ite_eq_true_distrib, if_false_left_eq_and
@@ -484,7 +480,7 @@ section
           rw [Function.update_comm neq_z_y]
           simp only [Function.update, eq_rec_constant, dite_eq_ite] at hₐ
           simp only
-            [hₐ
+            [ hₐ
             , Function.update, eq_rec_constant, neq_y_z, dite_eq_ite, ite_false
             ]
       | mu sv ψ ih =>
@@ -626,11 +622,11 @@ section
     cases hexists with | intro hPatterns hright => 
     cases hright with | intro cInterp hEvalApp => 
     apply Or.elim hPatterns 
-    . intro hPhi 
-      let left := And.intro hPhi (And.intro cInterp hEvalApp) 
+    . intro Hφ 
+      let left := And.intro Hφ (And.intro cInterp hEvalApp) 
       exact Or.inl $ Exists.intro a $ Exists.intro b left  
-    . intro hPsi 
-      let right := And.intro hPsi (And.intro cInterp hEvalApp)
+    . intro Hψ 
+      let right := And.intro Hψ (And.intro cInterp hEvalApp)
       exact Or.inr $ Exists.intro a $ Exists.intro b right 
 
   instance : Morphism (Pattern.interpret I e) where
@@ -1229,7 +1225,7 @@ section
           , Pattern.hasFreeNegativeOcc, Pattern.hasFreePositiveOcc
           ]
         constructor <;>
-        ( intros _ I e B C hm₁ m
+        ( intros _ I e B C _ m
           simp only [𝓕, 𝓖]
           rw
             [ only_free_var_relevant e.evalEvar e.evalEvar
@@ -1401,12 +1397,11 @@ section
           . intro Hnot_fvχ
             rw [case_not_fv χ] <;> try assumption
       | existential z ψ ih =>
-        simp only [Pattern.isFreeSvar] at Hfv
+        simp only [Pattern.isFreeSvar] at Hfv; try assumption
         simp only
           [ Pattern.substitutableForSvarIn, Pattern.isFreeSvar, Hfv
           , Bool.ite_eq_true_distrib, Bool.decide_iff
-          , if_false_left_eq_and, if_true_right_eq_or
-          , ite_eq_left_iff, not_not, or_def_imp_neg, decide_eq_false
+          , if_true_right_eq_or, or_def_imp_neg
           ]
         intro m e H
         cases H True.intro with | intro H₁ H₂ =>
@@ -1435,7 +1430,7 @@ section
               apply @byCases (x' = z)
               . intros Heq; simp only [Heq] at f; contradiction
               . intros Hneq; simp only [Hneq, dif_neg];
-            . intros X' f; simp only [Valuation]
+            . intros X' _; simp only [Valuation]
           simp only [eqδ]
           assumption
         . intro ⟨a, hₐ⟩
@@ -1460,7 +1455,7 @@ section
               apply @byCases (x' = z)
               . intros Heq; simp only [Heq] at f; contradiction
               . intros Hneq; simp only [Hneq, dif_neg];
-            . intros X' f; simp only [Valuation]
+            . intros X' _; simp only [Valuation]
           simp only [eqδ] at hₐ
           assumption
       | mu Z ψ ih =>
@@ -1496,7 +1491,7 @@ section
                   e.evalSvar
                   e_zb.evalSvar
               ]
-            . intros X' f; simp only [Valuation]
+            . intros X' _; simp only [Valuation]
             . intros X' f; simp only [Valuation, Function.update]
               apply @byCases (X' = Z)
               . intros Heq; simp only [Heq] at f; contradiction
@@ -1525,7 +1520,7 @@ section
                   e.evalSvar
                   e_zb.evalSvar
               ]
-            . intros X' f; simp only [Valuation]
+            . intros X' _; simp only [Valuation]
             . intros X' f; simp only [Valuation, Function.update]
               apply @byCases (X' = Z)
               . intros Heq; simp only [Heq] at f; contradiction
