@@ -1694,8 +1694,7 @@ section
       e' : Valuation M :=
         ⟨e.evalEvar, Function.update e.evalSvar X (Pattern.interpret I e ψ)⟩
     specialize h hΓ e' m
-    rw [subf_Xδ_eq_eval_Xeδ]
-    assumption; assumption
+    rw [subf_Xδ_eq_eval_Xeδ] <;> assumption
 
   -- Global?
   theorem Proof.soundness {φ : Pattern 𝕊} : Γ ⊢ φ → Γ ⊧ φ 
