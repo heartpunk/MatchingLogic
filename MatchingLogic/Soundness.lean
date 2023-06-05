@@ -812,22 +812,26 @@ section
   --     rw [dn] at h 
   --     ls
 
+-- TODO (Andrei B): Do we need these two?
+  -- set_option Pattern.pp_interpret_hiding false in
+  -- theorem
+  --   impl_right_appl {χ : Pattern 𝕊} :
+  --     Valuation.satifies I e (φ ⇒ ψ) → Valuation.satifies I e ((φ ⬝ χ) ⇒ (ψ ⬝ χ))
+  --   := by
+  --     simp only [Valuation.satifies, Pattern.interpret]
+  --     intro H m ⟨a₁, a₂, h₁, h₂, h₃⟩
+  --     exists a₁; exists a₂
+  --     simp only [*]
 
-  -- set_option Pattern.pp_interpret_hiding false in 
-  -- theorem impl_formulas_implies_impl_formulas_right_appl {χ : Pattern 𝕊} {m : M} : (φ ⇒ ψ).interpret I e m → ((φ ; χ) ⇒ (ψ ; χ)).interpret I e m := by 
-  --   intros h
-  --   rw [interpret_impl] at h
-  --   rw [interpret_impl] at * 
-  --   intro h₀ 
-  --   rw [interpret_app] at h₀
-  --   cases h₀ with | intro h₀a h₀body =>
-  --   use h₀a   
-  --   cases h₀body with | intro h₀b hbody => 
-  --   use h₀b 
-  --   cases hbody with | intro hLeft hRight =>
-  --   have hImp : Pattern.interpret I e ψ h₀a := by    
-  --     ls 
-  --   exact { left := hImp, right := hRight }
+  -- set_option Pattern.pp_interpret_hiding false in
+  -- theorem
+  --   impl_left_appl {χ : Pattern 𝕊} :
+  --     Valuation.satifies I e (φ ⇒ ψ) → Valuation.satifies I e ((χ ⬝ φ) ⇒ (χ ⬝ ψ))
+  --   := by 
+  --     simp only [Valuation.satifies, Pattern.interpret]
+  --     intro H m ⟨a₁, a₂, h₁, h₂, h₃⟩
+  --     exists a₁; exists a₂
+  --     simp only [*]
 
   -- set_option Pattern.pp_interpret_hiding false in 
   -- theorem impl_formulas_implies_impl_context_of_formulas {C : AppContext 𝕊} : (Γ ⊧ (φ ⇒ ψ)) → (Γ ⊧ (C[φ] ⇒ C[ψ])) := by 
@@ -887,15 +891,113 @@ section
   --   rw [htemp] at h
   --   simp [*] at h
 
-  -- set_option Pattern.pp_interpret_hiding false in 
-  -- theorem singleton_sound {C₁ C₂ : AppContext 𝕊} {x : EVar} :
-  --   Γ ⊧ ∼(C₁[Pattern.evar x ⋀ φ] ⋀ C₂[Pattern.evar x ⋀ ∼φ])
-  -- := by
-  --   intro M inst I hΓ e m h 
-  --   rw [interpret_conj] at h 
-  --   rw [interpret_bottom]
+  set_option Pattern.pp_interpret_hiding false in
+  -- Similar to Proposition 3.95
+  theorem context_impl {C : AppContext 𝕊} :
+    Valuation.satifies I e (φ ⇒ ψ) → Valuation.satifies I e (C[φ] ⇒ C[ψ])
+  := by
+    intro H
+    induction C with
+    | empty => simp only [AppContext.insert]; assumption
+    | left χ C' ih =>
+      simp only [AppContext.insert, Valuation.satifies, Pattern.interpret] at *
+      intro m ⟨a₁, a₂, h₁, h₂, h₃⟩
+      exists a₁; exists a₂
+      simp only [*]
+    | right χ C' ih =>
+      simp only [AppContext.insert, Valuation.satifies, Pattern.interpret] at *
+      intro m ⟨a₁, a₂, h₁, h₂, h₃⟩
+      exists a₁; exists a₂
+      simp only [*]
 
-  --   let p := (Pattern.interpret I e φ) (e.evalEvar x)
+  set_option Pattern.pp_interpret_hiding false in  
+  -- Similar to Proposition 3.95
+  theorem context_equiv {C : AppContext 𝕊} :
+    Valuation.satifies I e (φ ⇔ ψ) → Valuation.satifies I e (C[φ] ⇔ C[ψ])
+  := by
+    simp only [Valuation.satifies, Pattern.equivalence, interpret_conj]
+    intro H m
+    constructor
+      <;> apply context_impl <;> simp only [Valuation.satifies, H, imp_true_iff]
+
+  set_option Pattern.pp_interpret_hiding false in
+  -- Similar to Proposition 3.94 (96)
+  theorem context_bottom {C : AppContext 𝕊} : ∀ m,
+    Pattern.interpret I e (C[⊥]) m ↔ Pattern.interpret I e ⊥ m
+  := by
+    induction C with
+    | empty => intro m; simp only [AppContext.insert]
+    | left χ C' ih =>
+      intro m
+      simp only [AppContext.insert, Pattern.interpret]
+      constructor
+      . intro ⟨_, _, _, contra, _⟩
+        simp only [ih, Pattern.interpret] at contra
+      . exfalso
+    | right χ C' ih =>
+      intro m
+      simp only [AppContext.insert, Pattern.interpret]
+      constructor
+      . intro ⟨_, _, contra, _, _⟩
+        simp only [ih, Pattern.interpret] at contra
+      . exfalso
+
+  set_option Pattern.pp_interpret_hiding false in  
+  -- Similar to Lemma 3.99
+  lemma context_empty {C : AppContext 𝕊} :
+    (∀ m, Pattern.interpret I e    φ   m ↔ False) →
+    (∀ m, Pattern.interpret I e (C[φ]) m ↔ False)
+  := by
+    intro H
+    have H₁ : Valuation.satifies I e (φ ⇔ ⊥) := by
+      simp only [Valuation.satifies, interpret_equiv]
+      intro m
+      rw [H]; rfl
+    have H₂ : Valuation.satifies I e (C[φ] ⇔ C[⊥]) := context_equiv H₁
+    intro m
+    simp only [Valuation.satifies, interpret_equiv] at H₂
+    simp only [H₂, context_bottom, Pattern.interpret]
+
+  set_option Pattern.pp_interpret_hiding false in
+  -- Similar to Proposition 3.100
+  theorem singleton_sound {C₁ C₂ : AppContext 𝕊} {x : EVar} :
+    Γ ⊧ ∼(C₁[Pattern.evar x ⋀ φ] ⋀ C₂[Pattern.evar x ⋀ ∼φ])
+  := by
+    intro M _ I _ e m h
+    rw [interpret_conj] at h
+    simp only [Pattern.interpret]
+    apply @Classical.byCases ((Pattern.interpret I e φ) (e.evalEvar x))
+    . intro he
+      have
+        H_empty : ∀ m, Pattern.interpret I e (Pattern.evar x ⋀ ∼φ) m ↔ False
+      := by
+        intro m'
+        rw [interpret_conj]
+        simp only [Pattern.interpret]
+        apply @Classical.byCases (m' = (Valuation.evalEvar e x))
+        . intro Heq; simp only [Heq, he, and_false]
+        . intro Hneq; constructor
+          . intro ⟨_, _⟩; apply Hneq; assumption
+          . exfalso
+      rw [@context_empty _ _ _ _ _ C₂] at h <;> try assumption
+      simp only [h]
+    . intro he
+      have
+        H_empty : ∀ m, Pattern.interpret I e (Pattern.evar x ⋀ φ) m ↔ False
+      := by
+        intro m'
+        rw [interpret_conj]
+        simp only [Pattern.interpret]
+        apply @Classical.byCases (m' = (Valuation.evalEvar e x))
+        . intro Heq; simp only [Heq, he, and_false]
+        . intro Hneq; constructor
+          . intro ⟨_, _⟩; apply Hneq; assumption
+          . exfalso
+      rw [@context_empty _ _ _ _ _ C₁] at h <;> try assumption
+      simp only [h]
+
+
+      -- simp only [Pattern.interpret] at he
   --   let hpnp : p ∨ ¬p := Classical.em p
   --   cases hpnp 
   --   case inl h' => 
@@ -1611,7 +1713,7 @@ section
     | mu _ φ_pos_X =>
     apply prefixpoint_sound φ_pos_X sfi
   | existence => existence_sound 
-  | singleton => sorry -- singleton_sound 
+  | singleton => singleton_sound 
 
   | modusPonens prf₁ prf₂ => modus_ponens_sound prf₁.soundness prf₂.soundness 
   | existGen Hnfv prf => existGen_sound Hnfv prf.soundness 
