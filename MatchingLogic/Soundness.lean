@@ -363,7 +363,7 @@ section
       ( intro H B Hψ
         apply H
         intro m₀
-        have Hψ := Hψ m₀
+        specialize Hψ m₀
         try rw [ih fe₁ fe₂ (Function.update fs₁ X B) (Function.update fs₂ X B)]
         try rw [ih fe₁ fe₂ (Function.update fs₁ X B) (Function.update fs₂ X B)] at Hψ
         repeat assumption
@@ -1136,11 +1136,11 @@ section
         apply HB
         exists a; exists b
         constructor <;> try constructor <;> try assumption
-        . have ih' := ih₁𝓖 Hposψ I e B C hm₁ a
-          rw [𝓖, 𝓖, not_imp_not, ← 𝓕, ← 𝓕] at ih'
+        . specialize ih₁𝓖 Hposψ I e B C hm₁ a
+          rw [𝓖, 𝓖, not_imp_not, ← 𝓕, ← 𝓕] at ih₁𝓖
           simp only [*]
-        . have ih' := ih₂𝓖 Hposχ I e B C hm₁ b
-          rw [𝓖, 𝓖, not_imp_not, ← 𝓕, ← 𝓕] at ih'
+        . specialize ih₂𝓖 Hposχ I e B C hm₁ b
+          rw [𝓖, 𝓖, not_imp_not, ← 𝓕, ← 𝓕] at ih₂𝓖
           simp only [*]
     | implication ψ χ ih₁ ih₂ =>
       cases ih₁ with | intro ih₁𝓕 ih₁𝓖 =>
@@ -1161,8 +1161,8 @@ section
         intros
         apply ih₂𝓕 Hposχ I e B C; assumption
         apply HB
-        have ih' := ih₁𝓖 Hposψ I e B C hm₁ m
-        rw [𝓖, 𝓖, not_imp_not, ← 𝓕, ← 𝓕] at ih'
+        specialize ih₁𝓖 Hposψ I e B C hm₁ m
+        rw [𝓖, 𝓖, not_imp_not, ← 𝓕, ← 𝓕] at ih₁𝓖
         simp only [*]
       . intros Hpos I e
         rw [monotone] at *
@@ -1179,10 +1179,10 @@ section
         intro Hcontra
         apply HB
         intros
-        have ih'1 := ih₂𝓖 Hposχ I e B C hm₁ m
-        rw [𝓖, 𝓖, not_imp_not, ← 𝓕, ← 𝓕] at ih'1
-        have ih'2 := ih₁𝓕 Hposψ I e B C hm₁ m
-        apply ih'1; apply Hcontra; apply ih'2; assumption
+        specialize ih₂𝓖 Hposχ I e B C hm₁ m
+        rw [𝓖, 𝓖, not_imp_not, ← 𝓕, ← 𝓕] at ih₂𝓖
+        specialize ih₁𝓕 Hposψ I e B C hm₁ m
+        apply ih₂𝓖; apply Hcontra; apply ih₁𝓕; assumption
     | existential x ψ ih =>
       cases ih with
       | intro ih₁𝓕 ih₁𝓖 =>
@@ -1200,9 +1200,8 @@ section
         cases HB with
         | intro a Ha =>
         exists a
-        have ih' :=
-          ih₁𝓕 Hpos I ⟨Function.update e.evalEvar x a, e.evalSvar⟩ B C hm₁ m
-        apply ih'
+        specialize ih₁𝓕 Hpos I ⟨Function.update e.evalEvar x a, e.evalSvar⟩ B C hm₁ m
+        apply ih₁𝓕
         apply Ha
       . intros Hpos I e
         rw [monotone] at *
@@ -1217,10 +1216,10 @@ section
         intro ⟨a, Ha⟩
         apply HB
         exists a
-        have ih' :=
+        specialize
           ih₁𝓖 Hpos I ⟨Function.update e.evalEvar x a, e.evalSvar⟩ B C hm₁ m
-        rw [𝓖, 𝓖, ← 𝓕, ← 𝓕, not_imp_not] at ih'
-        apply ih'
+        rw [𝓖, 𝓖, ← 𝓕, ← 𝓕, not_imp_not] at ih₁𝓖
+        apply ih₁𝓖
         apply Ha
     | mu Z ψ ih =>
       apply @Classical.byCases (Z = X)
@@ -1255,7 +1254,7 @@ section
           simp only [monotone]
           intros B C hm₁ m
           simp only [𝓕, Pattern.interpret]
-          intros HB D; have HB := HB D
+          intros HB D; specialize HB D
           rw [Function.update_comm] at *
             <;> (try (intro; apply Hneq; symm; assumption))        
           let e_zd : Valuation M := ⟨e.evalEvar, (Function.update e.evalSvar Z D)⟩
@@ -1288,7 +1287,7 @@ section
           simp only [𝓖, Pattern.interpret]
           rw [not_imp_not]
           intros HC D;
-          have HC := HC D
+          specialize HC D
           rw [Function.update_comm] at *
             <;> (try (intro; apply Hneq; symm; assumption))    
           let e_zd : Valuation M := ⟨e.evalEvar, (Function.update e.evalSvar Z D)⟩
@@ -1311,7 +1310,7 @@ section
           intros HiB; apply HC; intros m H𝓕C; apply HiB; revert H𝓕C
           have Hneq : ¬ X = Z := by intro; apply Hneq; symm; assumption
           simp only [Pattern.hasFreePositiveOcc, Hneq, if_false] at Hpos
-          have ih𝓖 := ih𝓖 Hpos I e_zd B C hm₁ m
+          specialize ih𝓖 Hpos I e_zd B C hm₁ m
           rw [𝓖, 𝓖, not_imp_not, ← 𝓕, ← 𝓕] at ih𝓖
           assumption
 
