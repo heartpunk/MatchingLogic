@@ -32,7 +32,7 @@ match φ with
 | evar x => { eval.evalEvar x }
 | svar i => eval.evalSvar i
 | symbol σ => I.evalSymb σ
--- TODO (Andrei B): Define implication using sets?
+-- TODO (Andrei B): Define implication using set notation?
 | φ ⇒ ψ => fun m => (φ.interpret I eval m) → (ψ.interpret I eval m)
 | ∃∃ x φ => fun m => ∃ a : M, φ.interpret I ⟨(Function.update eval.evalEvar x a), eval.evalSvar⟩ m
 | μ X φ =>
