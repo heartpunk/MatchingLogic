@@ -890,7 +890,7 @@ section
   := by
     intro H
     induction C with
-    | empty => simp only [AppContext.insert]; assumption
+    | empty => simpa only [AppContext.insert]
     | left χ C' ih =>
       simp only [AppContext.insert, Valuation.satifies, Pattern.interpret] at *
       intro m ⟨a₁, a₂, h₁, h₂, h₃⟩
@@ -1519,8 +1519,7 @@ section
               . intros Heq; simp only [Heq] at f; contradiction
               . intros Hneq; simp only [Hneq, dif_neg];
             . intros X' _; simp only [Valuation]
-          simp only [eqδ]
-          assumption
+          simpa only [eqδ]
         . intro ⟨a, hₐ⟩
           exists a
           rw [ih] <;> try assumption
