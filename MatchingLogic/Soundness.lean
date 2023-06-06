@@ -95,11 +95,6 @@ def entails (Γ : Premises 𝕊) (φ : Pattern 𝕊) : Prop :=
   ∀ {M : Type} [Inhabited M] {I : Interpretation 𝕊 M}, I ⊧ᴵP Γ → I ⊧ᴵ φ
 
 def substEVarValuation { M : Type } (eval : Valuation M) (x : EVar) (a : M) (arg : EVar) := if arg == x then a else eval.evalEvar arg 
-
-@[simp]
-def 𝔽 {M : Type} {I : Interpretation 𝕊 M} (eval : Valuation M) (X : SVar) (φ : Pattern 𝕊) (B : Set M) := 
-  (μ X φ).interpret I ({evalEvar := eval.evalEvar , evalSvar := Function.update eval.evalSvar X B })  
-
   
 infix:(arrow_precedence + 1) " ⊧ " => entails 
 
