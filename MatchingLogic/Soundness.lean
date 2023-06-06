@@ -1146,11 +1146,6 @@ section
   --   specialize h (ψ.interpret I e)
   --   ls  
 
-  -- set_option Pattern.pp_interpret_hiding false in 
-  -- theorem knasterTarski_sound {X : SVar} (wf : (μ X φ).WellFormed) (sfi : Pattern.substitutableForSvarIn X ψ φ)
-  --   : (Γ ⊧ φ[X ⇐ˢ ψ] ⇒ ψ) → (Γ ⊧ μ X φ ⇒ ψ) := Subf_implies_pattern_imp_mu_implies_pattern sfi 
-      
-
   def 𝓕 -- \MCF
     (I : Interpretation 𝕊 M) (e : Valuation M) (φ : Pattern 𝕊) (X : SVar)
     (B : Set M) :
@@ -1701,6 +1696,45 @@ section
     specialize h hΓ e' m
     rw [subf_Xδ_eq_eval_Xeδ] <;> assumption
 
+  set_option Pattern.pp_interpret_hiding false in 
+  -- Similar to Proposition 3.106
+  theorem subf_impl_mu_implₗ {X : SVar}
+    (sfi : Pattern.substitutableForSvarIn X ψ φ) : ∀ I (e : Valuation M),
+      (Valuation.satifies I e (φ[X ⇐ˢ ψ] ⇒ ψ) → Valuation.satifies I e (μ X φ ⇒ ψ))
+  := by
+    simp only [Valuation.satifies]
+    intros I e H
+    intro m
+    simp only [interpret_impl]
+    intro Hμ
+    simp only [Pattern.interpret] at Hμ H
+    apply Hμ
+    intro m₀
+    specialize H m₀
+    rw [subf_Xδ_eq_eval_Xeδ] at H
+    apply H; assumption
+
+  set_option Pattern.pp_interpret_hiding false in 
+  -- Similar to Proposition 3.108
+  theorem subf_impl_mu_impl {X : SVar}
+    (sfi : Pattern.substitutableForSvarIn X ψ φ) : ∀ I : Interpretation 𝕊 M,
+      (I.satisfies (φ[X ⇐ˢ ψ] ⇒ ψ) → I.satisfies (μ X φ ⇒ ψ))
+  := by
+    simp only [Interpretation.satisfies]
+    intros I H e
+    apply subf_impl_mu_implₗ; assumption
+    apply H e
+
+  set_option Pattern.pp_interpret_hiding false in 
+  -- Similar to Proposition 3.109
+  theorem knasterTarski_sound {X : SVar}
+    (sfi : Pattern.substitutableForSvarIn X ψ φ) :
+      (ps : Γ ⊧ φ[X ⇐ˢ ψ] ⇒ ψ) → (Γ ⊧ μ X φ ⇒ ψ)
+  := by
+    simp only [entails]
+    intros H m _ I a
+    apply subf_impl_mu_impl; assumption
+    apply H; assumption
   -- Global?
   theorem Proof.soundness {φ : Pattern 𝕊} : Γ ⊢ φ → Γ ⊧ φ 
   | premise _ prf => premise_sound prf 
@@ -1724,6 +1758,6 @@ section
   | framingLeft prf => framing_left_sound prf.soundness    
   | framingRight prf => framing_right_sound prf.soundness 
   | substitution sfi prf => substitution_sound sfi prf.soundness 
-  | knasterTarski sfi prf => sorry -- knasterTarski_sound wf sfi prf.soundness 
+  | knasterTarski sfi prf => knasterTarski_sound sfi prf.soundness 
 
 end 
