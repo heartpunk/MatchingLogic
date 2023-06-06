@@ -23,16 +23,13 @@ variable {𝕊 : Type} {M : Type}
 def raiseFunction { M : Type } (f : M → M → Set M) : Set M → Set M → Set M := 
   fun A B m => ∃ a ∈ A, ∃ b ∈ B, f a b m
 
--- def ext_iapp (I : Interpretation 𝕊 M) (B C : Set M) : Set M :=
---   λ x => ∃ b, b ∈ B ∧ ∃ c, c ∈ C ∧ x ∈ I.evalApp b c
-
 @[simp]
 def Pattern.interpret (I : Interpretation 𝕊 M) (eval : Valuation M) (φ : Pattern 𝕊) : Set M :=
 match φ with 
 | evar x => { eval.evalEvar x }
 | svar i => eval.evalSvar i
 | symbol σ => I.evalSymb σ
--- TODO (Andrei B): Define implication using set notation?
+-- TODO (Andrei B): Use set notation?
 | φ ⇒ ψ => fun m => (φ.interpret I eval m) → (ψ.interpret I eval m)
 | ∃∃ x φ => fun m => ∃ a : M, φ.interpret I ⟨(Function.update eval.evalEvar x a), eval.evalSvar⟩ m
 | μ X φ =>
@@ -92,7 +89,7 @@ infix:(arrow_precedence + 1) " ⊧ᴵP " => Interpretation.satisfiesAll
 
 -- todo: better names 
 
--- Global semantic consequence?
+-- TODO (Andrei B): Global semantic consequence?
 @[simp]
 def entails (Γ : Premises 𝕊) (φ : Pattern 𝕊) : Prop := 
   ∀ {M : Type} [Inhabited M] {I : Interpretation 𝕊 M}, I ⊧ᴵP Γ → I ⊧ᴵ φ
@@ -123,9 +120,6 @@ section
 
   @[simp]
   theorem interpret_impl : ∀ {m : M}, (φ ⇒ ψ).interpret I e m ↔ (φ.interpret I e m → ψ.interpret I e m) := by simp
-
-  -- @[simp]
-  -- theorem interpret_app : ∀ {m : M}, (φ;ψ).interpret I e m ↔ ∃ a : M, ∃ b : M, (φ.interpret I e a) ∧ (ψ.interpret I e b) ∧ I.evalApp a b m := by simp 
 
   @[simp]
   theorem interpret_app : ∀ {m : M}, (φ ⬝ ψ).interpret I e m ↔ ∃ a : M, ∃ b : M, (φ.interpret I e a) ∧ (ψ.interpret I e b) ∧ I.evalApp a b m := by simp 
@@ -191,20 +185,7 @@ section
       )
   := by 
     simp only [Pattern.equivalence]
-    apply v_sat_conj
-
-  -- set_option Pattern.pp_interpret_hiding false in 
-  -- @[simp]
-  -- theorem equivalence_for_F { X : SVar } { m : M } {B : Set M} : 
-  -- Pattern.interpret I { evalEvar := e.evalEvar, evalSvar := Function.update e.evalSvar X ((μ X φ).interpret I e) } φ m 
-  --   ↔ @𝔽 𝕊 M I e X φ ((μ X φ).interpret I e) m := by 
-  --   apply Iff.intro <;> intros h 
-  --   . dsimp at * 
-  --     ls 
-  --   . dsimp at * 
-  --     ls  
-
-    
+    apply v_sat_conj 
 
   theorem weakening_disj_sound : Γ ⊧ φ ⇒ φ ⋁ ψ := by 
     intros _ _ _ _ _ _ _
@@ -663,10 +644,6 @@ section
     use h
     triv
 
-  -- @[simp]
-  -- theorem nfv_same_eval {x : EVar} (nfv : ¬φ.isFreeEvar x) {m a : M} : 
-  --   φ.interpret I ⟨Function.update e.evalEvar x a, e.evalSvar⟩ m ↔ φ.interpret I e m := by sorry 
-
   set_option Pattern.pp_interpret_hiding false in
   theorem existGen_sound {x : EVar} (Hnfv : ¬ψ.isFreeEvar x) :
     Γ ⊧ φ ⇒ ψ → Γ ⊧ ∃∃ x φ ⇒ ψ
@@ -742,7 +719,6 @@ section
     intro ⟨a₁, a₂, ⟨a₃, Hφ⟩, ⟨Hψ, He⟩⟩
     exists a₃; exists a₁; exists a₂
     simp only [*, and_true, true_and]
-    -- constructor
     rw
       [ only_free_var_relevant
           (Function.update e.evalEvar x a₃)
@@ -793,117 +769,6 @@ section
     apply Iff.intro <;> intros h 
     . exact neg_of_impl_left h 
     . exact neg_of_impl_right h 
-
-  -- set_option Pattern.pp_interpret_hiding false in 
-  -- theorem singleton_bot { C : AppContext 𝕊 } : Γ ⊧ C[⊥] ⇔ ⊥ := by 
-  --   intro M inst I hΓ e m h 
-  --   induction C 
-  --   case empty => 
-  --     dsimp at * 
-  --     trivial  
-  --   case left χ C₀ h' => 
-  --     dsimp at h' 
-  --     dsimp at h 
-  --     rw [implies_false_is_neg, implies_false_is_neg, implies_false_is_neg, implies_false_is_neg, implies_false_is_neg] at h'
-  --     rw [dn] at h'  
-  --     rw [false_implies_iff] at h' 
-  --     rw [not_true] at h' 
-  --     rw [implies_false_is_neg] at h' 
-  --     rw [dn] at h' 
-  --     rw [implies_false_is_neg, implies_false_is_neg, implies_false_is_neg, implies_false_is_neg] at h
-  --     rw [dn] at h 
-  --     ls
-  --   case right χ C₀ h' => 
-  --     dsimp at h'
-  --     dsimp at h 
-  --     rw [implies_false_is_neg, implies_false_is_neg, implies_false_is_neg, implies_false_is_neg, implies_false_is_neg] at h'
-  --     rw [dn] at h'  
-  --     rw [false_implies_iff] at h' 
-  --     rw [not_true] at h' 
-  --     rw [implies_false_is_neg] at h' 
-  --     rw [dn] at h' 
-  --     rw [implies_false_is_neg, implies_false_is_neg, implies_false_is_neg, implies_false_is_neg] at h
-  --     rw [dn] at h 
-  --     ls
-
--- TODO (Andrei B): Do we need these two?
-  -- set_option Pattern.pp_interpret_hiding false in
-  -- theorem
-  --   impl_right_appl {χ : Pattern 𝕊} :
-  --     Valuation.satifies I e (φ ⇒ ψ) → Valuation.satifies I e ((φ ⬝ χ) ⇒ (ψ ⬝ χ))
-  --   := by
-  --     simp only [Valuation.satifies, Pattern.interpret]
-  --     intro H m ⟨a₁, a₂, h₁, h₂, h₃⟩
-  --     exists a₁; exists a₂
-  --     simp only [*]
-
-  -- set_option Pattern.pp_interpret_hiding false in
-  -- theorem
-  --   impl_left_appl {χ : Pattern 𝕊} :
-  --     Valuation.satifies I e (φ ⇒ ψ) → Valuation.satifies I e ((χ ⬝ φ) ⇒ (χ ⬝ ψ))
-  --   := by 
-  --     simp only [Valuation.satifies, Pattern.interpret]
-  --     intro H m ⟨a₁, a₂, h₁, h₂, h₃⟩
-  --     exists a₁; exists a₂
-  --     simp only [*]
-
-  -- set_option Pattern.pp_interpret_hiding false in 
-  -- theorem impl_formulas_implies_impl_context_of_formulas {C : AppContext 𝕊} : (Γ ⊧ (φ ⇒ ψ)) → (Γ ⊧ (C[φ] ⇒ C[ψ])) := by 
-  --   intros h₀ M inst I hΓ e m h
-  --   specialize h₀ hΓ e m 
-  --   rw [interpret_impl] at h₀ 
-  --   induction C 
-  --   case empty => 
-  --     dsimp at * 
-  --     exact h₀ h 
-  --   case left χ C₁ ih => 
-  --     -- have rwiH : (C₁[φ] ⇒ C₁[ψ]).interpret I e m := by exact ih 
-  --     -- have hApplied := @impl_formulas_implies_impl_formulas_right_appl 𝕊 M _ _ I e χ m rwiH 
-  --     -- rw [interpret_impl] at hApplied 
-  --     --dsimp at h 
-  --     dsimp at * 
-  --     cases h with | intro ha hExistsb =>
-  --     use ha 
-  --     cases hExistsb with | intro hb hExistsBody =>
-  --     use hb 
-  --     cases hExistsBody with | intro hLeft hRightBody =>
-  --     cases hRightBody with | intro hRightLeft hRightRight =>
-  --     have qq := ih hRightLeft 
-  --     exact And.intro hLeft $ And.intro qq hRightRight 
-  --   case right χ C₁ ih => 
-  --     dsimp at h 
-  --     dsimp at * 
-  --     cases h with | intro ha hExistsb => 
-  --     skip 
-  --     use ha 
-  --     cases hExistsb with | intro hb hExistsBody => 
-  --     use hb 
-  --     skip 
-  --     cases hExistsBody with | intro hLeft hRightBody => 
-  --     skip 
-  --     have qq := ih hLeft 
-  --     exact And.intro qq hRightBody 
-      
-
-  -- theorem equiv_formulas_implies_equiv_context_of_formulas {C : AppContext 𝕊} : (Γ ⊧ (φ ⇔ ψ)) → (Γ ⊧ (C[φ] ⇔ C[ψ])) := by 
-  --   sorry 
-  
-  -- set_option Pattern.pp_interpret_hiding false in  
-  -- theorem false_formula_implies_false_context_of_formula {C : AppContext 𝕊} (hg : Γ ⊧ φ ⇔ ⊥) 
-  --   : Γ ⊧ C[φ] ⇔ ⊥ := by 
-  --   intros M inst I hΓ e m h 
-  --   rw [interpret_bottom] at * 
-  --   rw [interpret_disj, interpret_neg, interpret_neg, interpret_impl, interpret_impl, interpret_bottom] at h 
-  --   have htemp := @equiv_formulas_implies_equiv_context_of_formulas 𝕊 Γ φ ⊥ C hg 
-  --   specialize htemp hΓ e m
-  --   have hSingBot := @singleton_bot 𝕊 Γ C
-  --   specialize hSingBot hΓ e m
-  --   rw [interpret_equiv] at hSingBot
-  --   rw [interpret_equiv] at htemp
-  --   rw [hSingBot] at htemp
-  --   rw [interpret_bottom] at htemp
-  --   rw [htemp] at h
-  --   simp [*] at h
 
   set_option Pattern.pp_interpret_hiding false in
   -- Similar to Proposition 3.95
@@ -1011,149 +876,14 @@ section
       rw [@context_empty _ _ _ _ _ C₁] at h <;> try assumption
       simp only [h]
 
-
-      -- simp only [Pattern.interpret] at he
-  --   let hpnp : p ∨ ¬p := Classical.em p
-  --   cases hpnp 
-  --   case inl h' => 
-  --     dsimp at h'    
-  --     have hLocal : Γ ⊧ (Pattern.evar x ⋀ ∼φ) ⇔ ⊥ := by 
-  --       intros M' inst' I' hΓ' e' m' hLocal₀ 
-  --       simp [*] at hLocal₀ 
-  --       rw [interpret_bottom] at *
-  --       simp_rw [interpret_neg] at hLocal₀ 
-  --       simp_rw [interpret_conj] at hLocal₀
-  --       simp_rw [interpret_disj] at hLocal₀ 
-  --       simp_rw [interpret_impl] at hLocal₀ 
-  --       dsimp at hLocal₀ 
-  --       ls  
-  --     have falseContext := @false_formula_implies_false_context_of_formula 𝕊 Γ ((Pattern.evar x) ⋀ (∼φ)) C₂ hLocal 
-  --     specialize falseContext hΓ e m 
-  --     rw [interpret_equiv] at falseContext 
-  --     rw [interpret_bottom] at falseContext 
-  --     rw [falseContext] at h
-  --     exact And.right h 
-  --   case inr h' => 
-  --     sorry
-      -- same as inl 
-
-      -- simp [*] at hApplied
-      -- rw [dnip] at hApplied 
-      -- rw [dn] at hApplied 
-      -- rw [interpret_neg] at hApplied 
-
-      -- have htestApplied := @htest (e.evalEvar x)
-      
-    --   cases C₂ 
-    --   case empty => 
-    --     simp [*] at hR 
-    --   case left χ C => 
-    --     simp [*] at hR 
-    --     cases hR with | intro a₀ hRex => 
-    --     cases hRex with | intro _ hRR => 
-    --     cases hRR with | intro _ hRBody =>
-    --     cases hRBody with | intro hG _ =>
-    --     simp_rw [interpret_impl] at hG 
-
-
-    --   .  
-    --   -- rw [interpret_app] at hL 
-    --   -- have ht : Pattern.interpret I e (Pattern.evar x ⋀ ∼φ) m := by ls 
-    --   -- rw [interpret_conj] at ht 
-    --   -- rw [interpret_neg] at ht 
-    --   -- cases ht with | intro _ htR =>
-    --   -- exact htR h' 
-    -- case inr h' =>
-    --   dsimp at h' 
-    --   have ht : Pattern.interpret I e (Pattern.evar x ⋀ φ) m := by  
-    --   rw [interpret_conj] at ht 
-    --   cases ht with | intro _ htR =>
-    --   exact h' htR 
-
-  -- set_option Pattern.pp_interpret_hiding false in
-  -- @[simp]
-  -- theorem sfi_same_eval {X : SVar} (sfi : ψ.substitutableForSvarIn X φ) {m : M} : 
-  --   Pattern.interpret I e φ m ↔ Pattern.interpret I e (φ[X ⇐ˢ ψ]) m := by 
-  --   apply Iff.intro <;> intros h 
-  --   . dsimp at * 
-  --     sorry  
-  --   . sorry 
-  
-  -- set_option Pattern.pp_interpret_hiding false in 
-  -- @[simp]
-  -- theorem equiv_of_Subf_with_evaluation {X : SVar} {δ : Pattern 𝕊} {m : M} (sfi : Pattern.substitutableForSvarIn X δ φ) : 
-  --   (φ[X ⇐ˢ δ]).interpret I e m 
-  --   ↔ φ.interpret I ({evalEvar := e.evalEvar, evalSvar := Function.update e.evalSvar X (δ.interpret I e)}) m := by  
-  --   intros 
-  --   induction φ 
-  --   case existential x ψ ih =>
-  --     have h := Pattern.substitutable_evar_of_exist sfi
-  --     specialize ih h 
-  --     simp [*] 
-  --     sorry 
-  --   case evar =>
-  --     simp [*] at *  
-  --   case symbol =>
-  --     simp [*] at * 
-  --   case svar Y => 
-  --     by_cases X_eq_Y : Y = X 
-  --     . simp [*] at * 
-  --     . have : ¬ X = Y := by 
-  --         exact Ne.symm X_eq_Y  
-  --       simp [*, Function.update] at * 
-  --   case implication φ₀ φ₁ ih₀ ih₁ =>
-  --     simp [*] at * 
-  --     specialize ih₀ sfi.1 
-  --     specialize ih₁ sfi.2
-  --     rw [ih₀, ih₁] at * 
-  --   case application φ₀ φ₁ ih₀ ih₁ =>
-  --     simp [*] at * 
-  --     specialize ih₀ sfi.1 
-  --     specialize ih₁ sfi.2
-  --   case mu => sorry 
-    
-  -- set_option Pattern.pp_interpret_hiding false in 
-  -- @[simp]
-  -- theorem F_of_mu_evaluation_is_evaluation_of_mu {X : SVar} : ∀ m : M, @𝔽 𝕊 M I e X φ ((μ X φ).interpret I e) m ↔ (μ X φ).interpret I e m := by 
-  --   intros m 
-  --   apply Iff.intro <;> intros h 
-  --   . simp [*] at h 
-  --     simp [*] at * 
-  --   . simp [*] at * 
-  --     exact h 
-
-  -- set_option Pattern.pp_interpret_hiding false in
-  -- theorem prefixpoint_sound {X : SVar} (wf : (μ X φ).WellFormed) (sfi : Pattern.substitutableForSvarIn X (μ X φ) φ) 
-  --   : Γ ⊧ φ[X ⇐ˢ μ X φ] ⇒ μ X φ := by 
-  --   intros M inst I hΓ e m h 
-  --   rw [equiv_of_Subf_with_evaluation] at h 
-  --   have hF : @𝔽 𝕊 M I e X φ ((μ X φ).interpret I e) m := by 
-  --     simp [*] at h 
-  --     dsimp at * 
-  --     ls 
-  --   rw [F_of_mu_evaluation_is_evaluation_of_mu] at hF 
-  --   exact hF 
-
-  -- -- 3.106 + 3.107 Γ ⊧ φ[X ⇐ˢ ψ] → ψ implies Γ ⊧ (μ X φ) → ψ
-  -- set_option Pattern.pp_interpret_hiding false in
-  -- @[simp]
-  -- theorem Subf_implies_pattern_imp_mu_implies_pattern {X : SVar} {ψ : Pattern 𝕊} (sfi : Pattern.substitutableForSvarIn X ψ φ) :
-  --   (Γ ⊧ φ[X ⇐ˢ ψ] ⇒ ψ) → (Γ ⊧ (μ X φ) ⇒ ψ) := by 
-  --   intros h₀ M inst I hΓ e m h 
-  --   specialize h₀ hΓ e m 
-  --   simp [*] at h₀ 
-  --   simp [*] at h 
-  --   specialize h (ψ.interpret I e)
-  --   ls  
-
-  def 𝓕 -- \MCF
+  def 𝓕
     (I : Interpretation 𝕊 M) (e : Valuation M) (φ : Pattern 𝕊) (X : SVar)
     (B : Set M) :
     Set M
   :=
     φ.interpret I ⟨ e.evalEvar, Function.update e.evalSvar X B ⟩
 
-  def 𝓖 -- \MCG
+  def 𝓖
     (I : Interpretation 𝕊 M) (e : Valuation M) (φ : Pattern 𝕊) (X : SVar)
     (B : Set M) :
     Set M
@@ -1735,7 +1465,8 @@ section
     intros H m _ I a
     apply subf_impl_mu_impl; assumption
     apply H; assumption
-  -- Global?
+  
+  -- TODO (Andrei B): Global?
   theorem Proof.soundness {φ : Pattern 𝕊} : Γ ⊢ φ → Γ ⊧ φ 
   | premise _ prf => premise_sound prf 
   | tautology taut => tautology_sound taut
