@@ -546,21 +546,21 @@ section
 
   set_option Pattern.pp_interpret_hiding false in 
   theorem framing_right_sound {χ} : Γ ⊧ φ ⇒ ψ → Γ ⊧ χ ⬝ φ ⇒ χ ⬝ ψ := by
-      intros h 
-      intros M _ I hΓ e m hφ
-      dsimp at hφ ⊢
-      cases hφ with | _ a ha => 
-      cases ha with | _ b hb =>
-      cases hb with | _ ha hb => 
-      cases hb with | _ hb happ => 
-      use a 
-      use b 
-      apply And.intro 
-      . exact ha 
-      . dsimp at h 
-        specialize h hΓ e b
-        rw [interpret_impl] at h
-        exact ⟨h hb, happ⟩
+    intros h 
+    intros M _ I hΓ e m hφ
+    dsimp at hφ ⊢
+    cases hφ with | _ a ha => 
+    cases ha with | _ b hb =>
+    cases hb with | _ ha hb => 
+    cases hb with | _ hb happ => 
+    use a 
+    use b 
+    apply And.intro 
+    . exact ha 
+    . dsimp at h 
+      specialize h hΓ e b
+      rw [interpret_impl] at h
+      exact ⟨h hb, happ⟩
   
   set_option Pattern.pp_interpret_hiding false in 
   theorem framing_left_sound {χ} : Γ ⊧ φ ⇒ ψ → Γ ⊧ φ ⬝ χ ⇒ ψ ⬝ χ := by
