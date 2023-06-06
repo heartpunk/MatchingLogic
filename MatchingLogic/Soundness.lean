@@ -592,42 +592,34 @@ section
     Γ ⊧ c ⬝ (φ ⋁ ψ) ⇒ (c ⬝ φ) ⋁ (c ⬝ ψ)
   := by
       intros _ _ _ _ _ _ h 
-      dsimp at h 
-      simp_rw [implies_false_implies_is_disj] at h 
       dsimp at * 
       simp_rw [implies_false_implies_is_disj] at * 
-      cases h with | intro a haexists => 
-      cases haexists with | intro b hexists => 
-      cases hexists with | intro cInterp hright => 
-      cases hright with | intro hPatterns hEvalApp => 
-      apply Or.elim hPatterns 
-      . intro hφ
-        let left := And.intro cInterp (And.intro hφ hEvalApp) 
-        exact Or.inl $ Exists.intro a $ Exists.intro b left  
-      . intro hψ 
-        let right := And.intro cInterp (And.intro hψ hEvalApp)
-        exact Or.inr $ Exists.intro a $ Exists.intro b right
+      match h with
+      | ⟨a, b, h₁, h₂, h₃⟩ =>
+      apply Or.elim h₂
+      . intro
+        apply Or.inl
+        exists a; exists b
+      . intro
+        apply Or.inr
+        exists a; exists b
       
   set_option Pattern.pp_interpret_hiding false in 
   theorem propagationDisjRight_sound {c : Pattern 𝕊}
     : Γ ⊧ (φ ⋁ ψ) ⬝ c ⇒ (φ ⬝ c) ⋁ (ψ ⬝ c)
   := by
-    intros _ _ _ _ _ _ h 
-    dsimp at h 
-    simp_rw [implies_false_implies_is_disj] at h 
+    intros _ _ _ _ _ _ h
     dsimp at * 
-    simp_rw [implies_false_implies_is_disj] at * 
-    cases h with | intro a haexists => 
-    cases haexists with | intro b hexists => 
-    cases hexists with | intro hPatterns hright => 
-    cases hright with | intro cInterp hEvalApp => 
-    apply Or.elim hPatterns 
-    . intro Hφ 
-      let left := And.intro Hφ (And.intro cInterp hEvalApp) 
-      exact Or.inl $ Exists.intro a $ Exists.intro b left  
-    . intro Hψ 
-      let right := And.intro Hψ (And.intro cInterp hEvalApp)
-      exact Or.inr $ Exists.intro a $ Exists.intro b right 
+    simp_rw [implies_false_implies_is_disj] at *
+    match h with
+    | ⟨a, b, h₁, h₂, h₃⟩ =>
+    apply Or.elim h₁
+    . intro
+      apply Or.inl
+      exists a; exists b
+    . intro 
+      apply Or.inr
+      exists a; exists b
 
   instance : Morphism (Pattern.interpret I e) where
     morphism_false := fun _ => interpret_bottom
