@@ -171,6 +171,28 @@ section
     . simp at * 
       assumption        
 
+  -- Similar to Proposition 3.7 (vii)
+  theorem v_sat_conj:
+    Valuation.satifies I e (φ ⋀ ψ) ↔
+      (Valuation.satifies I e φ ∧ Valuation.satifies I e ψ)
+  := by
+    simp only [Valuation.satifies, interpret_conj]
+    constructor
+    . intro
+      constructor <;> (intro; simp only [*])
+    . intro ⟨_, _⟩ _
+      simp only [*]
+
+  -- Similar to Proposition 3.7 (xi)
+  theorem v_sat_equiv:
+    Valuation.satifies I e (φ ⇔ ψ) ↔
+      ( (Valuation.satifies I e (φ ⇒ ψ)) ∧
+        (Valuation.satifies I e (ψ ⇒ φ ))
+      )
+  := by 
+    simp only [Pattern.equivalence]
+    apply v_sat_conj
+
   -- set_option Pattern.pp_interpret_hiding false in 
   -- @[simp]
   -- theorem equivalence_for_F { X : SVar } { m : M } {B : Set M} : 
@@ -888,16 +910,18 @@ section
   theorem context_impl {C : AppContext 𝕊} :
     Valuation.satifies I e (φ ⇒ ψ) → Valuation.satifies I e (C[φ] ⇒ C[ψ])
   := by
+    simp only [Valuation.satifies]
     intro H
     induction C with
     | empty => simpa only [AppContext.insert]
     | left χ C' ih =>
-      simp only [AppContext.insert, Valuation.satifies, Pattern.interpret] at *
+      simp only [AppContext.insert, Pattern.interpret] at *
+      dsimp at *
       intro m ⟨a₁, a₂, h₁, h₂, h₃⟩
       exists a₁; exists a₂
       simp only [*]
     | right χ C' ih =>
-      simp only [AppContext.insert, Valuation.satifies, Pattern.interpret] at *
+      simp only [AppContext.insert, Pattern.interpret] at *
       intro m ⟨a₁, a₂, h₁, h₂, h₃⟩
       exists a₁; exists a₂
       simp only [*]
@@ -907,10 +931,9 @@ section
   theorem context_equiv {C : AppContext 𝕊} :
     Valuation.satifies I e (φ ⇔ ψ) → Valuation.satifies I e (C[φ] ⇔ C[ψ])
   := by
-    simp only [Valuation.satifies, Pattern.equivalence, interpret_conj]
-    intro H m
-    constructor
-      <;> apply context_impl <;> simp only [Valuation.satifies, H, imp_true_iff]
+    simp only [v_sat_equiv]
+    intro ⟨H₁, H₂⟩
+    constructor <;> (apply context_impl; assumption)
 
   set_option Pattern.pp_interpret_hiding false in
   -- Similar to Proposition 3.94 (96)
