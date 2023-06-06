@@ -533,19 +533,16 @@ section
       apply hₘ
 
   theorem propagationBottomLeft_sound {c : Pattern 𝕊} : Γ ⊧ c ⬝ ⊥ ⇒ ⊥ := by
-      intros _ _ _ _ _ _ h 
-      cases h with | intro _ hexists =>
-      cases hexists with | intro _ hand =>
-      cases hand with | intro _ hbot =>
-      cases hbot with | intro hleftbot _ =>
-      assumption 
+    intros _ _ _ _ _ _ h
+    match h with
+    | ⟨_, _, _, _, _⟩ =>
+    assumption 
 
   theorem propagationBottomRight_sound {c : Pattern 𝕊} : Γ ⊧ ⊥ ⬝ c ⇒ ⊥ := by
-      intros _ _ _ _ _ _ h 
-      cases h with | intro _ hexists =>
-      cases hexists with | intro _ hand =>
-      cases hand with | intro hleft _ => 
-      assumption
+    intros _ _ _ _ _ _ h
+    match h with
+    | ⟨_, _, _, _, _⟩ =>
+    assumption 
 
   set_option Pattern.pp_interpret_hiding false in 
   theorem framing_right_sound {χ} : Γ ⊧ φ ⇒ ψ → Γ ⊧ χ ⬝ φ ⇒ χ ⬝ ψ := by
