@@ -907,9 +907,7 @@ section
       . intros Hpos I e
         rw [monotone] at *
         intros B C hm₁  m HB
-
-        rw [𝓕, Pattern.interpret, ← 𝓕, ← 𝓕]
-        rw [𝓕, Pattern.interpret, ← 𝓕, ← 𝓕] at HB
+        rw [𝓕, Pattern.interpret, ← 𝓕, ← 𝓕] at HB ⊢
 
         have Hpos := eq_false_of_ne_true Hpos
         simp only
@@ -925,9 +923,7 @@ section
       . intros Hpos I e
         rw [monotone] at *
         intros B C hm₁ m HB
-
-        rw [𝓖, Pattern.interpret, ← 𝓕, ← 𝓕]
-        rw [𝓖, Pattern.interpret, ← 𝓕, ← 𝓕] at HB
+        rw [𝓖, Pattern.interpret, ← 𝓕, ← 𝓕] at HB ⊢
 
         have Hpos := eq_false_of_ne_true Hpos
         simp only
@@ -951,15 +947,14 @@ section
       . intros Hpos I e
         rw [monotone] at *
         intros B C hm₁ m HB
-
-        rw [𝓕, Pattern.interpret, ← 𝓕, ← 𝓕]
-        rw [𝓕, Pattern.interpret, ← 𝓕, ← 𝓕] at HB
+        rw [𝓕, Pattern.interpret, ← 𝓕, ← 𝓕] at HB ⊢
 
         have Hpos := eq_false_of_ne_true Hpos
         simp only
           [Pattern.hasFreeNegativeOcc, Bool.decide_false_iff, not_or] at Hpos
         cases Hpos with
         | intro Hposψ Hposχ =>
+
         intros
         apply ih₂𝓕 Hposχ I e B C; assumption
         apply HB
@@ -969,15 +964,14 @@ section
       . intros Hpos I e
         rw [monotone] at *
         intros B C hm₁ m HB
-
-        rw [𝓖, Pattern.interpret, ← 𝓕, ← 𝓕]
-        rw [𝓖, Pattern.interpret, ← 𝓕, ← 𝓕] at HB
+        rw [𝓖, Pattern.interpret, ← 𝓕, ← 𝓕] at HB ⊢
 
         have Hpos := eq_false_of_ne_true Hpos
         simp only
           [Pattern.hasFreePositiveOcc, Bool.decide_false_iff, not_or] at Hpos
         cases Hpos with
         | intro Hposψ Hposχ =>
+
         intro Hcontra
         apply HB
         intros
@@ -992,8 +986,7 @@ section
       . intros Hpos I e
         rw [monotone] at *
         intros B C hm₁ m HB
-        simp only [𝓕, Pattern.interpret, Valuation]
-        simp only [𝓕, Pattern.interpret, Valuation] at HB
+        simp only [𝓕, Pattern.interpret, Valuation] at HB ⊢
         rw [Pattern.hasFreeNegativeOcc] at Hpos
 
         cases HB with
@@ -1005,8 +998,7 @@ section
       . intros Hpos I e
         rw [monotone] at *
         intros B C hm₁ m HB
-        simp only [𝓖, Pattern.interpret, Valuation]
-        simp only [𝓖, Pattern.interpret, Valuation] at HB
+        simp only [𝓖, Pattern.interpret, Valuation] at HB ⊢
         rw [Pattern.hasFreePositiveOcc] at Hpos
 
         intro ⟨a, Ha⟩
@@ -1073,10 +1065,8 @@ section
           apply HB
           intros m H𝓕B
           apply HiC
-          apply ih𝓕
-          . apply ne_true_of_eq_false ; try assumption
-          . apply hm₁
-          . assumption 
+          apply ih𝓕 <;> try assumption
+          . apply ne_true_of_eq_false; assumption
         . intro Hpos I e
           simp only [monotone]
           intros B C hm₁ m
