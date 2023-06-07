@@ -267,6 +267,17 @@ section
 
   open Classical
 
+  syntax "simp_fv_decide_or" : tactic
+  macro_rules
+  | `(tactic| simp_fv_decide_or) =>
+     `( tactic|
+          simp only
+            [ *
+            , Bool.decide_iff, Pattern.isFreeEvar, Pattern.isFreeSvar
+            , Or.inl, Or.inr
+            ]
+      )
+
   -- Similar to Proposition 3.8
   set_option Pattern.pp_interpret_hiding false in 
   theorem only_free_var_relevant : ∀ (fe₁ fe₂ : EVar → M) (fs₁ fs₂ : SVar → Set M),
@@ -299,43 +310,17 @@ section
       . intro ⟨a₁, a₂, h₁, h₂, h₃⟩
         exists a₁; exists a₂
         apply And.intro <;> try apply And.intro <;> try assumption
-        . rw [ih₁ fe₂ fe₁ fs₂ fs₁] <;> try assumption
-          . intros
-            simp only [*, Bool.decide_iff, H₁, Pattern.isFreeEvar, Or.inl]
-          . intros
-            simp only [*, Bool.decide_iff, H₂, Pattern.isFreeSvar, Or.inl]
-        . rw [ih₂ fe₂ fe₁ fs₂ fs₁] <;> try assumption
-          . intros
-            simp only [*, Bool.decide_iff, H₁, Pattern.isFreeEvar, Or.inr]
-          . intros
-            simp only [*, Bool.decide_iff, H₂, Pattern.isFreeSvar, Or.inr]
+        . rwa [ih₁ fe₂ fe₁ fs₂ fs₁] <;> intros <;> simp_fv_decide_or
+        . rwa [ih₂ fe₂ fe₁ fs₂ fs₁] <;> intros <;> simp_fv_decide_or
       . intro ⟨a₁, a₂, h₁, h₂, h₃⟩
         exists a₁; exists a₂
         apply And.intro <;> try apply And.intro <;> try assumption
-        . rw [ih₁ fe₁ fe₂ fs₁ fs₂] <;> try assumption
-          . intros
-            simp only [*, Bool.decide_iff, H₁, Pattern.isFreeEvar, Or.inl]
-          . intros
-            simp only [*, Bool.decide_iff, H₂, Pattern.isFreeSvar, Or.inl]
-        . rw [ih₂ fe₁ fe₂ fs₁ fs₂] <;> try assumption
-          . intros
-            simp only [*, Bool.decide_iff, H₁, Pattern.isFreeEvar, Or.inr]
-          . intros
-            simp only [*, Bool.decide_iff, H₂, Pattern.isFreeSvar, Or.inr]
+        . rwa [ih₁ fe₁ fe₂ fs₁ fs₂] <;> intros <;> simp_fv_decide_or
+        . rwa [ih₂ fe₁ fe₂ fs₁ fs₂] <;> intros <;> simp_fv_decide_or
     | implication ψ χ ih₁ ih₂ =>
       intros fe₁ fe₂ fs₁ fs₂ H₁ H₂ m
       simp only [Pattern.interpret]
-      rw [ih₁, ih₂]
-      . intros; rw [H₁]; intros;
-        simp only [Pattern.isFreeEvar, Bool.decide_iff, Or.inr, *];
-      . intros; rw [H₂]; intros;
-        simp only [Pattern.isFreeSvar, Bool.decide_iff, Or.inr, *];
-      . intros
-        rw [H₁]
-        simp only [Pattern.isFreeEvar, Bool.decide_iff, Or.inl, *];
-      . intros
-        apply H₂
-        simp only [Pattern.isFreeSvar, Bool.decide_iff, Or.inl, *];
+      rw [ih₁, ih₂] <;> intros <;> simp_fv_decide_or
     | existential a ψ ih =>
       intros fe₁ fe₂ fs₁ fs₂ H₁ H₂ m
       simp only [Pattern.isFreeEvar] at H₁
