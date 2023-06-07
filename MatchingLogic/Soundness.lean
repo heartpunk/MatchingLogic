@@ -1137,37 +1137,31 @@ section
         simp only [eq_iff_iff]
         apply Iff.intro
         . intro ⟨a₁, a₂, h₁, h₂, h₃⟩
-          exists a₁
-          exists a₂
-          apply And.intro
+          exists a₁; exists a₂
+          apply And.intro <;> try apply And.intro <;> try assumption
           . apply @Classical.byCases (ψ.isFreeSvar X)
             . intros
               rw [← ih₁] <;> try assumption
             . intro Hnot_fvψ
               rw [← case_not_fv ψ] <;> try assumption
-          . apply And.intro
-            . apply @Classical.byCases (χ.isFreeSvar X)
-              . intro Hfvχ
-                rw [← ih₂] <;> try assumption
-              . intro Hnot_fvχ
-                rw [← case_not_fv χ] <;> try assumption
-            . assumption
+          . apply @Classical.byCases (χ.isFreeSvar X)
+            . intro Hfvχ
+              rw [← ih₂] <;> try assumption
+            . intro Hnot_fvχ
+              rw [← case_not_fv χ] <;> try assumption
         . intro ⟨a₁, a₂, h₁, h₂, h₃⟩
-          exists a₁
-          exists a₂
-          apply And.intro
+          exists a₁; exists a₂
+          apply And.intro <;> try apply And.intro <;> try assumption
           . apply @Classical.byCases (ψ.isFreeSvar X)
             . intros
               rw [ih₁] <;> try assumption
             . intros
               rw [case_not_fv ψ] <;> try assumption
-          . apply And.intro
-            . apply @Classical.byCases (χ.isFreeSvar X)
-              . intros
-                rw [ih₂] <;> try assumption
-              . intros
-                rw [case_not_fv χ] <;> try assumption
-            . assumption
+          . apply @Classical.byCases (χ.isFreeSvar X)
+            . intros
+              rw [ih₂] <;> try assumption
+            . intros
+              rw [case_not_fv χ] <;> try assumption
       | implication ψ χ ih₁ ih₂ =>
         simp only [Pattern.interpret, Pattern.substitutableForSvarIn, Bool.decide_iff]
         intro m e ⟨Hsφ, Hsχ⟩
@@ -1225,8 +1219,7 @@ section
         . intro ⟨a, hₐ⟩
           exists a
           rw [ih] <;> try assumption
-          simp only [Valuation] at hₐ
-          simp only [Valuation]
+          simp only [Valuation] at hₐ ⊢
           rw [eqδ] at hₐ
           let e' : Valuation M := ⟨Function.update e.evalEvar z a, e.evalSvar ⟩ 
           have
