@@ -401,34 +401,30 @@ section
         apply Iff.intro
         . intro ⟨a₁, a₂, h₁, h₂, h₃⟩
           exists a₁; exists a₂
-          apply And.intro
+          apply And.intro <;> try apply And.intro <;> try assumption
           . apply @Classical.byCases (ψ.isFreeEvar x)
             . intros
               rw [← ih₁] <;> try assumption
             . intro Hnot_fvψ
               rw [← case_not_fv ψ] <;> try assumption
-          . apply And.intro
-            . apply @Classical.byCases (χ.isFreeEvar x)
-              . intro Hfvχ
-                rw [← ih₂] <;> try assumption
-              . intro Hnot_fvχ
-                rw [← case_not_fv χ] <;> try assumption
-            . assumption
+          . apply @Classical.byCases (χ.isFreeEvar x)
+            . intro Hfvχ
+              rw [← ih₂] <;> try assumption
+            . intro Hnot_fvχ
+              rw [← case_not_fv χ] <;> try assumption
         . intro ⟨a₁, a₂, h₁, h₂, h₃⟩
           exists a₁; exists a₂
-          apply And.intro
+          apply And.intro <;> try apply And.intro <;> try assumption
           . apply @Classical.byCases (ψ.isFreeEvar x)
             . intros
               rw [ih₁] <;> try assumption
             . intro Hnot_fvψ
               rw [case_not_fv ψ] <;> try assumption
-          . apply And.intro
-            . apply @Classical.byCases (χ.isFreeEvar x)
-              . intro Hfvχ
-                rw [ih₂] <;> try assumption
-              . intro Hnot_fvχ
-                rw [case_not_fv χ] <;> try assumption
-            . assumption
+          . apply @Classical.byCases (χ.isFreeEvar x)
+            . intro Hfvχ
+              rw [ih₂] <;> try assumption
+            . intro Hnot_fvχ
+              rw [case_not_fv χ] <;> try assumption
       | implication ψ χ ih₁ ih₂ =>
         simp only [Pattern.interpret, Pattern.substitutableForEvarIn]
         intro m e ⟨Hsφ, Hsχ⟩
@@ -489,8 +485,7 @@ section
         ( intro H₁ B H₂
           apply H₁
           intro m
-          try simp only [ih Hfv _ _ Hs]
-          try simp only [ih Hfv _ _ Hs] at H₂
+          try simp only [ih Hfv _ _ Hs] at *
           apply H₂
         )
     . intros Hnot_fv
@@ -509,7 +504,7 @@ section
         simp only [Function.update]
         apply @Classical.byCases (x₁ = x)
         . intros eq
-          exfalso; apply Hnot_fv; rw [← eq, H₁]
+          simp only [eq] at H₁; contradiction
         . intros neq
           simp only [neq, dif_neg]
       . intros
