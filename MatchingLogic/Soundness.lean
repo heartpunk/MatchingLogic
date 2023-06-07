@@ -365,13 +365,12 @@ section
       φ.interpret I ⟨ Function.update e.evalEvar x (e.evalEvar y), e.evalSvar ⟩ m
   := by
     apply @Classical.byCases (φ.isFreeEvar x)
-    . intros Hfv
+    . intro Hfv
       induction φ with
       | evar ev =>
         intros
         rw [Pattern.isFreeEvar, Ne.ite_eq_left_iff] at Hfv
           <;> try intro; contradiction
-        intros
         simp only
           [ Pattern.substEvar, Pattern.interpret, Hfv, Function.update
           , ite_true, eq_rec_constant, dite_eq_ite
@@ -388,45 +387,45 @@ section
           exists a₁; exists a₂
           apply And.intro <;> try apply And.intro <;> try assumption
           . apply @Classical.byCases (ψ.isFreeEvar x)
-            . intros
+            . intro
               rw [← ih₁] <;> try assumption
-            . intro Hnot_fvψ
+            . intro
               rw [← case_not_fv ψ] <;> try assumption
           . apply @Classical.byCases (χ.isFreeEvar x)
-            . intro Hfvχ
+            . intro
               rw [← ih₂] <;> try assumption
-            . intro Hnot_fvχ
+            . intro
               rw [← case_not_fv χ] <;> try assumption
         . intro ⟨a₁, a₂, h₁, h₂, h₃⟩
           exists a₁; exists a₂
           apply And.intro <;> try apply And.intro <;> try assumption
           . apply @Classical.byCases (ψ.isFreeEvar x)
-            . intros
+            . intro
               rw [ih₁] <;> try assumption
-            . intro Hnot_fvψ
+            . intro
               rw [case_not_fv ψ] <;> try assumption
           . apply @Classical.byCases (χ.isFreeEvar x)
-            . intro Hfvχ
+            . intro
               rw [ih₂] <;> try assumption
-            . intro Hnot_fvχ
+            . intro
               rw [case_not_fv χ] <;> try assumption
       | implication ψ χ ih₁ ih₂ =>
         simp only [Pattern.interpret, Pattern.substitutableForEvarIn]
         intro m e ⟨Hsφ, Hsχ⟩
         apply @Classical.byCases (ψ.isFreeEvar x)
-        . intros
+        . intro
           rw [ih₁] <;> try assumption
           apply @Classical.byCases (χ.isFreeEvar x)
-          . intros
+          . intro
             rw [ih₂] <;> try assumption
-          . intros
+          . intro
             rw [case_not_fv χ] <;> try assumption
-        . intros
+        . intro
           rw [case_not_fv ψ] <;> try assumption
           apply @Classical.byCases (χ.isFreeEvar x)
-          . intros
+          . intro
             rw [ih₂] <;> try assumption
-          . intros
+          . intro
             rw [case_not_fv χ] <;> try assumption
       | existential z ψ ih =>
         simp only
