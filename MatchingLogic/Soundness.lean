@@ -553,12 +553,9 @@ section
     intros h 
     intros M _ I hΓ e m hφ
     dsimp at hφ ⊢ 
-    cases hφ with | _ a ha => 
-    cases ha with | _ b hb =>
-    cases hb with | _ ha hb => 
-    cases hb with | _ hb happ => 
-    use a 
-    use b 
+    match hφ with
+    | ⟨a, b, ha, hb, happ⟩ =>
+    exists a; exists b
     apply And.intro 
     . specialize h hΓ e a 
       dsimp at h 
