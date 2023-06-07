@@ -1232,7 +1232,7 @@ section
           rw [eqδ]
           let e' : Valuation M := ⟨Function.update e.evalEvar z a, e.evalSvar ⟩ 
           have
-            eqδ : forall x, Pattern.interpret I e δ x = Pattern.interpret I e' δ x
+            eqδ' : forall x, Pattern.interpret I e δ x = Pattern.interpret I e' δ x
               := by
             intro x
             rw
@@ -1247,7 +1247,7 @@ section
               . intros Heq; simp only [Heq] at f; contradiction
               . intros Hneq; simp only [Hneq, dif_neg];
             . intros X' _; simp only [Valuation]
-          simpa only [eqδ]
+          simpa only [eqδ']
         . intro ⟨a, hₐ⟩
           exists a
           rw [ih] <;> try assumption
@@ -1256,7 +1256,7 @@ section
           rw [eqδ] at hₐ
           let e' : Valuation M := ⟨Function.update e.evalEvar z a, e.evalSvar ⟩ 
           have
-            eqδ : forall x, Pattern.interpret I e δ x = Pattern.interpret I e' δ x
+            eqδ' : forall x, Pattern.interpret I e δ x = Pattern.interpret I e' δ x
               := by
             intro x
             rw
@@ -1270,7 +1270,7 @@ section
               apply @byCases (x' = z)
                 <;> (intros; simp only [*, dif_neg] at *)
             . intros; simp only [Valuation]
-          simp only [eqδ] at hₐ
+          simp only [eqδ'] at hₐ
           assumption
       | mu Z ψ ih =>
         intro m e Hs
@@ -1354,15 +1354,14 @@ section
         m
     := by
       intros
-      rw [Pattern.subst_not_free_svar _ _ _ Hnot_fv]
-      rw [only_free_var_relevant]
+      rw [Pattern.subst_not_free_svar _ _ _ Hnot_fv, only_free_var_relevant]
       . intros
         simp only [Function.update]
       . intros X' H'
         simp only [Function.update]
         apply @Classical.byCases (X' = X)
         . intros eq
-          exfalso; apply Hnot_fv; rw [← eq, H']
+          simp only [eq] at *; contradiction
         . intros neq
           simp only [neq, dif_neg]
 
