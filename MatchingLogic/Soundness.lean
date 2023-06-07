@@ -298,28 +298,26 @@ section
       apply Iff.intro
       . intro ⟨a₁, a₂, h₁, h₂, h₃⟩
         exists a₁; exists a₂
-        apply And.intro
-        . rw [ih₁ fe₂ fe₁ fs₂ fs₁]; assumption
+        apply And.intro <;> try apply And.intro <;> try assumption
+        . rw [ih₁ fe₂ fe₁ fs₂ fs₁] <;> try assumption
           . intros
             simp only [*, Bool.decide_iff, H₁, Pattern.isFreeEvar, Or.inl]
           . intros
             simp only [*, Bool.decide_iff, H₂, Pattern.isFreeSvar, Or.inl]
-        . rw [ih₂ fe₂ fe₁ fs₂ fs₁]
-          . apply And.intro <;> assumption
+        . rw [ih₂ fe₂ fe₁ fs₂ fs₁] <;> try assumption
           . intros
             simp only [*, Bool.decide_iff, H₁, Pattern.isFreeEvar, Or.inr]
           . intros
             simp only [*, Bool.decide_iff, H₂, Pattern.isFreeSvar, Or.inr]
       . intro ⟨a₁, a₂, h₁, h₂, h₃⟩
         exists a₁; exists a₂
-        apply And.intro
-        . rw [ih₁ fe₁ fe₂ fs₁ fs₂]; assumption
+        apply And.intro <;> try apply And.intro <;> try assumption
+        . rw [ih₁ fe₁ fe₂ fs₁ fs₂] <;> try assumption
           . intros
             simp only [*, Bool.decide_iff, H₁, Pattern.isFreeEvar, Or.inl]
           . intros
             simp only [*, Bool.decide_iff, H₂, Pattern.isFreeSvar, Or.inl]
-        . rw [ih₂ fe₁ fe₂ fs₁ fs₂]
-          . apply And.intro <;> assumption
+        . rw [ih₂ fe₁ fe₂ fs₁ fs₂] <;> try assumption
           . intros
             simp only [*, Bool.decide_iff, H₁, Pattern.isFreeEvar, Or.inr]
           . intros
@@ -358,18 +356,19 @@ section
       intros fe₁ fe₂ fs₁ fs₂ H₁ H₂ m
       simp only [Pattern.interpret]
       apply Iff.intro <;>
-      ( intro H B Hψ
-        apply H
-        intro m₀
-        specialize Hψ m₀
-        try rw [ih fe₁ fe₂ (Function.update fs₁ X B) (Function.update fs₂ X B)]
-        try rw [ih fe₁ fe₂ (Function.update fs₁ X B) (Function.update fs₂ X B)] at Hψ
-        repeat assumption
-        . intros X' Hf
-          simp only [Function.update]
-          apply @Classical.byCases (X' = X)
-            <;> intros <;> simp only [*, Pattern.isFreeSvar, dif_pos]
-      )
+        ( intro H B Hψ
+          apply H
+          intro m₀
+          specialize Hψ m₀
+          try rw
+            [ih fe₁ fe₂ (Function.update fs₁ X B) (Function.update fs₂ X B)]
+            at *
+          repeat assumption
+          . intros X' Hf
+            simp only [Function.update]
+            apply @Classical.byCases (X' = X)
+              <;> intros <;> simp only [*, Pattern.isFreeSvar, dif_pos]
+        )
 
   set_option Pattern.pp_interpret_hiding false in 
   @[simp]
