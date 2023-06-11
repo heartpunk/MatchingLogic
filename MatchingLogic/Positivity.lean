@@ -101,7 +101,7 @@ inductive Positive {𝕊} : Pattern 𝕊 → Prop where
 | implication {φ ψ} : Positive φ → Positive ψ → Positive (φ ⇒ ψ) 
 | application {φ ψ} : Positive φ → Positive ψ → Positive (φ ⬝ ψ) 
 | existential {x} {φ} : Positive φ → Positive (∃∃ x φ) 
-| bottom : Positive ⊥
+| bottom : Positive (⊥ : Pattern 𝕊)
 | svar {i} : Positive (svar i) 
 | evar {i} : Positive (evar i)
 | symbol {σ} : Positive (symbol σ)
@@ -324,7 +324,7 @@ section
     . cases h 
       autopos
 
-
+  set_option maxHeartbeats 500000
   theorem no_negative_positive_occ_subst_evar (x y : EVar) (X : SVar) : 
     (¬φ.hasNegativeOcc X /-∧-/ → ¬(φ.substEvar x y).hasNegativeOcc X) ∧ 
     (¬φ.hasPositiveOcc X → ¬(φ.substEvar x y).hasPositiveOcc X) := by 
