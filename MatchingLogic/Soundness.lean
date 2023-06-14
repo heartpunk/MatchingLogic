@@ -1,3 +1,9 @@
+/-
+Copyright (c) 2022 Institute for Logic and Data Science (ILDS). All rights reserved.
+Released under MIT license as described in the file LICENSE.
+Authors: Andrei Burdușa, Horațiu Cheval
+-/
+
 import MatchingLogic.Util
 import MatchingLogic.Pattern
 import MatchingLogic.Proof 
