@@ -8,4 +8,7 @@
 /MatchingLogic/SubstitutionWithDepth.lean
 /MatchingLogic/Substitution2.lean
 /MatchingLogic/Extraction 
+/MatchingLogic/Sorted
+/MatchingLogic/SortedPattern
+/MatchingLogic/Sorts
 /.cache

@@ -1,3 +1,9 @@
+/-
+Copyright (c) 2022 Institute for Logic and Data Science (ILDS). All rights reserved.
+Released under MIT license as described in the file LICENSE.
+Authors: Andrei Burdușa, Horațiu Cheval
+-/
+
 import MatchingLogic.Util
 import MatchingLogic.Pattern
 import MatchingLogic.Proof 
@@ -19,9 +25,6 @@ structure Valuation (M : Type) where
   evalSvar : SVar → Set M 
   
 variable {𝕊 : Type} {M : Type}
-
-def raiseFunction { M : Type } (f : M → M → Set M) : Set M → Set M → Set M := 
-  fun A B m => ∃ a ∈ A, ∃ b ∈ B, f a b m
 
 @[simp]
 def Pattern.interpret (I : Interpretation 𝕊 M) (eval : Valuation M) (φ : Pattern 𝕊) : Set M :=
