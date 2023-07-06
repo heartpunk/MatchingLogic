@@ -129,9 +129,9 @@ section Variables
     induction φ with 
     | evar y => 
       by_cases h : x = y 
-      . simp [*]
-      . simp [*]
-    | _ => simp [*] at *
+      . simp only [*, evars, List.mem_singleton, isEvar, ite_true]
+      . simp only [*, evars, List.mem_singleton, isEvar, ite_false]
+    | _ => simp [*] 
 
   /-- Returns all element variables occurring free in a pattern, as a list. -/
   @[simp]
@@ -158,22 +158,23 @@ section Variables
     induction φ with 
     | evar y => 
       by_cases h : x = y 
-      . simp [*]
-      . simp [*]
+      . simp only [*, freeEvars, List.mem_singleton, isFreeEvar, ite_true]
+      . simp only [*, freeEvars, List.mem_singleton, isFreeEvar, ite_false]
     | existential y φ' ih => 
       apply Iff.intro <;> intros h 
       . by_cases h' : x = y 
-        . dsimp at h
+        . dsimp only [freeEvars] at h 
           rw [List.mem_remove_iff] at h 
           rw [h'] at h 
           exact False.elim <| h.2 rfl
-        . dsimp at h 
+        . dsimp only [freeEvars] at h  
           rw [List.mem_remove_iff] at h 
           have := ih.1 h.1
-          simp [*]
+          simp only [*, isFreeEvar, ite_false]
       . by_cases h' : x = y 
-        . simp [List.mem_remove_iff, *] at *
-        . simp [List.mem_remove_iff, *] at * ; assumption
+        . simp only [*, isFreeEvar, ite_true] at *
+        . simp only [*, freeEvars, List.mem_remove_iff, ne_eq, not_false_eq_true, and_true] 
+          simp_all only [isFreeEvar, ite_false]
     | _ => simp [*] at *
 
   theorem evar_of_free_evar {φ : Pattern 𝕊} {x : EVar} : φ.isFreeEvar x → φ.isEvar x := by 
@@ -184,28 +185,30 @@ section Variables
     | existential y φ' ih => 
       by_cases h' : x = y
       . simp [*] at * 
-      . simp [*] at h 
+      . simp only [*, isFreeEvar, ite_false] at h  
         specialize ih h 
-        simp [*]
+        simp only [*, isEvar]
     | implication φ₁ φ₂ ih₁ ih₂ | application φ₁ φ₂ ih₁ ih₂ => 
-      simp at h 
+      simp only [isFreeEvar, Bool.decide_or, Bool.decide_coe, Bool.or_eq_true] at h  
       cases h with 
       | inl h => 
         specialize ih₁ h
-        simp [*]
+        simp only [*, isEvar, true_or, decide_True]
       | inr h =>
         specialize ih₂ h 
-        simp [*]
+        simp only [*, isEvar, or_true, decide_True]
     | mu _ φ ih => 
       simp at h 
       specialize ih h 
-      simp [*]
+      simp only [*, isEvar]
     | _ => simp [*] at *
   
   @[simp]
-  theorem free_var_appl (φ ψ : Pattern 𝕊) (x : EVar) : (φ ⬝ ψ).isFreeEvar x ↔ φ.isFreeEvar x ∨ ψ.isFreeEvar x := by simp
+  theorem free_var_appl (φ ψ : Pattern 𝕊) (x : EVar) : (φ ⬝ ψ).isFreeEvar x ↔ φ.isFreeEvar x ∨ ψ.isFreeEvar x := by 
+    simp only [isFreeEvar, Bool.decide_or, Bool.decide_coe, Bool.or_eq_true]
 
-  theorem exists_binds (φ : Pattern 𝕊) (x : EVar) : ¬(∃∃ x φ).isFreeEvar x := by simp
+  theorem exists_binds (φ : Pattern 𝕊) (x : EVar) : ¬(∃∃ x φ).isFreeEvar x := by 
+    simp only [isFreeEvar, ite_true, not_false_eq_true]
 
   @[simp]
   def hasBinderOnEvar (φ : Pattern 𝕊) (x : EVar) : Bool := 
@@ -288,7 +291,7 @@ section Variables
   | mu Y φ' ih => 
     by_cases h' : X = Y
     . simp [*] at * 
-    . simp [*] at h 
+    . simp only [*, isFreeSvar, ite_false] at h  
       specialize ih h 
       simp [*]
   | implication φ₁ φ₂ ih₁ ih₂ | application φ₁ φ₂ ih₁ ih₂ => 
@@ -301,7 +304,7 @@ section Variables
       specialize ih₂ h 
       simp [*]
   | existential _ φ ih => 
-    simp at h 
+    simp only [isFreeSvar] at h  
     specialize ih h 
     simp [*]
   | _ => simp [*] at *

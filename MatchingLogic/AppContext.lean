@@ -116,7 +116,7 @@ theorem evar_of_free_evar {C : AppContext 𝕊} {x : EVar} : C.isFreeEvar x → 
 theorem no_free_occ_left {C : AppContext 𝕊} {χ : Pattern 𝕊} {x : EVar} : ¬(C.left χ).isFreeEvar x ↔ ¬χ.isFreeEvar x ∧ ¬C.isFreeEvar x := by 
   apply Iff.intro 
   . intros h 
-    simp [*] at * ; assumption 
+    simp_all
   . intros h 
     simp [*]
 
@@ -124,7 +124,7 @@ theorem no_free_occ_left {C : AppContext 𝕊} {χ : Pattern 𝕊} {x : EVar} : 
 theorem no_free_occ_right {C : AppContext 𝕊} {χ : Pattern 𝕊} {x : EVar} : ¬(C.right χ).isFreeEvar x ↔ ¬χ.isFreeEvar x ∧ ¬C.isFreeEvar x := by 
   apply Iff.intro 
   . intros h 
-    simp [*] at * ; assumption 
+    simp_all
   . intros h 
     simp [*]
 

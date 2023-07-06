@@ -45,8 +45,34 @@ mutual
   | _ => false
 end 
   termination_by _ φ _ => φ.size
-  -- decreasing_by sorry 
+
+
+
+
+section variable {𝕊 : Type} {φ ψ : Pattern 𝕊} {X : SVar}
+
+  @[simp] theorem has_positive_occ_implication : 
+    (φ ⇒ ψ).hasPositiveOcc X ↔ φ.hasNegativeOcc X ∨ ψ.hasPositiveOcc X := by simp
+
+  @[simp] theorem has_positive_occ_application : 
+    (φ ⬝ ψ).hasPositiveOcc X ↔ φ.hasPositiveOcc X ∨ ψ.hasPositiveOcc X := by simp
+
+  @[simp] theorem has_positive_occ_existential {x : EVar} : 
+    (∃∃ x φ).hasPositiveOcc X ↔ φ.hasPositiveOcc X := by simp
+
+  @[simp] theorem has_negative_occ_implication : 
+    (φ ⇒ ψ).hasNegativeOcc X ↔ φ.hasPositiveOcc X ∨ ψ.hasNegativeOcc X := by simp 
+
+  @[simp] theorem has_negative_occ_application : 
+    (φ ⬝ ψ).hasNegativeOcc X ↔ φ.hasNegativeOcc X ∨ ψ.hasNegativeOcc X := by simp
+
+  @[simp] theorem has_negative_occ_existential {x : EVar} : 
+    (∃∃ x φ).hasNegativeOcc X ↔ φ.hasNegativeOcc X := by simp
   
+  @[simp] theorem has_negative_occ_mu {Y : SVar} : 
+    (μ Y φ).hasNegativeOcc X ↔ φ.hasNegativeOcc X := by simp
+
+end 
 
 mutual 
   @[simp] 
@@ -69,6 +95,26 @@ mutual
   | _ => false
 end termination_by _ φ _ => φ.size
 
+section variable {𝕊 : Type} {φ ψ : Pattern 𝕊} {X : SVar}
+  @[simp] theorem has_free_positive_occ_implication : 
+    (φ ⇒ ψ).hasFreePositiveOcc X ↔ φ.hasFreeNegativeOcc X ∨ ψ.hasFreePositiveOcc X := by simp
+
+  @[simp] theorem has_free_positive_occ_application : 
+    (φ ⬝ ψ).hasFreePositiveOcc X ↔ φ.hasFreePositiveOcc X ∨ ψ.hasFreePositiveOcc X := by simp
+
+  @[simp] theorem has_free_positive_occ_existential {x : EVar} : 
+    (∃∃ x φ).hasFreePositiveOcc X ↔ φ.hasFreePositiveOcc X := by simp
+
+  @[simp] theorem has_free_negative_occ_implication : 
+    (φ ⇒ ψ).hasFreeNegativeOcc X ↔ φ.hasFreePositiveOcc X ∨ ψ.hasFreeNegativeOcc X := by simp 
+
+  @[simp] theorem has_free_negative_occ_application : 
+    (φ ⬝ ψ).hasFreeNegativeOcc X ↔ φ.hasFreeNegativeOcc X ∨ ψ.hasFreeNegativeOcc X := by simp
+
+  @[simp] theorem has_free_negative_occ_existential {x : EVar} : 
+    (∃∃ x φ).hasFreeNegativeOcc X ↔ φ.hasFreeNegativeOcc X := by simp
+   
+end 
 
 mutual 
   @[simp] 
@@ -106,59 +152,31 @@ inductive Positive {𝕊} : Pattern 𝕊 → Prop where
 | evar {i} : Positive (evar i)
 | symbol {σ} : Positive (symbol σ)
 
--- inductive BoundOcc {𝕊} : SVar → Pattern 𝕊 → Prop where 
--- | mu {X} {φ} : BoundOcc X (μ X φ)
-
--- example {𝕊} (φ : Pattern 𝕊) (X : SVar) : φ.hasBoundNegativeOcc X → ¬φ.Positive := by 
---   intros neg 
---   induction φ with 
---   | mu Y φ' ih => 
---     intros wf 
---     cases wf with | mu wf nonneg => 
---     simp at neg 
---     sorry -- works 
---   | implication φ₁ φ₂ ih₁ ih₂ => 
---     intros wf 
---     cases wf with | implication wf₁ wf₂ => 
---     simp at neg 
-
-
---   done 
-
--- inductive PositiveFree {𝕊} : Pattern 𝕊 → Prop where 
--- | mu {X} {φ} : PositiveFree φ → ¬φ.hasFreeNegativeOcc X → PositiveFree (μ X φ) 
--- | implication {φ ψ} : PositiveFree φ → PositiveFree ψ → PositiveFree (φ ⇒ ψ) 
--- | application {φ ψ} : PositiveFree φ → PositiveFree ψ → PositiveFree (φ ⬝ ψ) 
--- | existential {x} {φ} : PositiveFree φ → PositiveFree (∃∃ x φ) 
--- | bottom : PositiveFree ⊥
--- | svar {i} : PositiveFree (svar i) 
--- | evar {i} : PositiveFree (evar i)
--- | symbol {σ} : PositiveFree (symbol σ)
-
-
-
-
--- example {𝕊} (φ : Pattern 𝕊) : φ.PositiveFree → φ.Positive := by 
---   intros wf 
---   induction φ with 
---   | mu X φ' ih => 
---     cases wf with | mu wf nonneg => 
---       specialize ih wf 
---       constructor 
---   done 
-
 /-
   Compute if a pattern is well formed, as a decision procedure for `Positive`
 -/
 @[simp]
-def positive {𝕊} (φ : Pattern 𝕊) : Bool := 
+def isPositive {𝕊} (φ : Pattern 𝕊) : Bool := 
 match φ with 
-| μ X φ => φ.positive ∧ ¬φ.hasFreeNegativeOcc X 
-| φ ⬝ ψ | φ ⇒ ψ => φ.positive ∧ ψ.positive
-| ∃∃ x φ => φ.positive 
+| μ X φ => φ.isPositive ∧ ¬φ.hasFreeNegativeOcc X 
+| φ ⬝ ψ | φ ⇒ ψ => φ.isPositive ∧ ψ.isPositive
+| ∃∃ x φ => φ.isPositive 
 | _ => true  
 
+section variable {𝕊 : Type} {φ ψ : Pattern 𝕊} 
 
+  @[simp] theorem is_positive_mu {X : SVar} : 
+    (μ X φ).isPositive ↔ φ.isPositive ∧ φ.hasFreeNegativeOcc X = false := by simp
+
+  @[simp] theorem is_positive_application : (φ ⬝ ψ).isPositive ↔ φ.isPositive ∧ ψ.isPositive := by simp 
+
+  @[simp] theorem is_positive_implication : (φ ⇒ ψ).isPositive ↔ φ.isPositive ∧ ψ.isPositive := by simp 
+
+  @[simp] theorem is_positive_existential {x : EVar} : (∃∃ x φ).isPositive ↔ φ.isPositive := by simp 
+
+end 
+
+/-- Free negative and positive occurrences are free. -/
 theorem fv_of_free_positive_free_negative_occ {𝕊} (φ : Pattern 𝕊) (X : SVar) : 
   (φ.hasFreePositiveOcc X → φ.isFreeSvar X) ∧ (φ.hasFreeNegativeOcc X → φ.isFreeSvar X) := by 
   induction φ with
@@ -168,7 +186,7 @@ theorem fv_of_free_positive_free_negative_occ {𝕊} (φ : Pattern 𝕊) (X : SV
     by_cases h : X = Y <;> apply And.intro <;> intros h' <;> simp_all
   | implication φ₁ φ₂ ih₁ ih₂ => 
     apply And.intro <;> intros h 
-    . simp at h 
+    . rw [has_free_positive_occ_implication] at h 
       cases h 
       case inl h =>
         have := ih₁.2 h 
@@ -176,7 +194,7 @@ theorem fv_of_free_positive_free_negative_occ {𝕊} (φ : Pattern 𝕊) (X : SV
       case inr h => 
         have := ih₂.1 h 
         simp [*]
-    . simp at h 
+    . rw [has_free_negative_occ_implication] at h  
       cases h 
       case inl h => 
         have := ih₁.1 h 
@@ -186,7 +204,7 @@ theorem fv_of_free_positive_free_negative_occ {𝕊} (φ : Pattern 𝕊) (X : SV
         simp [*]
   | application φ₁ φ₂ ih₁ ih₂ =>
     apply And.intro <;> intros h 
-    . simp at h 
+    . rw [has_free_positive_occ_application] at h 
       cases h 
       case inl h =>
         have := ih₁.1 h 
@@ -194,7 +212,7 @@ theorem fv_of_free_positive_free_negative_occ {𝕊} (φ : Pattern 𝕊) (X : SV
       case inr h => 
         have := ih₂.1 h 
         simp [*]
-    . simp at h 
+    . rw [has_free_negative_occ_application] at h 
       cases h 
       case inl h => 
         have := ih₁.2 h 
@@ -204,25 +222,24 @@ theorem fv_of_free_positive_free_negative_occ {𝕊} (φ : Pattern 𝕊) (X : SV
         simp [*]
   | existential y φ' ih => 
     apply And.intro <;> intros h 
-    . simp at h 
+    . rw [has_free_positive_occ_existential] at h 
       have := ih.1 h 
       simp [*]
-    . simp at h 
+    . rw [has_free_negative_occ_existential] at h 
       have := ih.2 h 
       simp [*]
-  | _ => simp [*] at *
+  | _ => simp? [*] at *
 
-        
+  /-- If `X` has a free positive occurrences in `φ` then it has a free occurrence in `φ` -/
   theorem fv_of_free_positive_occ {𝕊} (φ : Pattern 𝕊) (X : SVar) : 
     φ.hasFreePositiveOcc X → φ.isFreeSvar X := (fv_of_free_positive_free_negative_occ _ _).1
 
+  /-- If `X` has a free negative occurrences in `φ` then it has a free occurrence in `φ` -/
   theorem fv_of_free_negative_occ {𝕊} (φ : Pattern 𝕊) (X : SVar) : 
     φ.hasFreeNegativeOcc X → φ.isFreeSvar X := (fv_of_free_positive_free_negative_occ _ _).2
 
-/-
-  TODO: Prove the compatibility between `Positive` and `positive`.
--/
-theorem wf_equivalent {𝕊} {φ : Pattern 𝕊} : φ.Positive ↔ φ.positive := by 
+/-- `positive` is a correct decision procedure for `Positive` -/
+theorem positive_equivalent {𝕊} {φ : Pattern 𝕊} : φ.Positive ↔ φ.isPositive := by 
   apply Iff.intro
   . intros h 
     induction h 
@@ -231,19 +248,21 @@ theorem wf_equivalent {𝕊} {φ : Pattern 𝕊} : φ.Positive ↔ φ.positive :
     induction φ with 
     | mu X φ' ih => 
       constructor
-      . simp at h -- TODO: squeeze
+      . rw [is_positive_mu] at h -- TODO: squeeze
         exact ih h.1
-      . simp at h 
+      . rw [is_positive_mu] at h 
         simp [*]
     | implication ψ₁ ψ₂ ih₁ ih₂ | application ψ₁ ψ₂ ih₁ ih₂ => 
       constructor 
-      . simp at h 
+      . try rw [is_positive_application] at h 
+        try rw [is_positive_implication] at h
         exact ih₁ h.1 
-      . simp at h 
+      . try rw [is_positive_application] at h 
+        try rw [is_positive_implication] at h
         exact ih₂ h.2
     | existential x ψ ih => 
       constructor 
-      simp at h 
+      rw [is_positive_existential] at h
       exact ih h 
     | _ => constructor
 
@@ -272,54 +291,54 @@ section
   syntax "autopos" : tactic
   macro_rules | `(tactic| autopos) => `(tactic| (repeat_bounded 300 (constructor <;> try assumption)) ; done)
   macro_rules | `(tactic| autopos) => `(tactic| assumption)
-  macro_rules | `(tactic| autopos) => `(tactic| (simp_rw [wf_equivalent] at * ; simp [*] at *) ; done)
+  macro_rules | `(tactic| autopos) => `(tactic| (simp_rw [positive_equivalent] at * ; simp [*] at *) ; done)
  
   syntax "autoposc" : tactic 
   macro_rules | `(tactic| autoposc) => `(tactic| (apply ML.AppContext.wf_insert <;> autopos) ; done)
 
-  @[simp] theorem wf_implication : Positive (φ ⇒ ψ) ↔ Positive φ ∧ Positive ψ := by 
+  @[simp] theorem positive_implication : Positive (φ ⇒ ψ) ↔ Positive φ ∧ Positive ψ := by 
     apply Iff.intro <;> intros h 
     . cases h 
       constructor <;> assumption
-    . cases h <;> autopos
+    . cases h ; autopos
 
-  @[simp] theorem wf_application : Positive (φ ⬝ ψ) ↔ Positive φ ∧ Positive ψ := by
+  @[simp] theorem positive_application : Positive (φ ⬝ ψ) ↔ Positive φ ∧ Positive ψ := by
     apply Iff.intro <;> intros h 
     . cases h 
       constructor <;> assumption
-    . cases h <;> autopos
+    . cases h ; autopos
 
-  @[simp] theorem wf_existential : Positive (∃∃ x φ) ↔ Positive φ := by 
+  @[simp] theorem positive_existential : Positive (∃∃ x φ) ↔ Positive φ := by 
     apply Iff.intro <;> intros h 
-    . cases h <;> assumption 
+    . cases h ; assumption 
     . autopos
 
-  @[simp] theorem wf_symbol {σ : 𝕊} : Positive (symbol σ) := by autopos 
+  @[simp] theorem positive_symbol {σ : 𝕊} : Positive (symbol σ) := by autopos 
 
-  @[simp] theorem wf_evar : Positive (@evar 𝕊 x) := by autopos
+  @[simp] theorem positive_evar : Positive (@evar 𝕊 x) := by autopos
 
-  @[simp] theorem wf_svar : Positive (@svar 𝕊 X) := by autopos
+  @[simp] theorem positive_svar : Positive (@svar 𝕊 X) := by autopos
 
-  @[simp] theorem wf_bottom : Positive (⊥ : Pattern 𝕊) := by autopos
+  @[simp] theorem positive_bottom : Positive (⊥ : Pattern 𝕊) := by autopos
   
-  @[simp] theorem wf_negation : Positive (∼φ) ↔ Positive φ := by 
+  @[simp] theorem positive_negation : Positive (∼φ) ↔ Positive φ := by 
     apply Iff.intro <;> intros h 
     . cases h 
       assumption
     . autopos
 
-  @[simp] theorem wf_disjunction : Positive (φ ⋁ ψ) ↔ Positive φ ∧ Positive ψ := by 
+  @[simp] theorem positive_disjunction : Positive (φ ⋁ ψ) ↔ Positive φ ∧ Positive ψ := by 
     apply Iff.intro <;> intros h 
     . cases h 
-      rw [wf_negation] at * 
+      rw [positive_negation] at * 
       constructor <;> assumption 
     . cases h 
       autopos
 
-  @[simp] theorem wf_conjunction : Positive (φ ⋀ ψ) ↔ Positive φ ∧ Positive ψ := by 
+  @[simp] theorem positive_conjunction : Positive (φ ⋀ ψ) ↔ Positive φ ∧ Positive ψ := by 
     apply Iff.intro <;> intros h 
     . cases h 
-      rw [wf_disjunction, wf_negation, wf_negation] at * 
+      rw [positive_disjunction, positive_negation, positive_negation] at * 
       assumption
     . cases h 
       autopos
@@ -338,19 +357,23 @@ section
       cases ih₂ with | intro ih₂₁ ih₂₂ => 
       apply And.intro 
       . intros h 
-        simp [*] at * 
+        simp only [Bool.not_eq_true] at * 
+        rw [← Bool.not_eq_true, has_negative_occ_implication, not_or, Bool.not_eq_true, Bool.not_eq_true] at h 
         specialize ih₁₂ h.1
         specialize ih₂₁ h.2
+        rw [substEvar, ← Bool.not_eq_true, has_negative_occ_implication, not_or, Bool.not_eq_true, Bool.not_eq_true]  
         exact And.intro ih₁₂ ih₂₁
       . intros h 
-        simp [*] at * 
+        simp only [Bool.not_eq_true] at * 
+        rw [← Bool.not_eq_true, has_positive_occ_implication, not_or, Bool.not_eq_true, Bool.not_eq_true] at h 
         specialize ih₁₁ h.1 
         specialize ih₂₂ h.2
+        rw [substEvar, ← Bool.not_eq_true, has_positive_occ_implication, not_or, Bool.not_eq_true, Bool.not_eq_true]  
         exact And.intro ih₁₁ ih₂₂
     | application φ₁ φ₂ ih₁ ih₂ =>
       cases ih₁ with | intro ih₁₁ ih₁₂ =>
       cases ih₂ with | intro ih₂₁ ih₂₂ => 
-      apply And.intro <;> intros h <;> simp [*] at * 
+      apply And.intro <;> intros h <;> simp? [*] at * 
       . exact And.intro (ih₁₁ h.1) (ih₂₁ h.2)
       . exact And.intro (ih₁₂ h.1) (ih₂₂ h.2)
     | existential z φ' ih =>
@@ -436,7 +459,7 @@ section
     ¬φ.hasFreePositiveOcc X → ¬(φ.substEvar x y).hasFreePositiveOcc X := 
     (no_free_negative_positive_occ_subst_evar _ _ _).2
       
-  theorem wf_subst_evar (x y : EVar) : Positive φ → Positive (φ.substEvar x y) := by 
+  theorem positive_subst_evar (x y : EVar) : Positive φ → Positive (φ.substEvar x y) := by 
     intros wf 
     induction φ with 
     | evar z => 
@@ -545,7 +568,7 @@ section
           
 
 
-  theorem wf_subst_svar (X : SVar) (ψ : Pattern 𝕊) (sfi : ψ.substitutableForSvarIn X φ) (wfψ : ψ.Positive) :
+  theorem positive_subst_svar (X : SVar) (ψ : Pattern 𝕊) (sfi : ψ.substitutableForSvarIn X φ) (wfψ : ψ.Positive) :
     Positive φ → Positive (φ.substSvar X ψ) := by 
     intros h 
     induction φ with 
@@ -598,7 +621,7 @@ section
 
 
   macro_rules
-  | `(tactic| autopos) => `(tactic| simp [*, wf_subst_evar] at * ; done)
+  | `(tactic| autopos) => `(tactic| simp [*, positive_subst_evar] at * ; done)
 
 end 
 
@@ -614,11 +637,11 @@ namespace Hidden
   def φ₂ : Pattern Empty := (μ X (X ⇒ ⊥)) ⇒ ⊥
   def φ₃ : Pattern Empty := μ X (μ Y (Y ⇒ X))
 
-  #eval φ₁.positive
+  #eval φ₁.isPositive
 
-  example : φ₀.positive = true := by native_decide
-  example : φ₁.positive = false := by native_decide
-  example : φ₂.positive = false := by native_decide
-  example : φ₃.positive = false := by native_decide
+  example : φ₀.isPositive = true := by native_decide
+  example : φ₁.isPositive = false := by native_decide
+  example : φ₂.isPositive = false := by native_decide
+  example : φ₃.isPositive = false := by native_decide
 end Hidden 
 
