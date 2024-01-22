@@ -10,7 +10,9 @@ The technical report describes [this release](https://gitlab.com/ilds/aml-lean/M
 [Bogdan Macovei](https://cs.unibuc.ro/~bmacovei/)
 
 
-### For developers 
+### For developers
+``` 
 git clone https://gitlab.com/ilds/aml-lean/MatchingLogic.git 
 lake update 
 lake exe cache get
+```
