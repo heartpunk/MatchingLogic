@@ -8,3 +8,9 @@ The technical report describes [this release](https://gitlab.com/ilds/aml-lean/M
 #### Former members
 [Andrei Burdușa](https://gitlab.com/andreiburdusa) \
 [Bogdan Macovei](https://cs.unibuc.ro/~bmacovei/)
+
+
+### For developers 
+git clone https://gitlab.com/ilds/aml-lean/MatchingLogic.git 
+lake update 
+lake exe cache get
