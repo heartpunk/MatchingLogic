@@ -11,6 +11,7 @@ The technical report describes [this release](https://gitlab.com/ilds/aml-lean/M
 
 
 ### For developers
+Download project and get precompiled mathlib oleans with 
 ``` 
 git clone https://gitlab.com/ilds/aml-lean/MatchingLogic.git 
 lake update 
