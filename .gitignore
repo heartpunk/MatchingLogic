@@ -1,15 +1,2 @@
-/build
-/lake-packages
-/MatchingLogic/AbstractPattern.lean 
-/MatchingLogic/AbstractProof.lean
-/MatchingLogic/GenericPattern.lean 
-/MatchingLogic/NamedPattern.lean
 /MatchingLogic/Playground.lean
-/MatchingLogic/SubstitutionWithDepth.lean
-/MatchingLogic/Substitution2.lean
-/MatchingLogic/Extraction 
-/MatchingLogic/Sorted
-/MatchingLogic/SortedPattern
-/MatchingLogic/Sorts
-/.cache
-/.lake
+/.lake/
