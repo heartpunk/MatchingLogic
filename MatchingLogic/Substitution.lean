@@ -4,11 +4,11 @@ Released under MIT license as described in the file LICENSE.
 Authors: Horațiu Cheval, Bogdan Macovei
 -/
 
-import MatchingLogic.Pattern 
+import MatchingLogic.Pattern
 
-set_option autoImplicit false 
+set_option autoImplicit false
 
-namespace ML.Pattern 
+namespace ML.Pattern
 
 
 
@@ -17,139 +17,138 @@ section EVarSubstitution
 
 
   @[simp]
-  def substEvar (φ : Pattern 𝕊) (x : EVar) (χ : Pattern 𝕊) : Pattern 𝕊 := 
-  match φ with 
+  def substEvar (φ : Pattern 𝕊) (x : EVar) (χ : Pattern 𝕊) : Pattern 𝕊 :=
+  match φ with
   | evar y => if x = y then χ else evar y
-  | v@(svar _) => v 
-  | ∃∃ y φ => 
-    if x = y then 
+  | v@(svar _) => v
+  | ∃∃ y φ =>
+    if x = y then
       ∃∃ y φ -- don't substitute a bound variable
-    else 
+    else
       ∃∃ y (φ.substEvar x χ)
   | μ Y φ => μ Y (φ.substEvar x χ)
   | φ ⬝ ψ => (φ.substEvar x χ) ⬝ (ψ.substEvar x χ)
   | φ ⇒ ψ => (φ.substEvar x χ) ⇒ (ψ.substEvar x χ)
-  | σ@(symbol _) => σ 
+  | σ@(symbol _) => σ
   | ⊥ => bottom
 
   -- WHICH IS BETTER?
   notation φ "[" x " ⇐ " ψ "]ᵉ" => substEvar φ x ψ
   notation φ "[" x " ⇐ᵉ " ψ "]" => substEvar φ x ψ
 
-  section variable {φ ψ : Pattern 𝕊} {x : EVar} {χ : Pattern 𝕊} 
+  section variable {φ ψ : Pattern 𝕊} {x : EVar} {χ : Pattern 𝕊}
 
-    @[simp] theorem subst_evar_implication : 
-      (φ ⇒ ψ)[x ⇐ᵉ χ] = φ[x ⇐ᵉ χ] ⇒ ψ[x ⇐ᵉ χ] := substEvar._eq_6 _ _ _ _
+    @[simp] theorem subst_evar_implication :
+      (φ ⇒ ψ)[x ⇐ᵉ χ] = φ[x ⇐ᵉ χ] ⇒ ψ[x ⇐ᵉ χ] := by rfl
 
-  end 
+  end
 
-  -- inductive SubstitutableEvar (x : EVar) (ψ : Pattern 𝕊) : Pattern 𝕊 → Prop where 
-  -- | existential (y : EVar) (φ : Pattern 𝕊) : (∃∃ y φ).isFreeEvar x → ¬φ.isFreeEvar x ∧ SubstitutableEvar x ψ φ → SubstitutableEvar x ψ (∃∃ y φ) 
+  -- inductive SubstitutableEvar (x : EVar) (ψ : Pattern 𝕊) : Pattern 𝕊 → Prop where
+  -- | existential (y : EVar) (φ : Pattern 𝕊) : (∃∃ y φ).isFreeEvar x → ¬φ.isFreeEvar x ∧ SubstitutableEvar x ψ φ → SubstitutableEvar x ψ (∃∃ y φ)
 
   -- **WARNING** This definition only makes sense when `psi` is of the form `evar y`.
   @[simp]
-  def substitutableForEvarIn (x : EVar) (ψ : Pattern 𝕊) : Pattern 𝕊 → Prop 
-  | ∃∃ y φ => 
-    if (∃∃ y φ).isFreeEvar x then 
-      ¬ψ.isFreeEvar y ∧ substitutableForEvarIn x ψ φ 
-    else 
-      true 
-  | μ _ φ => substitutableForEvarIn x ψ φ 
+  def substitutableForEvarIn (x : EVar) (ψ : Pattern 𝕊) : Pattern 𝕊 → Prop
+  | ∃∃ y φ =>
+    if (∃∃ y φ).isFreeEvar x then
+      ¬ψ.isFreeEvar y ∧ substitutableForEvarIn x ψ φ
+    else
+      true
+  | μ _ φ => substitutableForEvarIn x ψ φ
   | φ₁ ⬝ φ₂ | φ₁ ⇒ φ₂ => substitutableForEvarIn x ψ φ₁ ∧ substitutableForEvarIn x ψ φ₂
   | _ => true
 
 
-  theorem substitutable_evar_of_not_free_occ {φ ψ : Pattern 𝕊} {x : EVar} : ¬φ.isFreeEvar x → substitutableForEvarIn x ψ φ := by 
-    intros h 
-    induction φ with 
+  theorem substitutable_evar_of_not_free_occ {φ ψ : Pattern 𝕊} {x : EVar} : ¬φ.isFreeEvar x → substitutableForEvarIn x ψ φ := by
+    intros h
+    induction φ with
     | existential y φ' ih =>
       -- simp at *
-      -- specialize ih h 
-      by_cases h' : x = y 
-      . simp [*]
-      . simp only [*, substitutableForEvarIn, isFreeEvar, ite_false, Bool.not_eq_true, if_true_right_eq_or] at * 
-        simp [*]
-    | implication φ₁ φ₂ ih₁ ih₂ | application φ₁ φ₂ ih₁ ih₂ => 
-      simp at * 
+      -- specialize ih h
+      by_cases h' : x = y
+      . simp_all
+      . simp_all
+    | implication φ₁ φ₂ ih₁ ih₂ | application φ₁ φ₂ ih₁ ih₂ =>
+      simp at *
       exact ⟨ih₁ h.1, ih₂ h.2⟩
-    | mu _ φ' ih => 
-      simp only [substitutableForEvarIn] at * 
-      exact ih h 
-    | _ => simp 
+    | mu _ φ' ih =>
+      simp only [substitutableForEvarIn] at *
+      exact ih h
+    | _ => simp
 
-  theorem substitutable_evar_same (x : EVar) (φ : Pattern 𝕊) : substitutableForEvarIn x x φ := by 
-    induction φ with 
-    | evar y => 
-      by_cases h : x = y 
-      . simp [*] at * 
-      . simp [*] at * 
-    | existential y φ' ih => 
-      by_cases h : (∃∃ y φ').isFreeEvar x 
+  theorem substitutable_evar_same (x : EVar) (φ : Pattern 𝕊) : substitutableForEvarIn x x φ := by
+    induction φ with
+    | evar y =>
+      by_cases h : x = y
+      . simp [*] at *
+      . simp [*] at *
+    | existential y φ' ih =>
+      by_cases h : (∃∃ y φ').isFreeEvar x
       . by_cases h' : y = x
-        . simp [*] at * 
-        . simp [*] at * 
+        . simp [*] at *
+        . simp [*] at *
       . have := @substitutable_evar_of_not_free_occ _ _ x _ h
         exact this
     | _ => simp [*] at *
 
-  theorem substitutable_evar_of_not_occ {φ ψ : Pattern 𝕊} {x : EVar} : ¬φ.isEvar x → substitutableForEvarIn x ψ φ := 
+  theorem substitutable_evar_of_not_occ {φ ψ : Pattern 𝕊} {x : EVar} : ¬φ.isEvar x → substitutableForEvarIn x ψ φ :=
     fun h => substitutable_evar_of_not_free_occ <| contraposition.1 evar_of_free_evar h
 
 
   @[simp]
   theorem subst_var_var_eq_self_evar (φ : Pattern 𝕊) (x : EVar) : φ.substEvar x (.evar x) = φ := by
     induction φ with
-    | evar y => 
+    | evar y =>
       by_cases h : x = y <;> simp [*]
-    | _ => simp [*] 
+    | _ => simp [*]
 
-  
+
   @[simp]
-  theorem subst_not_free_evar (φ : Pattern 𝕊) (x : EVar) (ψ : Pattern 𝕊) (not_fv : ¬φ.isFreeEvar x) : φ.substEvar x ψ = φ := by 
-    induction φ with 
-    | evar y => 
-      by_cases h : x = y 
+  theorem subst_not_free_evar (φ : Pattern 𝕊) (x : EVar) (ψ : Pattern 𝕊) (not_fv : ¬φ.isFreeEvar x) : φ.substEvar x ψ = φ := by
+    induction φ with
+    | evar y =>
+      by_cases h : x = y
       . simp [*] at *
-      . simp [*] at * 
-    | existential y φ' ih => 
-      by_cases h : x = y 
-      . simp [*] at * 
-      . simp only [*, substEvar, Bool.not_eq_true, ite_false, existential.injEq, true_and, isFreeEvar] at * 
-        specialize ih not_fv 
+      . simp [*] at *
+    | existential y φ' ih =>
+      by_cases h : x = y
+      . simp [*] at *
+      . simp only [*, substEvar, Bool.not_eq_true, ite_false, existential.injEq, true_and, isFreeEvar] at *
+        specialize ih not_fv
         simp [*] at *
-    | implication φ' φ'' ih' ih'' | application φ' φ'' ih' ih'' => 
+    | implication φ' φ'' ih' ih'' | application φ' φ'' ih' ih'' =>
       simp_all only [Bool.not_eq_true, isFreeEvar, Bool.decide_or, Bool.decide_coe, Bool.or_eq_true, not_or, substEvar]
-    | mu X φ' ih' => 
+    | mu X φ' ih' =>
       simp_all only [Bool.not_eq_true, isFreeEvar, substEvar]
     | _ => simp [*]
 
-  
+
   -- TO DECIDE BETWEEN THE FOLLOWING DEFINITIONS
 
   @[simp]
   def renameEvar (φ : Pattern 𝕊) (x : EVar) (y : EVar) (boundOcc : Bool := false) : Pattern 𝕊 :=
-  match φ with 
-  | evar z => 
-    if boundOcc then 
+  match φ with
+  | evar z =>
+    if boundOcc then
       if x = z then evar y else evar z
-    else evar z 
+    else evar z
   | ∃∃ z φ => if x = z then ∃∃ y (φ.renameEvar x y true) else ∃∃ z (φ.renameEvar x y boundOcc)
   | μ X φ => μ X $ φ.renameEvar x y boundOcc
   | φ ⇒ ψ => φ.renameEvar x y boundOcc ⇒ ψ.renameEvar x y boundOcc
-  | φ ⬝ ψ => φ.renameEvar x y boundOcc ⬝ ψ.renameEvar x y boundOcc 
+  | φ ⬝ ψ => φ.renameEvar x y boundOcc ⬝ ψ.renameEvar x y boundOcc
   | φ@_ => φ
 
   @[simp]
   def renameEvar' (φ : Pattern 𝕊) (x : EVar) (y : EVar) : Pattern 𝕊 :=
-  match φ with 
-  | ∃∃ z φ => 
-    if x = z then 
+  match φ with
+  | ∃∃ z φ =>
+    if x = z then
       ∃∃ y (((φ.renameEvar' x y)).substEvar x y)
-    else 
+    else
       ∃∃ z (φ.renameEvar' x y)
   | μ X φ => μ X $ φ.renameEvar x y
   | φ ⇒ ψ => φ.renameEvar x y ⇒ ψ.renameEvar x y
-  | φ ⬝ ψ => φ.renameEvar x y ⬝ ψ.renameEvar x y 
+  | φ ⬝ ψ => φ.renameEvar x y ⬝ ψ.renameEvar x y
   | φ@_ => φ
 
 end EVarSubstitution
@@ -168,15 +167,15 @@ section SVarSubstitution
   variable {𝕊 : Type}
 
   @[simp]
-  def substSvar (φ : Pattern 𝕊) (X : SVar) (χ : Pattern 𝕊) : Pattern 𝕊 := 
-  match φ with 
-  | svar Y => if X = Y then χ else svar Y 
-  | v@(evar _) => v 
-  | μ Y φ => if X = Y then μ Y φ else μ Y (φ.substSvar X χ) 
+  def substSvar (φ : Pattern 𝕊) (X : SVar) (χ : Pattern 𝕊) : Pattern 𝕊 :=
+  match φ with
+  | svar Y => if X = Y then χ else svar Y
+  | v@(evar _) => v
+  | μ Y φ => if X = Y then μ Y φ else μ Y (φ.substSvar X χ)
   | ∃∃ x φ => ∃∃ x (φ.substSvar X χ)
   | φ ⬝ ψ => (φ.substSvar X χ) ⬝ (ψ.substSvar X χ)
   | φ ⇒ ψ => (φ.substSvar X χ) ⇒ (ψ.substSvar X χ)
-  | σ@(symbol _) => σ 
+  | σ@(symbol _) => σ
   | ⊥ => bottom
 
   notation φ "[" x " ⇐ " ψ "]ˢ" => substSvar φ x ψ
@@ -187,148 +186,148 @@ section SVarSubstitution
       in other words the substitution `φ[X ⇐ ψ]` is capture-avoiding.
   -/
   @[simp]
-  def substitutableForSvarIn (X : SVar) (ψ : Pattern 𝕊) : Pattern 𝕊 → Bool 
-  | μ Y φ => 
-    if (μ Y φ).isFreeSvar X then 
-      ¬ψ.isFreeSvar Y ∧ substitutableForSvarIn X ψ φ 
-    else 
-      true 
-  | ∃∃ y φ => 
-    if (∃∃ y φ).isFreeSvar X then 
-      ¬ψ.isFreeEvar y ∧ substitutableForSvarIn X ψ φ 
-    else 
+  def substitutableForSvarIn (X : SVar) (ψ : Pattern 𝕊) : Pattern 𝕊 → Bool
+  | μ Y φ =>
+    if (μ Y φ).isFreeSvar X then
+      ¬ψ.isFreeSvar Y ∧ substitutableForSvarIn X ψ φ
+    else
+      true
+  | ∃∃ y φ =>
+    if (∃∃ y φ).isFreeSvar X then
+      ¬ψ.isFreeEvar y ∧ substitutableForSvarIn X ψ φ
+    else
       true
   | φ₁ ⬝ φ₂ | φ₁ ⇒ φ₂ => substitutableForSvarIn X ψ φ₁ ∧ substitutableForSvarIn X ψ φ₂
   | _ => true
-  
-  theorem substitutable_svar_of_not_free_occ {φ ψ : Pattern 𝕊} {X : SVar} : ¬φ.isFreeSvar X → substitutableForSvarIn X ψ φ := by 
-    intros h 
-    induction φ with 
+
+  theorem substitutable_svar_of_not_free_occ {φ ψ : Pattern 𝕊} {X : SVar} : ¬φ.isFreeSvar X → substitutableForSvarIn X ψ φ := by
+    intros h
+    induction φ with
     | mu Y φ' ih =>
       -- simp at *
-      -- specialize ih h 
-      by_cases h' : X = Y 
+      -- specialize ih h
+      by_cases h' : X = Y
       . simp [*]
-      . simp [*] at * 
+      . simp [*] at *
         simp [*]
-    | implication φ₁ φ₂ ih₁ ih₂ | application φ₁ φ₂ ih₁ ih₂ => 
-      simp at * 
+    | implication φ₁ φ₂ ih₁ ih₂ | application φ₁ φ₂ ih₁ ih₂ =>
+      simp at *
       exact ⟨ih₁ h.1, ih₂ h.2⟩
-    | existential y φ' ih => 
-      simp [*] at * -- why is simp 
+    | existential y φ' ih =>
+      simp [*] at * -- why is simp
       simp [*] at *
-    | _ => simp 
+    | _ => simp
 
-  theorem substitutable_svar_of_not_occ {φ ψ : Pattern 𝕊} {X : SVar} : ¬φ.isSvar X → substitutableForSvarIn X ψ φ := 
+  theorem substitutable_svar_of_not_occ {φ ψ : Pattern 𝕊} {X : SVar} : ¬φ.isSvar X → substitutableForSvarIn X ψ φ :=
     fun h => substitutable_svar_of_not_free_occ <| contraposition.1 svar_of_free_svar h
 
-  theorem substitutable_svar_into_closed {φ ψ : Pattern 𝕊} {X : SVar} : φ.muClosed → ψ.substitutableForSvarIn X φ := 
+  theorem substitutable_svar_into_closed {φ ψ : Pattern 𝕊} {X : SVar} : φ.muClosed → ψ.substitutableForSvarIn X φ :=
     fun h => substitutable_svar_of_not_free_occ <| h _
 
-  theorem substitutable_svar_of_closed {φ ψ : Pattern 𝕊} {X : SVar} : ψ.muClosed ∧ ψ.existClosed → ψ.substitutableForSvarIn X φ := by 
-    intros h 
-    cases h with | intro h₁ h₂ => 
-    induction φ with 
-    | mu Y φ' ih => 
-      by_cases h' : X = Y 
+  theorem substitutable_svar_of_closed {φ ψ : Pattern 𝕊} {X : SVar} : ψ.muClosed ∧ ψ.existClosed → ψ.substitutableForSvarIn X φ := by
+    intros h
+    cases h with | intro h₁ h₂ =>
+    induction φ with
+    | mu Y φ' ih =>
+      by_cases h' : X = Y
       . simp [*]
-      . specialize h₁ Y 
+      . specialize h₁ Y
         simp [*]
-    | existential y φ' ih => 
+    | existential y φ' ih =>
       specialize h₂ y
-      by_cases h' : φ'.isFreeSvar X 
-      . simp [*] at * 
+      by_cases h' : φ'.isFreeSvar X
       . simp [*] at *
-    | _ => simp [*] at * 
+      . simp [*] at *
+    | _ => simp [*] at *
 
-  theorem substitutable_evar_of_exist {φ ψ : Pattern 𝕊} {X : SVar} {x : EVar} : ψ.substitutableForSvarIn X (∃∃ x φ) → ψ.substitutableForSvarIn X φ := by 
-    intros h 
+  theorem substitutable_evar_of_exist {φ ψ : Pattern 𝕊} {X : SVar} {x : EVar} : ψ.substitutableForSvarIn X (∃∃ x φ) → ψ.substitutableForSvarIn X φ := by
+    intros h
     by_cases h' : (∃∃ x φ).isFreeSvar X
     . simp_all only [substitutableForSvarIn, isFreeSvar, Bool.not_eq_true, Bool.decide_and, Bool.decide_coe,
         ite_eq_right_iff, Bool.and_eq_true, decide_eq_true_eq]
-    . induction φ with 
-      | mu Y φ' ih => 
-        by_cases hXY : X = Y 
-        . simp [*] at * 
-        . by_cases h' : φ'.isFreeSvar X 
-          . simp [*] at *  
-          . simp [*] at * 
-      | existential y φ' ih => 
-        by_cases h' : φ'.isFreeSvar X 
-        . simp [*] at * 
-        . simp [*] at * 
-      | implication φ₁ φ₂ ih₁ ih₂ | application φ₁ φ₂ ih₁ ih₂ => 
-        simp [*] at * 
-        simp [*] at * --mindfuck 
-      | _ => 
+    . induction φ with
+      | mu Y φ' ih =>
+        by_cases hXY : X = Y
+        . simp [*] at *
+        . by_cases h' : φ'.isFreeSvar X
+          . simp [*] at *
+          . simp [*] at *
+      | existential y φ' ih =>
+        by_cases h' : φ'.isFreeSvar X
+        . simp [*] at *
+        . simp [*] at *
+      | implication φ₁ φ₂ ih₁ ih₂ | application φ₁ φ₂ ih₁ ih₂ =>
+        simp [*] at *
+        simp [*] at * --mindfuck
+      | _ =>
         simp [*] at *
 
 
-  theorem substitutable_svar_of_mu {φ ψ : Pattern 𝕊} {X Y : SVar} : X ≠ Y → ψ.substitutableForSvarIn X (μ Y φ) → ψ.substitutableForSvarIn X φ := by 
-    intros h 
-    by_cases h' : (μ Y φ).isFreeSvar X 
-    . intros 
+  theorem substitutable_svar_of_mu {φ ψ : Pattern 𝕊} {X Y : SVar} : X ≠ Y → ψ.substitutableForSvarIn X (μ Y φ) → ψ.substitutableForSvarIn X φ := by
+    intros h
+    by_cases h' : (μ Y φ).isFreeSvar X
+    . intros
       simp_all only [ne_eq, isFreeSvar, ite_false, substitutableForSvarIn, Bool.not_eq_true, Bool.decide_and,
         Bool.decide_coe, ite_true, Bool.and_eq_true, decide_eq_true_eq]
-    . induction φ with 
+    . induction φ with
       | mu Z φ' ih =>
-        intros h'' 
-        by_cases hXY : X = Y <;> by_cases hYZ : Y = Z  
-        . simp [*] at * 
-        . simp [*] at * 
+        intros h''
+        by_cases hXY : X = Y <;> by_cases hYZ : Y = Z
+        . simp [*] at *
+        . simp [*] at *
         . by_cases hfv : isFreeSvar φ' X
           . simp only [*, substitutableForSvarIn, isFreeSvar, ite_eq_right_iff, Bool.not_eq_true, not_forall, exists_prop,
             and_true, Bool.decide_and, Bool.decide_coe, Bool.and_eq_true, decide_eq_true_eq, ne_eq, not_false_eq_true, IsEmpty.forall_iff, ite_false, and_self, forall_true_left] at *
             -- why is `simp` not idempotent? -- why is `simp` not idempotent?
-            simp only [*, ne_eq, not_false_eq_true, IsEmpty.forall_iff, ite_false, and_self, forall_true_left] at * 
-          . simp [*] at * 
-        . by_cases hfv : isFreeSvar φ' X 
-          . simp [*] at * 
-            simp [*] at * 
-          . simp [*] at * 
-      | implication φ₁ φ₂ ih₁ ih₂ | application φ₁ φ₂ ih₁ ih₂ => 
+            simp only [*, ne_eq, not_false_eq_true, IsEmpty.forall_iff, ite_false, and_self, forall_true_left] at *
+          . simp [*] at *
+        . by_cases hfv : isFreeSvar φ' X
+          . simp [*] at *
+            simp [*] at *
+          . simp [*] at *
+      | implication φ₁ φ₂ ih₁ ih₂ | application φ₁ φ₂ ih₁ ih₂ =>
         simp? [*] at *
-        specialize ih₁ h'.1 
-        specialize ih₂ h'.2 
+        specialize ih₁ h'.1
+        specialize ih₂ h'.2
         by_cases hfv : isFreeSvar ψ X
-        . simp [*] at * 
-        . simp [*] at *  
-      | existential x φ' ih => 
+        . simp [*] at *
+        . simp [*] at *
+      | existential x φ' ih =>
         simp only [*, substitutableForSvarIn, isFreeSvar, ite_false, Bool.not_eq_true, Bool.decide_and, Bool.decide_coe,
-          ite_eq_right_iff, Bool.and_eq_true, decide_eq_true_eq, h] at * 
-        specialize ih h' 
-        by_cases hfv : isFreeSvar ψ X 
-        . simp [*] at * 
-        . simp [*] at * 
+          ite_eq_right_iff, Bool.and_eq_true, decide_eq_true_eq, h] at *
+        specialize ih h'
+        by_cases hfv : isFreeSvar ψ X
+        . simp [*] at *
+        . simp [*] at *
       | _ => simp [*] at *
 
 
   @[simp]
   theorem subst_var_var_eq_self_svar (φ : Pattern 𝕊) (X : SVar) : φ.substSvar X (.svar X) = φ := by
     induction φ with
-    | svar Y => 
+    | svar Y =>
       by_cases h : X = Y <;> simp [*]
-    | _ => simp [*] 
+    | _ => simp [*]
 
-  
+
   @[simp]
-  theorem subst_not_free_svar (φ : Pattern 𝕊) (X : SVar) (ψ : Pattern 𝕊) (not_fv : ¬φ.isFreeSvar X) : φ.substSvar X ψ = φ := by 
-    induction φ with 
-    | svar Y => 
+  theorem subst_not_free_svar (φ : Pattern 𝕊) (X : SVar) (ψ : Pattern 𝕊) (not_fv : ¬φ.isFreeSvar X) : φ.substSvar X ψ = φ := by
+    induction φ with
+    | svar Y =>
       by_cases h : X = Y
       . simp [*] at *
-      . simp [*] at * 
-    | mu Y φ' ih => 
+      . simp [*] at *
+    | mu Y φ' ih =>
       by_cases h : X = Y
-      . simp [*] at * 
-      . simp only [*, isFreeSvar, substSvar, Bool.not_eq_true, ite_false, mu.injEq, true_and] at * 
-        specialize ih not_fv 
+      . simp [*] at *
+      . simp only [*, isFreeSvar, substSvar, Bool.not_eq_true, ite_false, mu.injEq, true_and] at *
+        specialize ih not_fv
         simp [*] at *
-    | implication φ' φ'' ih' ih'' | application φ' φ'' ih' ih'' => 
+    | implication φ' φ'' ih' ih'' | application φ' φ'' ih' ih'' =>
       simp_all only [Bool.not_eq_true, isFreeSvar, Bool.decide_or, Bool.decide_coe, Bool.or_eq_true, not_or, substSvar]
-    | existential _ φ' ih' => 
-      simp only [substSvar, Bool.not_eq_true, existential.injEq, true_and] at * 
-      specialize ih' not_fv 
+    | existential _ φ' ih' =>
+      simp only [substSvar, Bool.not_eq_true, existential.injEq, true_and] at *
+      specialize ih' not_fv
       simp [*]
     | _ => simp [*]
 

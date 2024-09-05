@@ -14,6 +14,7 @@
 extern "C" {
 #endif
 static lean_object* l_ML_Pattern___aux__MatchingLogic__Positivity______macroRules__ML__Pattern__tacticAutopos__3___closed__8;
+LEAN_EXPORT lean_object* l_ML_Pattern___aux__MatchingLogic__Positivity______macroRules__ML__Pattern__tacticRepeat__bounded______1___boxed(lean_object*, lean_object*, lean_object*);
 LEAN_EXPORT lean_object* l_ML_Pattern_tacticRepeat__bounded____;
 static lean_object* l_ML_Pattern___aux__MatchingLogic__Positivity______macroRules__ML__Pattern__tacticRepeat__bounded______1___closed__19;
 static lean_object* l_ML_Pattern___aux__MatchingLogic__Positivity______macroRules__ML__Pattern__tacticAutopos__1___closed__5;
@@ -22,6 +23,7 @@ static lean_object* l_ML_Pattern___aux__MatchingLogic__Positivity______macroRule
 static lean_object* l_ML_Pattern_Hidden__u03c6_u2081___closed__2;
 static lean_object* l_ML_Pattern___aux__MatchingLogic__Positivity______macroRules__ML__Pattern__tacticAutopos__1___closed__10;
 static lean_object* l_ML_Pattern_tacticAutoposc___closed__1;
+lean_object* l_instBEqOfDecidableEq___rarg(lean_object*, lean_object*, lean_object*);
 LEAN_EXPORT lean_object* l_ML_Pattern___aux__MatchingLogic__Positivity______macroRules__ML__Pattern__tacticAutopos__2(lean_object*, lean_object*, lean_object*);
 LEAN_EXPORT lean_object* l___private_MatchingLogic_Positivity_0__ML_Pattern_hasPositiveOcc_match__1_splitter(lean_object*, lean_object*);
 LEAN_EXPORT lean_object* l_ML_Pattern_hasNegativeOcc(lean_object*);
@@ -40,6 +42,7 @@ LEAN_EXPORT lean_object* l_ML_Pattern_hasBoundPositiveOcc___rarg___boxed(lean_ob
 static lean_object* l_ML_Pattern_tacticAutopos___closed__5;
 static lean_object* l_ML_Pattern___aux__MatchingLogic__Positivity______macroRules__ML__Pattern__tacticAutopos__4___closed__2;
 static lean_object* l_ML_Pattern_hasBoundPositiveOcc___rarg___closed__1;
+lean_object* l_ML_instDecidableEqSVar___boxed(lean_object*, lean_object*);
 static lean_object* l_ML_Pattern___aux__MatchingLogic__Positivity______macroRules__ML__Pattern__tacticRepeat__bounded______1___closed__3;
 static lean_object* l_ML_Pattern_tacticRepeat__bounded_______closed__3;
 static lean_object* l_ML_Pattern___aux__MatchingLogic__Positivity______macroRules__ML__Pattern__tacticAutopos__4___closed__5;
@@ -52,6 +55,7 @@ static lean_object* l_ML_Pattern_tacticRepeat__bounded_______closed__17;
 static lean_object* l_ML_Pattern___aux__MatchingLogic__Positivity______macroRules__ML__Pattern__tacticAutoposc__1___closed__3;
 static lean_object* l_ML_Pattern___aux__MatchingLogic__Positivity______macroRules__ML__Pattern__tacticAutopos__3___closed__6;
 static lean_object* l_ML_Pattern___aux__MatchingLogic__Positivity______macroRules__ML__Pattern__tacticAutopos__1___closed__14;
+LEAN_EXPORT lean_object* l_ML_Pattern___aux__MatchingLogic__Positivity______macroRules__ML__Pattern__tacticAutopos__2___boxed(lean_object*, lean_object*, lean_object*);
 static lean_object* l_ML_Pattern___aux__MatchingLogic__Positivity______macroRules__ML__Pattern__tacticAutopos__3___closed__9;
 static lean_object* l_ML_Pattern___aux__MatchingLogic__Positivity______macroRules__ML__Pattern__tacticAutopos__3___closed__4;
 static lean_object* l_ML_Pattern___aux__MatchingLogic__Positivity______macroRules__ML__Pattern__tacticAutopos__3___closed__7;
@@ -81,14 +85,12 @@ uint8_t l_instDecidableNot___rarg(uint8_t);
 static lean_object* l_ML_Pattern_Hidden__u03c6_u2082___closed__1;
 static lean_object* l_ML_Pattern___aux__MatchingLogic__Positivity______macroRules__ML__Pattern__tacticRepeat__bounded______1___closed__17;
 static lean_object* l_ML_Pattern_tacticAutoposc___closed__5;
-LEAN_EXPORT lean_object* l___private_MatchingLogic_Positivity_0__ML_Pattern_size_match__1_splitter___rarg___boxed(lean_object*, lean_object*, lean_object*, lean_object*, lean_object*, lean_object*, lean_object*, lean_object*, lean_object*);
 LEAN_EXPORT lean_object* l_ML_Pattern___aux__MatchingLogic__Positivity______macroRules__ML__Pattern__tacticAutopos__1(lean_object*, lean_object*, lean_object*);
 LEAN_EXPORT lean_object* l_ML_Pattern_Hidden_X;
 static lean_object* l_ML_Pattern___aux__MatchingLogic__Positivity______macroRules__ML__Pattern__tacticAutopos__1___closed__15;
 static lean_object* l_ML_Pattern___aux__MatchingLogic__Positivity______macroRules__ML__Pattern__tacticAutopos__3___closed__3;
 static lean_object* l_ML_Pattern___aux__MatchingLogic__Positivity______macroRules__ML__Pattern__tacticAutoposc__1___closed__1;
 static lean_object* l_ML_Pattern___aux__MatchingLogic__Positivity______macroRules__ML__Pattern__tacticRepeat__bounded______1___closed__16;
-LEAN_EXPORT lean_object* l___private_MatchingLogic_Positivity_0__ML_Pattern_substEvar_match__1_splitter___rarg(lean_object*, lean_object*, lean_object*, lean_object*, lean_object*, lean_object*, lean_object*, lean_object*, lean_object*);
 static uint8_t l_ML_Pattern_isPositive___rarg___closed__2;
 lean_object* l_Lean_SourceInfo_fromRef(lean_object*, uint8_t);
 LEAN_EXPORT lean_object* l_ML_Pattern___aux__MatchingLogic__Positivity______macroRules__ML__Pattern__tacticRepeat__bounded______1(lean_object*, lean_object*, lean_object*);
@@ -107,8 +109,8 @@ LEAN_EXPORT lean_object* l_ML_Pattern_isPositive(lean_object*);
 static lean_object* l_ML_Pattern___aux__MatchingLogic__Positivity______macroRules__ML__Pattern__tacticAutopos__3___closed__19;
 static lean_object* l_ML_Pattern___aux__MatchingLogic__Positivity______macroRules__ML__Pattern__tacticRepeat__bounded______1___closed__9;
 static lean_object* l_ML_Pattern_tacticRepeat__bounded_______closed__11;
+LEAN_EXPORT lean_object* l_ML_Pattern___aux__MatchingLogic__Positivity______macroRules__ML__Pattern__tacticAutopos__1___boxed(lean_object*, lean_object*, lean_object*);
 static lean_object* l_ML_Pattern_tacticAutopos___closed__3;
-LEAN_EXPORT lean_object* l___private_MatchingLogic_Positivity_0__ML_Pattern_substEvar_match__1_splitter(lean_object*, lean_object*);
 lean_object* l_Lean_Syntax_node3(lean_object*, lean_object*, lean_object*, lean_object*, lean_object*);
 static lean_object* l_ML_Pattern___aux__MatchingLogic__Positivity______macroRules__ML__Pattern__tacticAutopos__3___closed__16;
 LEAN_EXPORT uint8_t l_ML_Pattern_hasFreeNegativeOcc___rarg(lean_object*, lean_object*);
@@ -138,7 +140,6 @@ static lean_object* l_ML_Pattern___aux__MatchingLogic__Positivity______macroRule
 static lean_object* l_ML_Pattern_tacticRepeat__bounded_______closed__13;
 static lean_object* l_ML_Pattern_tacticRepeat__bounded_______closed__1;
 static lean_object* l_ML_Pattern___aux__MatchingLogic__Positivity______macroRules__ML__Pattern__tacticAutopos__1___closed__8;
-LEAN_EXPORT lean_object* l___private_MatchingLogic_Positivity_0__ML_Pattern_size_match__1_splitter(lean_object*, lean_object*);
 static lean_object* l_ML_Pattern___aux__MatchingLogic__Positivity______macroRules__ML__Pattern__tacticAutopos__4___closed__4;
 lean_object* l_Lean_Syntax_node4(lean_object*, lean_object*, lean_object*, lean_object*, lean_object*, lean_object*);
 static lean_object* l_ML_Pattern_tacticRepeat__bounded_______closed__9;
@@ -149,9 +150,7 @@ static lean_object* l_ML_Pattern___aux__MatchingLogic__Positivity______macroRule
 static lean_object* l_ML_Pattern___aux__MatchingLogic__Positivity______macroRules__ML__Pattern__tacticAutopos__3___closed__18;
 LEAN_EXPORT lean_object* l_ML_Pattern_Hidden__u03c6_u2081;
 static lean_object* l_ML_Pattern___aux__MatchingLogic__Positivity______macroRules__ML__Pattern__tacticAutopos__4___closed__6;
-LEAN_EXPORT lean_object* l___private_MatchingLogic_Positivity_0__ML_Pattern_size_match__1_splitter___rarg(lean_object*, lean_object*, lean_object*, lean_object*, lean_object*, lean_object*, lean_object*, lean_object*, lean_object*);
 static lean_object* l_ML_Pattern_tacticRepeat__bounded_______closed__5;
-LEAN_EXPORT lean_object* l___private_MatchingLogic_Positivity_0__ML_Pattern_substEvar_match__1_splitter___rarg___boxed(lean_object*, lean_object*, lean_object*, lean_object*, lean_object*, lean_object*, lean_object*, lean_object*, lean_object*);
 static lean_object* l_ML_Pattern___aux__MatchingLogic__Positivity______macroRules__ML__Pattern__tacticRepeat__bounded______1___closed__15;
 uint8_t lean_nat_dec_eq(lean_object*, lean_object*);
 LEAN_EXPORT lean_object* l_ML_Pattern_Hidden__u03c6_u2083;
@@ -175,7 +174,6 @@ static lean_object* l_ML_Pattern___aux__MatchingLogic__Positivity______macroRule
 static lean_object* l_ML_Pattern_Hidden__u03c6_u2083___closed__1;
 LEAN_EXPORT uint8_t l_ML_Pattern_isPositive___rarg(lean_object*);
 static lean_object* l_ML_Pattern___aux__MatchingLogic__Positivity______macroRules__ML__Pattern__tacticAutopos__3___closed__2;
-lean_object* l_Nat_decEq___boxed(lean_object*, lean_object*);
 LEAN_EXPORT lean_object* l_ML_Pattern_tacticAutoposc;
 LEAN_EXPORT lean_object* l___private_MatchingLogic_Positivity_0__ML_Pattern_hasNegativeOcc_match__1_splitter___rarg(lean_object*, lean_object*, lean_object*, lean_object*, lean_object*, lean_object*);
 static lean_object* l_ML_Pattern___aux__MatchingLogic__Positivity______macroRules__ML__Pattern__tacticAutopos__1___closed__6;
@@ -187,7 +185,6 @@ static lean_object* l_ML_Pattern___aux__MatchingLogic__Positivity______macroRule
 static lean_object* l_ML_Pattern___aux__MatchingLogic__Positivity______macroRules__ML__Pattern__tacticRepeat__bounded______1___closed__5;
 static lean_object* l_ML_Pattern___aux__MatchingLogic__Positivity______macroRules__ML__Pattern__tacticAutopos__3___closed__5;
 lean_object* l_Lean_Name_mkStr4(lean_object*, lean_object*, lean_object*, lean_object*);
-lean_object* l_instBEq___rarg(lean_object*, lean_object*, lean_object*);
 static lean_object* l_ML_Pattern___aux__MatchingLogic__Positivity______macroRules__ML__Pattern__tacticRepeat__bounded______1___closed__14;
 static lean_object* l_ML_Pattern___aux__MatchingLogic__Positivity______macroRules__ML__Pattern__tacticRepeat__bounded______1___closed__7;
 static lean_object* l_ML_Pattern___aux__MatchingLogic__Positivity______macroRules__ML__Pattern__tacticAutoposc__1___closed__5;
@@ -197,160 +194,11 @@ static lean_object* l_ML_Pattern___aux__MatchingLogic__Positivity______macroRule
 LEAN_EXPORT lean_object* l_ML_Pattern_hasPositiveOcc(lean_object*);
 lean_object* l_String_toSubstring_x27(lean_object*);
 static lean_object* l_ML_Pattern___aux__MatchingLogic__Positivity______macroRules__ML__Pattern__tacticAutopos__3___closed__26;
+lean_object* l___private_Init_Data_Repr_0__Nat_reprFast(lean_object*);
 LEAN_EXPORT lean_object* l_ML_Pattern_Hidden__u03c6_u2080;
-lean_object* l_Nat_repr(lean_object*);
 lean_object* l_Lean_Syntax_toNat(lean_object*);
 lean_object* l_Lean_Syntax_mkNumLit(lean_object*, lean_object*);
 static lean_object* l_ML_Pattern___aux__MatchingLogic__Positivity______macroRules__ML__Pattern__tacticRepeat__bounded______1___closed__1;
-LEAN_EXPORT lean_object* l___private_MatchingLogic_Positivity_0__ML_Pattern_size_match__1_splitter___rarg(lean_object* x_1, lean_object* x_2, lean_object* x_3, lean_object* x_4, lean_object* x_5, lean_object* x_6, lean_object* x_7, lean_object* x_8, lean_object* x_9) {
-_start:
-{
-switch (lean_obj_tag(x_1)) {
-case 0:
-{
-lean_object* x_10; lean_object* x_11; 
-lean_dec(x_9);
-lean_dec(x_8);
-lean_dec(x_7);
-lean_dec(x_6);
-lean_dec(x_5);
-lean_dec(x_3);
-x_10 = lean_ctor_get(x_1, 0);
-lean_inc(x_10);
-lean_dec(x_1);
-x_11 = lean_apply_1(x_2, x_10);
-return x_11;
-}
-case 1:
-{
-lean_object* x_12; lean_object* x_13; 
-lean_dec(x_9);
-lean_dec(x_8);
-lean_dec(x_7);
-lean_dec(x_6);
-lean_dec(x_5);
-lean_dec(x_2);
-x_12 = lean_ctor_get(x_1, 0);
-lean_inc(x_12);
-lean_dec(x_1);
-x_13 = lean_apply_1(x_3, x_12);
-return x_13;
-}
-case 2:
-{
-lean_dec(x_9);
-lean_dec(x_8);
-lean_dec(x_7);
-lean_dec(x_6);
-lean_dec(x_5);
-lean_dec(x_3);
-lean_dec(x_2);
-lean_inc(x_4);
-return x_4;
-}
-case 3:
-{
-lean_object* x_14; lean_object* x_15; 
-lean_dec(x_9);
-lean_dec(x_8);
-lean_dec(x_7);
-lean_dec(x_6);
-lean_dec(x_3);
-lean_dec(x_2);
-x_14 = lean_ctor_get(x_1, 0);
-lean_inc(x_14);
-lean_dec(x_1);
-x_15 = lean_apply_1(x_5, x_14);
-return x_15;
-}
-case 4:
-{
-lean_object* x_16; lean_object* x_17; lean_object* x_18; 
-lean_dec(x_9);
-lean_dec(x_8);
-lean_dec(x_6);
-lean_dec(x_5);
-lean_dec(x_3);
-lean_dec(x_2);
-x_16 = lean_ctor_get(x_1, 0);
-lean_inc(x_16);
-x_17 = lean_ctor_get(x_1, 1);
-lean_inc(x_17);
-lean_dec(x_1);
-x_18 = lean_apply_2(x_7, x_16, x_17);
-return x_18;
-}
-case 5:
-{
-lean_object* x_19; lean_object* x_20; lean_object* x_21; 
-lean_dec(x_9);
-lean_dec(x_8);
-lean_dec(x_7);
-lean_dec(x_5);
-lean_dec(x_3);
-lean_dec(x_2);
-x_19 = lean_ctor_get(x_1, 0);
-lean_inc(x_19);
-x_20 = lean_ctor_get(x_1, 1);
-lean_inc(x_20);
-lean_dec(x_1);
-x_21 = lean_apply_2(x_6, x_19, x_20);
-return x_21;
-}
-case 6:
-{
-lean_object* x_22; lean_object* x_23; lean_object* x_24; 
-lean_dec(x_8);
-lean_dec(x_7);
-lean_dec(x_6);
-lean_dec(x_5);
-lean_dec(x_3);
-lean_dec(x_2);
-x_22 = lean_ctor_get(x_1, 0);
-lean_inc(x_22);
-x_23 = lean_ctor_get(x_1, 1);
-lean_inc(x_23);
-lean_dec(x_1);
-x_24 = lean_apply_2(x_9, x_22, x_23);
-return x_24;
-}
-default: 
-{
-lean_object* x_25; lean_object* x_26; lean_object* x_27; 
-lean_dec(x_9);
-lean_dec(x_7);
-lean_dec(x_6);
-lean_dec(x_5);
-lean_dec(x_3);
-lean_dec(x_2);
-x_25 = lean_ctor_get(x_1, 0);
-lean_inc(x_25);
-x_26 = lean_ctor_get(x_1, 1);
-lean_inc(x_26);
-lean_dec(x_1);
-x_27 = lean_apply_2(x_8, x_25, x_26);
-return x_27;
-}
-}
-}
-}
-LEAN_EXPORT lean_object* l___private_MatchingLogic_Positivity_0__ML_Pattern_size_match__1_splitter(lean_object* x_1, lean_object* x_2) {
-_start:
-{
-lean_object* x_3; 
-x_3 = lean_alloc_closure((void*)(l___private_MatchingLogic_Positivity_0__ML_Pattern_size_match__1_splitter___rarg___boxed), 9, 0);
-return x_3;
-}
-}
-LEAN_EXPORT lean_object* l___private_MatchingLogic_Positivity_0__ML_Pattern_size_match__1_splitter___rarg___boxed(lean_object* x_1, lean_object* x_2, lean_object* x_3, lean_object* x_4, lean_object* x_5, lean_object* x_6, lean_object* x_7, lean_object* x_8, lean_object* x_9) {
-_start:
-{
-lean_object* x_10; 
-x_10 = l___private_MatchingLogic_Positivity_0__ML_Pattern_size_match__1_splitter___rarg(x_1, x_2, x_3, x_4, x_5, x_6, x_7, x_8, x_9);
-lean_dec(x_4);
-return x_10;
-}
-}
 LEAN_EXPORT uint8_t l_ML_Pattern_hasPositiveOcc___rarg(lean_object* x_1, lean_object* x_2) {
 _start:
 {
@@ -908,7 +756,7 @@ static lean_object* _init_l_ML_Pattern_hasBoundPositiveOcc___rarg___closed__1() 
 _start:
 {
 lean_object* x_1; 
-x_1 = lean_alloc_closure((void*)(l_Nat_decEq___boxed), 2, 0);
+x_1 = lean_alloc_closure((void*)(l_ML_instDecidableEqSVar___boxed), 2, 0);
 return x_1;
 }
 }
@@ -917,7 +765,7 @@ _start:
 {
 lean_object* x_1; lean_object* x_2; 
 x_1 = l_ML_Pattern_hasBoundPositiveOcc___rarg___closed__1;
-x_2 = lean_alloc_closure((void*)(l_instBEq___rarg), 3, 1);
+x_2 = lean_alloc_closure((void*)(l_instBEqOfDecidableEq___rarg), 3, 1);
 lean_closure_set(x_2, 0, x_1);
 return x_2;
 }
@@ -930,7 +778,10 @@ case 1:
 {
 lean_object* x_4; uint8_t x_5; 
 x_4 = lean_ctor_get(x_1, 0);
+lean_inc(x_4);
+lean_dec(x_1);
 x_5 = lean_nat_dec_eq(x_2, x_4);
+lean_dec(x_4);
 if (x_5 == 0)
 {
 uint8_t x_6; 
@@ -951,7 +802,10 @@ case 4:
 {
 lean_object* x_9; lean_object* x_10; uint8_t x_11; 
 x_9 = lean_ctor_get(x_1, 0);
+lean_inc(x_9);
 x_10 = lean_ctor_get(x_1, 1);
+lean_inc(x_10);
+lean_dec(x_1);
 lean_inc(x_3);
 lean_inc(x_2);
 x_11 = l_ML_Pattern_hasBoundPositiveOcc___rarg(x_9, x_2, x_3);
@@ -963,6 +817,7 @@ goto _start;
 else
 {
 uint8_t x_13; 
+lean_dec(x_10);
 lean_dec(x_3);
 lean_dec(x_2);
 x_13 = 1;
@@ -973,7 +828,10 @@ case 5:
 {
 lean_object* x_14; lean_object* x_15; uint8_t x_16; 
 x_14 = lean_ctor_get(x_1, 0);
+lean_inc(x_14);
 x_15 = lean_ctor_get(x_1, 1);
+lean_inc(x_15);
+lean_dec(x_1);
 lean_inc(x_3);
 lean_inc(x_2);
 x_16 = l_ML_Pattern_hasBoundNegativeOcc___rarg(x_14, x_2, x_3);
@@ -985,6 +843,7 @@ goto _start;
 else
 {
 uint8_t x_18; 
+lean_dec(x_15);
 lean_dec(x_3);
 lean_dec(x_2);
 x_18 = 1;
@@ -995,29 +854,53 @@ case 6:
 {
 lean_object* x_19; 
 x_19 = lean_ctor_get(x_1, 1);
+lean_inc(x_19);
+lean_dec(x_1);
 x_1 = x_19;
 goto _start;
 }
 case 7:
 {
-lean_object* x_21; lean_object* x_22; lean_object* x_23; 
-x_21 = lean_ctor_get(x_1, 0);
+uint8_t x_21; 
+x_21 = !lean_is_exclusive(x_1);
+if (x_21 == 0)
+{
+lean_object* x_22; 
 x_22 = lean_ctor_get(x_1, 1);
-lean_inc(x_21);
-x_23 = lean_alloc_ctor(1, 2, 0);
-lean_ctor_set(x_23, 0, x_21);
-lean_ctor_set(x_23, 1, x_3);
-x_1 = x_22;
-x_3 = x_23;
+lean_ctor_set_tag(x_1, 1);
+lean_ctor_set(x_1, 1, x_3);
+{
+lean_object* _tmp_0 = x_22;
+lean_object* _tmp_2 = x_1;
+x_1 = _tmp_0;
+x_3 = _tmp_2;
+}
 goto _start;
+}
+else
+{
+lean_object* x_24; lean_object* x_25; lean_object* x_26; 
+x_24 = lean_ctor_get(x_1, 0);
+x_25 = lean_ctor_get(x_1, 1);
+lean_inc(x_25);
+lean_inc(x_24);
+lean_dec(x_1);
+x_26 = lean_alloc_ctor(1, 2, 0);
+lean_ctor_set(x_26, 0, x_24);
+lean_ctor_set(x_26, 1, x_3);
+x_1 = x_25;
+x_3 = x_26;
+goto _start;
+}
 }
 default: 
 {
-uint8_t x_25; 
+uint8_t x_28; 
 lean_dec(x_3);
 lean_dec(x_2);
-x_25 = 0;
-return x_25;
+lean_dec(x_1);
+x_28 = 0;
+return x_28;
 }
 }
 }
@@ -1038,7 +921,10 @@ case 4:
 {
 lean_object* x_4; lean_object* x_5; uint8_t x_6; 
 x_4 = lean_ctor_get(x_1, 0);
+lean_inc(x_4);
 x_5 = lean_ctor_get(x_1, 1);
+lean_inc(x_5);
+lean_dec(x_1);
 lean_inc(x_3);
 lean_inc(x_2);
 x_6 = l_ML_Pattern_hasBoundNegativeOcc___rarg(x_4, x_2, x_3);
@@ -1050,6 +936,7 @@ goto _start;
 else
 {
 uint8_t x_8; 
+lean_dec(x_5);
 lean_dec(x_3);
 lean_dec(x_2);
 x_8 = 1;
@@ -1060,7 +947,10 @@ case 5:
 {
 lean_object* x_9; lean_object* x_10; uint8_t x_11; 
 x_9 = lean_ctor_get(x_1, 0);
+lean_inc(x_9);
 x_10 = lean_ctor_get(x_1, 1);
+lean_inc(x_10);
+lean_dec(x_1);
 lean_inc(x_3);
 lean_inc(x_2);
 x_11 = l_ML_Pattern_hasBoundPositiveOcc___rarg(x_9, x_2, x_3);
@@ -1072,6 +962,7 @@ goto _start;
 else
 {
 uint8_t x_13; 
+lean_dec(x_10);
 lean_dec(x_3);
 lean_dec(x_2);
 x_13 = 1;
@@ -1083,6 +974,8 @@ case 6:
 lean_object* x_14; lean_object* x_15; 
 lean_dec(x_3);
 x_14 = lean_ctor_get(x_1, 1);
+lean_inc(x_14);
+lean_dec(x_1);
 x_15 = lean_box(0);
 x_1 = x_14;
 x_3 = x_15;
@@ -1090,24 +983,46 @@ goto _start;
 }
 case 7:
 {
-lean_object* x_17; lean_object* x_18; lean_object* x_19; 
-x_17 = lean_ctor_get(x_1, 0);
+uint8_t x_17; 
+x_17 = !lean_is_exclusive(x_1);
+if (x_17 == 0)
+{
+lean_object* x_18; 
 x_18 = lean_ctor_get(x_1, 1);
-lean_inc(x_17);
-x_19 = lean_alloc_ctor(1, 2, 0);
-lean_ctor_set(x_19, 0, x_17);
-lean_ctor_set(x_19, 1, x_3);
-x_1 = x_18;
-x_3 = x_19;
+lean_ctor_set_tag(x_1, 1);
+lean_ctor_set(x_1, 1, x_3);
+{
+lean_object* _tmp_0 = x_18;
+lean_object* _tmp_2 = x_1;
+x_1 = _tmp_0;
+x_3 = _tmp_2;
+}
 goto _start;
+}
+else
+{
+lean_object* x_20; lean_object* x_21; lean_object* x_22; 
+x_20 = lean_ctor_get(x_1, 0);
+x_21 = lean_ctor_get(x_1, 1);
+lean_inc(x_21);
+lean_inc(x_20);
+lean_dec(x_1);
+x_22 = lean_alloc_ctor(1, 2, 0);
+lean_ctor_set(x_22, 0, x_20);
+lean_ctor_set(x_22, 1, x_3);
+x_1 = x_21;
+x_3 = x_22;
+goto _start;
+}
 }
 default: 
 {
-uint8_t x_21; 
+uint8_t x_24; 
 lean_dec(x_3);
 lean_dec(x_2);
-x_21 = 0;
-return x_21;
+lean_dec(x_1);
+x_24 = 0;
+return x_24;
 }
 }
 }
@@ -1125,7 +1040,6 @@ _start:
 {
 uint8_t x_4; lean_object* x_5; 
 x_4 = l_ML_Pattern_hasBoundPositiveOcc___rarg(x_1, x_2, x_3);
-lean_dec(x_1);
 x_5 = lean_box(x_4);
 return x_5;
 }
@@ -1135,7 +1049,6 @@ _start:
 {
 uint8_t x_4; lean_object* x_5; 
 x_4 = l_ML_Pattern_hasBoundNegativeOcc___rarg(x_1, x_2, x_3);
-lean_dec(x_1);
 x_5 = lean_box(x_4);
 return x_5;
 }
@@ -1351,7 +1264,7 @@ static lean_object* _init_l_ML_Pattern_tacticRepeat__bounded_______closed__1() {
 _start:
 {
 lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes("ML", 2);
+x_1 = lean_mk_string_unchecked("ML", 2, 2);
 return x_1;
 }
 }
@@ -1359,7 +1272,7 @@ static lean_object* _init_l_ML_Pattern_tacticRepeat__bounded_______closed__2() {
 _start:
 {
 lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes("Pattern", 7);
+x_1 = lean_mk_string_unchecked("Pattern", 7, 7);
 return x_1;
 }
 }
@@ -1367,7 +1280,7 @@ static lean_object* _init_l_ML_Pattern_tacticRepeat__bounded_______closed__3() {
 _start:
 {
 lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes("tacticRepeat_bounded__", 22);
+x_1 = lean_mk_string_unchecked("tacticRepeat_bounded__", 22, 22);
 return x_1;
 }
 }
@@ -1386,7 +1299,7 @@ static lean_object* _init_l_ML_Pattern_tacticRepeat__bounded_______closed__5() {
 _start:
 {
 lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes("andthen", 7);
+x_1 = lean_mk_string_unchecked("andthen", 7, 7);
 return x_1;
 }
 }
@@ -1404,7 +1317,7 @@ static lean_object* _init_l_ML_Pattern_tacticRepeat__bounded_______closed__7() {
 _start:
 {
 lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes("repeat_bounded", 14);
+x_1 = lean_mk_string_unchecked("repeat_bounded", 14, 14);
 return x_1;
 }
 }
@@ -1424,7 +1337,7 @@ static lean_object* _init_l_ML_Pattern_tacticRepeat__bounded_______closed__9() {
 _start:
 {
 lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes("num", 3);
+x_1 = lean_mk_string_unchecked("num", 3, 3);
 return x_1;
 }
 }
@@ -1466,7 +1379,7 @@ static lean_object* _init_l_ML_Pattern_tacticRepeat__bounded_______closed__13() 
 _start:
 {
 lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes("tacticSeq", 9);
+x_1 = lean_mk_string_unchecked("tacticSeq", 9, 9);
 return x_1;
 }
 }
@@ -1530,7 +1443,7 @@ static lean_object* _init_l_ML_Pattern___aux__MatchingLogic__Positivity______mac
 _start:
 {
 lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes("Lean", 4);
+x_1 = lean_mk_string_unchecked("Lean", 4, 4);
 return x_1;
 }
 }
@@ -1538,7 +1451,7 @@ static lean_object* _init_l_ML_Pattern___aux__MatchingLogic__Positivity______mac
 _start:
 {
 lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes("Parser", 6);
+x_1 = lean_mk_string_unchecked("Parser", 6, 6);
 return x_1;
 }
 }
@@ -1546,7 +1459,7 @@ static lean_object* _init_l_ML_Pattern___aux__MatchingLogic__Positivity______mac
 _start:
 {
 lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes("Tactic", 6);
+x_1 = lean_mk_string_unchecked("Tactic", 6, 6);
 return x_1;
 }
 }
@@ -1566,7 +1479,7 @@ static lean_object* _init_l_ML_Pattern___aux__MatchingLogic__Positivity______mac
 _start:
 {
 lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes("first", 5);
+x_1 = lean_mk_string_unchecked("first", 5, 5);
 return x_1;
 }
 }
@@ -1586,7 +1499,7 @@ static lean_object* _init_l_ML_Pattern___aux__MatchingLogic__Positivity______mac
 _start:
 {
 lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes("null", 4);
+x_1 = lean_mk_string_unchecked("null", 4, 4);
 return x_1;
 }
 }
@@ -1604,7 +1517,7 @@ static lean_object* _init_l_ML_Pattern___aux__MatchingLogic__Positivity______mac
 _start:
 {
 lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes("group", 5);
+x_1 = lean_mk_string_unchecked("group", 5, 5);
 return x_1;
 }
 }
@@ -1622,7 +1535,7 @@ static lean_object* _init_l_ML_Pattern___aux__MatchingLogic__Positivity______mac
 _start:
 {
 lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes("|", 1);
+x_1 = lean_mk_string_unchecked("|", 1, 1);
 return x_1;
 }
 }
@@ -1630,7 +1543,7 @@ static lean_object* _init_l_ML_Pattern___aux__MatchingLogic__Positivity______mac
 _start:
 {
 lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes("tacticSeq1Indented", 18);
+x_1 = lean_mk_string_unchecked("tacticSeq1Indented", 18, 18);
 return x_1;
 }
 }
@@ -1650,7 +1563,7 @@ static lean_object* _init_l_ML_Pattern___aux__MatchingLogic__Positivity______mac
 _start:
 {
 lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes("paren", 5);
+x_1 = lean_mk_string_unchecked("paren", 5, 5);
 return x_1;
 }
 }
@@ -1670,7 +1583,7 @@ static lean_object* _init_l_ML_Pattern___aux__MatchingLogic__Positivity______mac
 _start:
 {
 lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes("(", 1);
+x_1 = lean_mk_string_unchecked("(", 1, 1);
 return x_1;
 }
 }
@@ -1678,7 +1591,7 @@ static lean_object* _init_l_ML_Pattern___aux__MatchingLogic__Positivity______mac
 _start:
 {
 lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes(")", 1);
+x_1 = lean_mk_string_unchecked(")", 1, 1);
 return x_1;
 }
 }
@@ -1686,7 +1599,7 @@ static lean_object* _init_l_ML_Pattern___aux__MatchingLogic__Positivity______mac
 _start:
 {
 lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes(";", 1);
+x_1 = lean_mk_string_unchecked(";", 1, 1);
 return x_1;
 }
 }
@@ -1694,7 +1607,7 @@ static lean_object* _init_l_ML_Pattern___aux__MatchingLogic__Positivity______mac
 _start:
 {
 lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes("skip", 4);
+x_1 = lean_mk_string_unchecked("skip", 4, 4);
 return x_1;
 }
 }
@@ -1720,7 +1633,6 @@ x_5 = l_Lean_Syntax_isOfKind(x_1, x_4);
 if (x_5 == 0)
 {
 lean_object* x_6; lean_object* x_7; 
-lean_dec(x_2);
 lean_dec(x_1);
 x_6 = lean_box(1);
 x_7 = lean_alloc_ctor(1, 2, 0);
@@ -1740,7 +1652,6 @@ if (x_11 == 0)
 {
 lean_object* x_12; lean_object* x_13; 
 lean_dec(x_9);
-lean_dec(x_2);
 lean_dec(x_1);
 x_12 = lean_box(1);
 x_13 = lean_alloc_ctor(1, 2, 0);
@@ -1762,7 +1673,6 @@ if (x_17 == 0)
 lean_object* x_18; lean_object* x_19; 
 lean_dec(x_15);
 lean_dec(x_9);
-lean_dec(x_2);
 x_18 = lean_box(1);
 x_19 = lean_alloc_ctor(1, 2, 0);
 lean_ctor_set(x_19, 0, x_18);
@@ -1780,8 +1690,6 @@ if (x_22 == 0)
 {
 lean_object* x_23; uint8_t x_24; lean_object* x_25; lean_object* x_26; lean_object* x_27; lean_object* x_28; lean_object* x_29; lean_object* x_30; lean_object* x_31; lean_object* x_32; lean_object* x_33; lean_object* x_34; lean_object* x_35; lean_object* x_36; lean_object* x_37; lean_object* x_38; lean_object* x_39; lean_object* x_40; lean_object* x_41; lean_object* x_42; lean_object* x_43; lean_object* x_44; lean_object* x_45; lean_object* x_46; lean_object* x_47; lean_object* x_48; lean_object* x_49; lean_object* x_50; lean_object* x_51; lean_object* x_52; lean_object* x_53; lean_object* x_54; lean_object* x_55; lean_object* x_56; lean_object* x_57; lean_object* x_58; lean_object* x_59; lean_object* x_60; lean_object* x_61; lean_object* x_62; lean_object* x_63; 
 x_23 = lean_ctor_get(x_2, 5);
-lean_inc(x_23);
-lean_dec(x_2);
 x_24 = 0;
 x_25 = l_Lean_SourceInfo_fromRef(x_23, x_24);
 x_26 = l_ML_Pattern___aux__MatchingLogic__Positivity______macroRules__ML__Pattern__tacticRepeat__bounded______1___closed__5;
@@ -1820,7 +1728,7 @@ lean_ctor_set(x_39, 0, x_25);
 lean_ctor_set(x_39, 1, x_38);
 x_40 = lean_nat_sub(x_20, x_8);
 lean_dec(x_20);
-x_41 = l_Nat_repr(x_40);
+x_41 = l___private_Init_Data_Repr_0__Nat_reprFast(x_40);
 x_42 = lean_box(2);
 x_43 = l_Lean_Syntax_mkNumLit(x_41, x_42);
 lean_inc(x_25);
@@ -1868,8 +1776,6 @@ lean_object* x_64; uint8_t x_65; lean_object* x_66; lean_object* x_67; lean_obje
 lean_dec(x_20);
 lean_dec(x_15);
 x_64 = lean_ctor_get(x_2, 5);
-lean_inc(x_64);
-lean_dec(x_2);
 x_65 = 0;
 x_66 = l_Lean_SourceInfo_fromRef(x_64, x_65);
 x_67 = l_ML_Pattern___aux__MatchingLogic__Positivity______macroRules__ML__Pattern__tacticRepeat__bounded______1___closed__19;
@@ -1889,11 +1795,20 @@ return x_71;
 }
 }
 }
+LEAN_EXPORT lean_object* l_ML_Pattern___aux__MatchingLogic__Positivity______macroRules__ML__Pattern__tacticRepeat__bounded______1___boxed(lean_object* x_1, lean_object* x_2, lean_object* x_3) {
+_start:
+{
+lean_object* x_4; 
+x_4 = l_ML_Pattern___aux__MatchingLogic__Positivity______macroRules__ML__Pattern__tacticRepeat__bounded______1(x_1, x_2, x_3);
+lean_dec(x_2);
+return x_4;
+}
+}
 static lean_object* _init_l_ML_Pattern_tacticAutopos___closed__1() {
 _start:
 {
 lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes("tacticAutopos", 13);
+x_1 = lean_mk_string_unchecked("tacticAutopos", 13, 13);
 return x_1;
 }
 }
@@ -1912,7 +1827,7 @@ static lean_object* _init_l_ML_Pattern_tacticAutopos___closed__3() {
 _start:
 {
 lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes("autopos", 7);
+x_1 = lean_mk_string_unchecked("autopos", 7, 7);
 return x_1;
 }
 }
@@ -1954,7 +1869,7 @@ static lean_object* _init_l_ML_Pattern___aux__MatchingLogic__Positivity______mac
 _start:
 {
 lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes("seq1", 4);
+x_1 = lean_mk_string_unchecked("seq1", 4, 4);
 return x_1;
 }
 }
@@ -1974,7 +1889,7 @@ static lean_object* _init_l_ML_Pattern___aux__MatchingLogic__Positivity______mac
 _start:
 {
 lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes("300", 3);
+x_1 = lean_mk_string_unchecked("300", 3, 3);
 return x_1;
 }
 }
@@ -1982,7 +1897,7 @@ static lean_object* _init_l_ML_Pattern___aux__MatchingLogic__Positivity______mac
 _start:
 {
 lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes("tactic_<;>_", 11);
+x_1 = lean_mk_string_unchecked("tactic_<;>_", 11, 11);
 return x_1;
 }
 }
@@ -2002,7 +1917,7 @@ static lean_object* _init_l_ML_Pattern___aux__MatchingLogic__Positivity______mac
 _start:
 {
 lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes("constructor", 11);
+x_1 = lean_mk_string_unchecked("constructor", 11, 11);
 return x_1;
 }
 }
@@ -2022,7 +1937,7 @@ static lean_object* _init_l_ML_Pattern___aux__MatchingLogic__Positivity______mac
 _start:
 {
 lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes("<;>", 3);
+x_1 = lean_mk_string_unchecked("<;>", 3, 3);
 return x_1;
 }
 }
@@ -2030,7 +1945,7 @@ static lean_object* _init_l_ML_Pattern___aux__MatchingLogic__Positivity______mac
 _start:
 {
 lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes("tacticTry_", 10);
+x_1 = lean_mk_string_unchecked("tacticTry_", 10, 10);
 return x_1;
 }
 }
@@ -2050,7 +1965,7 @@ static lean_object* _init_l_ML_Pattern___aux__MatchingLogic__Positivity______mac
 _start:
 {
 lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes("try", 3);
+x_1 = lean_mk_string_unchecked("try", 3, 3);
 return x_1;
 }
 }
@@ -2058,7 +1973,7 @@ static lean_object* _init_l_ML_Pattern___aux__MatchingLogic__Positivity______mac
 _start:
 {
 lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes("assumption", 10);
+x_1 = lean_mk_string_unchecked("assumption", 10, 10);
 return x_1;
 }
 }
@@ -2078,7 +1993,7 @@ static lean_object* _init_l_ML_Pattern___aux__MatchingLogic__Positivity______mac
 _start:
 {
 lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes("done", 4);
+x_1 = lean_mk_string_unchecked("done", 4, 4);
 return x_1;
 }
 }
@@ -2103,7 +2018,6 @@ x_5 = l_Lean_Syntax_isOfKind(x_1, x_4);
 if (x_5 == 0)
 {
 lean_object* x_6; lean_object* x_7; 
-lean_dec(x_2);
 x_6 = lean_box(1);
 x_7 = lean_alloc_ctor(1, 2, 0);
 lean_ctor_set(x_7, 0, x_6);
@@ -2114,8 +2028,6 @@ else
 {
 lean_object* x_8; uint8_t x_9; lean_object* x_10; lean_object* x_11; lean_object* x_12; lean_object* x_13; lean_object* x_14; lean_object* x_15; lean_object* x_16; lean_object* x_17; lean_object* x_18; lean_object* x_19; lean_object* x_20; lean_object* x_21; lean_object* x_22; lean_object* x_23; lean_object* x_24; lean_object* x_25; lean_object* x_26; lean_object* x_27; lean_object* x_28; lean_object* x_29; lean_object* x_30; lean_object* x_31; lean_object* x_32; lean_object* x_33; lean_object* x_34; lean_object* x_35; lean_object* x_36; lean_object* x_37; lean_object* x_38; lean_object* x_39; lean_object* x_40; lean_object* x_41; lean_object* x_42; lean_object* x_43; lean_object* x_44; lean_object* x_45; lean_object* x_46; lean_object* x_47; lean_object* x_48; lean_object* x_49; lean_object* x_50; lean_object* x_51; lean_object* x_52; lean_object* x_53; lean_object* x_54; lean_object* x_55; lean_object* x_56; lean_object* x_57; lean_object* x_58; lean_object* x_59; lean_object* x_60; lean_object* x_61; lean_object* x_62; lean_object* x_63; lean_object* x_64; lean_object* x_65; lean_object* x_66; 
 x_8 = lean_ctor_get(x_2, 5);
-lean_inc(x_8);
-lean_dec(x_2);
 x_9 = 0;
 x_10 = l_Lean_SourceInfo_fromRef(x_8, x_9);
 x_11 = l_ML_Pattern___aux__MatchingLogic__Positivity______macroRules__ML__Pattern__tacticRepeat__bounded______1___closed__16;
@@ -2234,6 +2146,15 @@ return x_66;
 }
 }
 }
+LEAN_EXPORT lean_object* l_ML_Pattern___aux__MatchingLogic__Positivity______macroRules__ML__Pattern__tacticAutopos__1___boxed(lean_object* x_1, lean_object* x_2, lean_object* x_3) {
+_start:
+{
+lean_object* x_4; 
+x_4 = l_ML_Pattern___aux__MatchingLogic__Positivity______macroRules__ML__Pattern__tacticAutopos__1(x_1, x_2, x_3);
+lean_dec(x_2);
+return x_4;
+}
+}
 LEAN_EXPORT lean_object* l_ML_Pattern___aux__MatchingLogic__Positivity______macroRules__ML__Pattern__tacticAutopos__2(lean_object* x_1, lean_object* x_2, lean_object* x_3) {
 _start:
 {
@@ -2243,7 +2164,6 @@ x_5 = l_Lean_Syntax_isOfKind(x_1, x_4);
 if (x_5 == 0)
 {
 lean_object* x_6; lean_object* x_7; 
-lean_dec(x_2);
 x_6 = lean_box(1);
 x_7 = lean_alloc_ctor(1, 2, 0);
 lean_ctor_set(x_7, 0, x_6);
@@ -2254,8 +2174,6 @@ else
 {
 lean_object* x_8; uint8_t x_9; lean_object* x_10; lean_object* x_11; lean_object* x_12; lean_object* x_13; lean_object* x_14; lean_object* x_15; 
 x_8 = lean_ctor_get(x_2, 5);
-lean_inc(x_8);
-lean_dec(x_2);
 x_9 = 0;
 x_10 = l_Lean_SourceInfo_fromRef(x_8, x_9);
 x_11 = l_ML_Pattern___aux__MatchingLogic__Positivity______macroRules__ML__Pattern__tacticAutopos__1___closed__12;
@@ -2272,11 +2190,20 @@ return x_15;
 }
 }
 }
+LEAN_EXPORT lean_object* l_ML_Pattern___aux__MatchingLogic__Positivity______macroRules__ML__Pattern__tacticAutopos__2___boxed(lean_object* x_1, lean_object* x_2, lean_object* x_3) {
+_start:
+{
+lean_object* x_4; 
+x_4 = l_ML_Pattern___aux__MatchingLogic__Positivity______macroRules__ML__Pattern__tacticAutopos__2(x_1, x_2, x_3);
+lean_dec(x_2);
+return x_4;
+}
+}
 static lean_object* _init_l_ML_Pattern___aux__MatchingLogic__Positivity______macroRules__ML__Pattern__tacticAutopos__3___closed__1() {
 _start:
 {
 lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes("Mathlib", 7);
+x_1 = lean_mk_string_unchecked("Mathlib", 7, 7);
 return x_1;
 }
 }
@@ -2284,7 +2211,7 @@ static lean_object* _init_l_ML_Pattern___aux__MatchingLogic__Positivity______mac
 _start:
 {
 lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes("tacticSimp_rw___", 16);
+x_1 = lean_mk_string_unchecked("tacticSimp_rw___", 16, 16);
 return x_1;
 }
 }
@@ -2303,7 +2230,7 @@ static lean_object* _init_l_ML_Pattern___aux__MatchingLogic__Positivity______mac
 _start:
 {
 lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes("simp_rw", 7);
+x_1 = lean_mk_string_unchecked("simp_rw", 7, 7);
 return x_1;
 }
 }
@@ -2320,7 +2247,7 @@ static lean_object* _init_l_ML_Pattern___aux__MatchingLogic__Positivity______mac
 _start:
 {
 lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes("rwRuleSeq", 9);
+x_1 = lean_mk_string_unchecked("rwRuleSeq", 9, 9);
 return x_1;
 }
 }
@@ -2340,7 +2267,7 @@ static lean_object* _init_l_ML_Pattern___aux__MatchingLogic__Positivity______mac
 _start:
 {
 lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes("[", 1);
+x_1 = lean_mk_string_unchecked("[", 1, 1);
 return x_1;
 }
 }
@@ -2348,7 +2275,7 @@ static lean_object* _init_l_ML_Pattern___aux__MatchingLogic__Positivity______mac
 _start:
 {
 lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes("rwRule", 6);
+x_1 = lean_mk_string_unchecked("rwRule", 6, 6);
 return x_1;
 }
 }
@@ -2368,7 +2295,7 @@ static lean_object* _init_l_ML_Pattern___aux__MatchingLogic__Positivity______mac
 _start:
 {
 lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes("positive_equivalent", 19);
+x_1 = lean_mk_string_unchecked("positive_equivalent", 19, 19);
 return x_1;
 }
 }
@@ -2430,7 +2357,7 @@ static lean_object* _init_l_ML_Pattern___aux__MatchingLogic__Positivity______mac
 _start:
 {
 lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes("]", 1);
+x_1 = lean_mk_string_unchecked("]", 1, 1);
 return x_1;
 }
 }
@@ -2438,7 +2365,7 @@ static lean_object* _init_l_ML_Pattern___aux__MatchingLogic__Positivity______mac
 _start:
 {
 lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes("location", 8);
+x_1 = lean_mk_string_unchecked("location", 8, 8);
 return x_1;
 }
 }
@@ -2458,7 +2385,7 @@ static lean_object* _init_l_ML_Pattern___aux__MatchingLogic__Positivity______mac
 _start:
 {
 lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes("at", 2);
+x_1 = lean_mk_string_unchecked("at", 2, 2);
 return x_1;
 }
 }
@@ -2466,7 +2393,7 @@ static lean_object* _init_l_ML_Pattern___aux__MatchingLogic__Positivity______mac
 _start:
 {
 lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes("locationWildcard", 16);
+x_1 = lean_mk_string_unchecked("locationWildcard", 16, 16);
 return x_1;
 }
 }
@@ -2486,7 +2413,7 @@ static lean_object* _init_l_ML_Pattern___aux__MatchingLogic__Positivity______mac
 _start:
 {
 lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes("*", 1);
+x_1 = lean_mk_string_unchecked("*", 1, 1);
 return x_1;
 }
 }
@@ -2494,7 +2421,7 @@ static lean_object* _init_l_ML_Pattern___aux__MatchingLogic__Positivity______mac
 _start:
 {
 lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes("simp", 4);
+x_1 = lean_mk_string_unchecked("simp", 4, 4);
 return x_1;
 }
 }
@@ -2514,7 +2441,7 @@ static lean_object* _init_l_ML_Pattern___aux__MatchingLogic__Positivity______mac
 _start:
 {
 lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes("simpStar", 8);
+x_1 = lean_mk_string_unchecked("simpStar", 8, 8);
 return x_1;
 }
 }
@@ -2553,6 +2480,7 @@ x_8 = lean_ctor_get(x_2, 5);
 lean_inc(x_8);
 x_9 = 0;
 x_10 = l_Lean_SourceInfo_fromRef(x_8, x_9);
+lean_dec(x_8);
 x_11 = lean_ctor_get(x_2, 2);
 lean_inc(x_11);
 x_12 = lean_ctor_get(x_2, 1);
@@ -2691,7 +2619,7 @@ static lean_object* _init_l_ML_Pattern_tacticAutoposc___closed__1() {
 _start:
 {
 lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes("tacticAutoposc", 14);
+x_1 = lean_mk_string_unchecked("tacticAutoposc", 14, 14);
 return x_1;
 }
 }
@@ -2710,7 +2638,7 @@ static lean_object* _init_l_ML_Pattern_tacticAutoposc___closed__3() {
 _start:
 {
 lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes("autoposc", 8);
+x_1 = lean_mk_string_unchecked("autoposc", 8, 8);
 return x_1;
 }
 }
@@ -2752,7 +2680,7 @@ static lean_object* _init_l_ML_Pattern___aux__MatchingLogic__Positivity______mac
 _start:
 {
 lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes("apply", 5);
+x_1 = lean_mk_string_unchecked("apply", 5, 5);
 return x_1;
 }
 }
@@ -2772,7 +2700,7 @@ static lean_object* _init_l_ML_Pattern___aux__MatchingLogic__Positivity______mac
 _start:
 {
 lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes("ML.AppContext.wf_insert", 23);
+x_1 = lean_mk_string_unchecked("ML.AppContext.wf_insert", 23, 23);
 return x_1;
 }
 }
@@ -2789,7 +2717,7 @@ static lean_object* _init_l_ML_Pattern___aux__MatchingLogic__Positivity______mac
 _start:
 {
 lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes("AppContext", 10);
+x_1 = lean_mk_string_unchecked("AppContext", 10, 10);
 return x_1;
 }
 }
@@ -2797,7 +2725,7 @@ static lean_object* _init_l_ML_Pattern___aux__MatchingLogic__Positivity______mac
 _start:
 {
 lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes("wf_insert", 9);
+x_1 = lean_mk_string_unchecked("wf_insert", 9, 9);
 return x_1;
 }
 }
@@ -2835,6 +2763,7 @@ x_8 = lean_ctor_get(x_2, 5);
 lean_inc(x_8);
 x_9 = 0;
 x_10 = l_Lean_SourceInfo_fromRef(x_8, x_9);
+lean_dec(x_8);
 x_11 = lean_ctor_get(x_2, 2);
 lean_inc(x_11);
 x_12 = lean_ctor_get(x_2, 1);
@@ -2920,160 +2849,11 @@ return x_51;
 }
 }
 }
-LEAN_EXPORT lean_object* l___private_MatchingLogic_Positivity_0__ML_Pattern_substEvar_match__1_splitter___rarg(lean_object* x_1, lean_object* x_2, lean_object* x_3, lean_object* x_4, lean_object* x_5, lean_object* x_6, lean_object* x_7, lean_object* x_8, lean_object* x_9) {
-_start:
-{
-switch (lean_obj_tag(x_1)) {
-case 0:
-{
-lean_object* x_10; lean_object* x_11; 
-lean_dec(x_8);
-lean_dec(x_7);
-lean_dec(x_6);
-lean_dec(x_5);
-lean_dec(x_4);
-lean_dec(x_3);
-x_10 = lean_ctor_get(x_1, 0);
-lean_inc(x_10);
-lean_dec(x_1);
-x_11 = lean_apply_1(x_2, x_10);
-return x_11;
-}
-case 1:
-{
-lean_object* x_12; lean_object* x_13; 
-lean_dec(x_8);
-lean_dec(x_7);
-lean_dec(x_6);
-lean_dec(x_5);
-lean_dec(x_4);
-lean_dec(x_2);
-x_12 = lean_ctor_get(x_1, 0);
-lean_inc(x_12);
-lean_dec(x_1);
-x_13 = lean_apply_1(x_3, x_12);
-return x_13;
-}
-case 2:
-{
-lean_dec(x_8);
-lean_dec(x_7);
-lean_dec(x_6);
-lean_dec(x_5);
-lean_dec(x_4);
-lean_dec(x_3);
-lean_dec(x_2);
-lean_inc(x_9);
-return x_9;
-}
-case 3:
-{
-lean_object* x_14; lean_object* x_15; 
-lean_dec(x_7);
-lean_dec(x_6);
-lean_dec(x_5);
-lean_dec(x_4);
-lean_dec(x_3);
-lean_dec(x_2);
-x_14 = lean_ctor_get(x_1, 0);
-lean_inc(x_14);
-lean_dec(x_1);
-x_15 = lean_apply_1(x_8, x_14);
-return x_15;
-}
-case 4:
-{
-lean_object* x_16; lean_object* x_17; lean_object* x_18; 
-lean_dec(x_8);
-lean_dec(x_7);
-lean_dec(x_5);
-lean_dec(x_4);
-lean_dec(x_3);
-lean_dec(x_2);
-x_16 = lean_ctor_get(x_1, 0);
-lean_inc(x_16);
-x_17 = lean_ctor_get(x_1, 1);
-lean_inc(x_17);
-lean_dec(x_1);
-x_18 = lean_apply_2(x_6, x_16, x_17);
-return x_18;
-}
-case 5:
-{
-lean_object* x_19; lean_object* x_20; lean_object* x_21; 
-lean_dec(x_8);
-lean_dec(x_6);
-lean_dec(x_5);
-lean_dec(x_4);
-lean_dec(x_3);
-lean_dec(x_2);
-x_19 = lean_ctor_get(x_1, 0);
-lean_inc(x_19);
-x_20 = lean_ctor_get(x_1, 1);
-lean_inc(x_20);
-lean_dec(x_1);
-x_21 = lean_apply_2(x_7, x_19, x_20);
-return x_21;
-}
-case 6:
-{
-lean_object* x_22; lean_object* x_23; lean_object* x_24; 
-lean_dec(x_8);
-lean_dec(x_7);
-lean_dec(x_6);
-lean_dec(x_5);
-lean_dec(x_3);
-lean_dec(x_2);
-x_22 = lean_ctor_get(x_1, 0);
-lean_inc(x_22);
-x_23 = lean_ctor_get(x_1, 1);
-lean_inc(x_23);
-lean_dec(x_1);
-x_24 = lean_apply_2(x_4, x_22, x_23);
-return x_24;
-}
-default: 
-{
-lean_object* x_25; lean_object* x_26; lean_object* x_27; 
-lean_dec(x_8);
-lean_dec(x_7);
-lean_dec(x_6);
-lean_dec(x_4);
-lean_dec(x_3);
-lean_dec(x_2);
-x_25 = lean_ctor_get(x_1, 0);
-lean_inc(x_25);
-x_26 = lean_ctor_get(x_1, 1);
-lean_inc(x_26);
-lean_dec(x_1);
-x_27 = lean_apply_2(x_5, x_25, x_26);
-return x_27;
-}
-}
-}
-}
-LEAN_EXPORT lean_object* l___private_MatchingLogic_Positivity_0__ML_Pattern_substEvar_match__1_splitter(lean_object* x_1, lean_object* x_2) {
-_start:
-{
-lean_object* x_3; 
-x_3 = lean_alloc_closure((void*)(l___private_MatchingLogic_Positivity_0__ML_Pattern_substEvar_match__1_splitter___rarg___boxed), 9, 0);
-return x_3;
-}
-}
-LEAN_EXPORT lean_object* l___private_MatchingLogic_Positivity_0__ML_Pattern_substEvar_match__1_splitter___rarg___boxed(lean_object* x_1, lean_object* x_2, lean_object* x_3, lean_object* x_4, lean_object* x_5, lean_object* x_6, lean_object* x_7, lean_object* x_8, lean_object* x_9) {
-_start:
-{
-lean_object* x_10; 
-x_10 = l___private_MatchingLogic_Positivity_0__ML_Pattern_substEvar_match__1_splitter___rarg(x_1, x_2, x_3, x_4, x_5, x_6, x_7, x_8, x_9);
-lean_dec(x_9);
-return x_10;
-}
-}
 static lean_object* _init_l_ML_Pattern___aux__MatchingLogic__Positivity______macroRules__ML__Pattern__tacticAutopos__4___closed__1() {
 _start:
 {
 lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes(",", 1);
+x_1 = lean_mk_string_unchecked(",", 1, 1);
 return x_1;
 }
 }
@@ -3081,7 +2861,7 @@ static lean_object* _init_l_ML_Pattern___aux__MatchingLogic__Positivity______mac
 _start:
 {
 lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes("simpLemma", 9);
+x_1 = lean_mk_string_unchecked("simpLemma", 9, 9);
 return x_1;
 }
 }
@@ -3101,7 +2881,7 @@ static lean_object* _init_l_ML_Pattern___aux__MatchingLogic__Positivity______mac
 _start:
 {
 lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes("positive_subst_evar", 19);
+x_1 = lean_mk_string_unchecked("positive_subst_evar", 19, 19);
 return x_1;
 }
 }
@@ -3182,6 +2962,7 @@ x_8 = lean_ctor_get(x_2, 5);
 lean_inc(x_8);
 x_9 = 0;
 x_10 = l_Lean_SourceInfo_fromRef(x_8, x_9);
+lean_dec(x_8);
 x_11 = lean_ctor_get(x_2, 2);
 lean_inc(x_11);
 x_12 = lean_ctor_get(x_2, 1);

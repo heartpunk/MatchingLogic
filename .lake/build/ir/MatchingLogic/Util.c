@@ -19,6 +19,7 @@ static lean_object* l___aux__MatchingLogic__Util______macroRules__commandAssert_
 lean_object* lean_mk_empty_array_with_capacity(lean_object*);
 static lean_object* l_tacticLs___closed__4;
 static lean_object* l___aux__MatchingLogic__Util______macroRules__commandAssert____1___closed__10;
+LEAN_EXPORT lean_object* l___aux__MatchingLogic__Util______macroRules__commandAssert____1___boxed(lean_object*, lean_object*, lean_object*);
 static lean_object* l_precArrow__precedence___closed__2;
 static lean_object* l_commandAssert_____closed__6;
 static lean_object* l_commandAssert_____closed__7;
@@ -39,13 +40,13 @@ static lean_object* l___aux__MatchingLogic__Util______macroRules__commandAssert_
 LEAN_EXPORT lean_object* l_shiftSequence___rarg___boxed(lean_object*, lean_object*, lean_object*);
 static lean_object* l___aux__MatchingLogic__Util______macroRules__tacticLs__1___closed__2;
 static lean_object* l___aux__MatchingLogic__Util______macroRules__commandAssert____1___closed__9;
+static lean_object* l___aux__MatchingLogic__Util______macroRules__commandAssert____1___closed__28;
 lean_object* l_Lean_SourceInfo_fromRef(lean_object*, uint8_t);
 static lean_object* l___aux__MatchingLogic__Util______macroRules__commandAssert____1___closed__12;
 lean_object* l_Lean_Syntax_node6(lean_object*, lean_object*, lean_object*, lean_object*, lean_object*, lean_object*, lean_object*, lean_object*);
 static lean_object* l___aux__MatchingLogic__Util______macroRules__commandAssert____1___closed__8;
 static lean_object* l_precArrow__precedence___closed__4;
 static lean_object* l_precArrow__precedence___closed__5;
-static lean_object* l___aux__MatchingLogic__Util______macroRules__tacticLs__1___closed__3;
 static lean_object* l___aux__MatchingLogic__Util______macroRules__commandAssert____1___closed__15;
 static lean_object* l___aux__MatchingLogic__Util______macroRules__commandAssert____1___closed__19;
 lean_object* l_Lean_Syntax_node3(lean_object*, lean_object*, lean_object*, lean_object*, lean_object*);
@@ -53,7 +54,6 @@ static lean_object* l_tacticLs___closed__5;
 static lean_object* l_precArrow__precedence___closed__3;
 LEAN_EXPORT lean_object* l_shiftSequence___rarg(lean_object*, lean_object*, lean_object*);
 static lean_object* l___aux__MatchingLogic__Util______macroRules__commandAssert____1___closed__11;
-static lean_object* l___aux__MatchingLogic__Util______macroRules__tacticLs__1___closed__5;
 static lean_object* l___aux__MatchingLogic__Util______macroRules__precArrow__precedence__1___closed__2;
 lean_object* l_Lean_Name_str___override(lean_object*, lean_object*);
 static lean_object* l___aux__MatchingLogic__Util______macroRules__commandAssert____1___closed__13;
@@ -62,18 +62,22 @@ lean_object* l_Lean_Syntax_node2(lean_object*, lean_object*, lean_object*, lean_
 lean_object* l_Lean_Syntax_getArg(lean_object*, lean_object*);
 static lean_object* l_commandAssert_____closed__9;
 static lean_object* l___aux__MatchingLogic__Util______macroRules__commandAssert____1___closed__3;
+static lean_object* l___aux__MatchingLogic__Util______macroRules__commandAssert____1___closed__29;
 static lean_object* l___aux__MatchingLogic__Util______macroRules__commandAssert____1___closed__17;
 static lean_object* l___aux__MatchingLogic__Util______macroRules__precArrow__precedence__1___closed__1;
 LEAN_EXPORT lean_object* l___aux__MatchingLogic__Util______macroRules__commandAssert____1(lean_object*, lean_object*, lean_object*);
+lean_object* l_Lean_Syntax_node4(lean_object*, lean_object*, lean_object*, lean_object*, lean_object*, lean_object*);
 static lean_object* l___aux__MatchingLogic__Util______macroRules__commandAssert____1___closed__6;
 static lean_object* l___aux__MatchingLogic__Util______macroRules__commandAssert____1___closed__27;
 static lean_object* l_precArrow__precedence___closed__1;
 static lean_object* l___aux__MatchingLogic__Util______macroRules__commandAssert____1___closed__7;
 static lean_object* l_tacticLs___closed__2;
 LEAN_EXPORT lean_object* l___aux__MatchingLogic__Util______macroRules__tacticLs__1(lean_object*, lean_object*, lean_object*);
+static lean_object* l___aux__MatchingLogic__Util______macroRules__commandAssert____1___closed__30;
 uint8_t lean_nat_dec_eq(lean_object*, lean_object*);
 static lean_object* l___aux__MatchingLogic__Util______macroRules__commandAssert____1___closed__14;
 LEAN_EXPORT lean_object* l_commandAssert__;
+LEAN_EXPORT lean_object* l___aux__MatchingLogic__Util______macroRules__precArrow__precedence__1___boxed(lean_object*, lean_object*, lean_object*);
 LEAN_EXPORT lean_object* l_tacticLs;
 lean_object* l_Lean_Syntax_node1(lean_object*, lean_object*, lean_object*);
 static lean_object* l___aux__MatchingLogic__Util______macroRules__commandAssert____1___closed__4;
@@ -84,19 +88,19 @@ static lean_object* l___aux__MatchingLogic__Util______macroRules__commandAssert_
 static lean_object* l_commandAssert_____closed__11;
 static lean_object* l_commandAssert_____closed__8;
 static lean_object* l___aux__MatchingLogic__Util______macroRules__commandAssert____1___closed__5;
-static lean_object* l___aux__MatchingLogic__Util______macroRules__tacticLs__1___closed__4;
 lean_object* l_Lean_Name_mkStr4(lean_object*, lean_object*, lean_object*, lean_object*);
 LEAN_EXPORT lean_object* l_Prod_fold(lean_object*);
 static lean_object* l___aux__MatchingLogic__Util______macroRules__commandAssert____1___closed__16;
 LEAN_EXPORT lean_object* l_Prod_fold___rarg(lean_object*, lean_object*, lean_object*);
 static lean_object* l_commandAssert_____closed__2;
 static lean_object* l___aux__MatchingLogic__Util______macroRules__tacticLs__1___closed__1;
+LEAN_EXPORT lean_object* l___aux__MatchingLogic__Util______macroRules__tacticLs__1___boxed(lean_object*, lean_object*, lean_object*);
 static lean_object* l___aux__MatchingLogic__Util______macroRules__commandAssert____1___closed__23;
 static lean_object* _init_l_commandAssert_____closed__1() {
 _start:
 {
 lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes("commandAssert_", 14);
+x_1 = lean_mk_string_unchecked("commandAssert_", 14, 14);
 return x_1;
 }
 }
@@ -114,7 +118,7 @@ static lean_object* _init_l_commandAssert_____closed__3() {
 _start:
 {
 lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes("andthen", 7);
+x_1 = lean_mk_string_unchecked("andthen", 7, 7);
 return x_1;
 }
 }
@@ -132,7 +136,7 @@ static lean_object* _init_l_commandAssert_____closed__5() {
 _start:
 {
 lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes("assert", 6);
+x_1 = lean_mk_string_unchecked("assert", 6, 6);
 return x_1;
 }
 }
@@ -150,7 +154,7 @@ static lean_object* _init_l_commandAssert_____closed__7() {
 _start:
 {
 lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes("optDeclSig", 10);
+x_1 = lean_mk_string_unchecked("optDeclSig", 10, 10);
 return x_1;
 }
 }
@@ -214,7 +218,7 @@ static lean_object* _init_l___aux__MatchingLogic__Util______macroRules__commandA
 _start:
 {
 lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes("Lean", 4);
+x_1 = lean_mk_string_unchecked("Lean", 4, 4);
 return x_1;
 }
 }
@@ -222,7 +226,7 @@ static lean_object* _init_l___aux__MatchingLogic__Util______macroRules__commandA
 _start:
 {
 lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes("Parser", 6);
+x_1 = lean_mk_string_unchecked("Parser", 6, 6);
 return x_1;
 }
 }
@@ -230,7 +234,7 @@ static lean_object* _init_l___aux__MatchingLogic__Util______macroRules__commandA
 _start:
 {
 lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes("Command", 7);
+x_1 = lean_mk_string_unchecked("Command", 7, 7);
 return x_1;
 }
 }
@@ -238,7 +242,7 @@ static lean_object* _init_l___aux__MatchingLogic__Util______macroRules__commandA
 _start:
 {
 lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes("declaration", 11);
+x_1 = lean_mk_string_unchecked("declaration", 11, 11);
 return x_1;
 }
 }
@@ -258,7 +262,7 @@ static lean_object* _init_l___aux__MatchingLogic__Util______macroRules__commandA
 _start:
 {
 lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes("declModifiers", 13);
+x_1 = lean_mk_string_unchecked("declModifiers", 13, 13);
 return x_1;
 }
 }
@@ -278,7 +282,7 @@ static lean_object* _init_l___aux__MatchingLogic__Util______macroRules__commandA
 _start:
 {
 lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes("null", 4);
+x_1 = lean_mk_string_unchecked("null", 4, 4);
 return x_1;
 }
 }
@@ -305,7 +309,7 @@ static lean_object* _init_l___aux__MatchingLogic__Util______macroRules__commandA
 _start:
 {
 lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes("example", 7);
+x_1 = lean_mk_string_unchecked("example", 7, 7);
 return x_1;
 }
 }
@@ -325,7 +329,7 @@ static lean_object* _init_l___aux__MatchingLogic__Util______macroRules__commandA
 _start:
 {
 lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes("declValSimple", 13);
+x_1 = lean_mk_string_unchecked("declValSimple", 13, 13);
 return x_1;
 }
 }
@@ -345,7 +349,7 @@ static lean_object* _init_l___aux__MatchingLogic__Util______macroRules__commandA
 _start:
 {
 lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes(":=", 2);
+x_1 = lean_mk_string_unchecked(":=", 2, 2);
 return x_1;
 }
 }
@@ -353,7 +357,7 @@ static lean_object* _init_l___aux__MatchingLogic__Util______macroRules__commandA
 _start:
 {
 lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes("Term", 4);
+x_1 = lean_mk_string_unchecked("Term", 4, 4);
 return x_1;
 }
 }
@@ -361,7 +365,7 @@ static lean_object* _init_l___aux__MatchingLogic__Util______macroRules__commandA
 _start:
 {
 lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes("byTactic", 8);
+x_1 = lean_mk_string_unchecked("byTactic", 8, 8);
 return x_1;
 }
 }
@@ -381,7 +385,7 @@ static lean_object* _init_l___aux__MatchingLogic__Util______macroRules__commandA
 _start:
 {
 lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes("by", 2);
+x_1 = lean_mk_string_unchecked("by", 2, 2);
 return x_1;
 }
 }
@@ -389,7 +393,7 @@ static lean_object* _init_l___aux__MatchingLogic__Util______macroRules__commandA
 _start:
 {
 lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes("Tactic", 6);
+x_1 = lean_mk_string_unchecked("Tactic", 6, 6);
 return x_1;
 }
 }
@@ -397,7 +401,7 @@ static lean_object* _init_l___aux__MatchingLogic__Util______macroRules__commandA
 _start:
 {
 lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes("tacticSeq", 9);
+x_1 = lean_mk_string_unchecked("tacticSeq", 9, 9);
 return x_1;
 }
 }
@@ -417,7 +421,7 @@ static lean_object* _init_l___aux__MatchingLogic__Util______macroRules__commandA
 _start:
 {
 lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes("tacticSeq1Indented", 18);
+x_1 = lean_mk_string_unchecked("tacticSeq1Indented", 18, 18);
 return x_1;
 }
 }
@@ -437,7 +441,7 @@ static lean_object* _init_l___aux__MatchingLogic__Util______macroRules__commandA
 _start:
 {
 lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes("tacticRfl", 9);
+x_1 = lean_mk_string_unchecked("tacticRfl", 9, 9);
 return x_1;
 }
 }
@@ -457,8 +461,36 @@ static lean_object* _init_l___aux__MatchingLogic__Util______macroRules__commandA
 _start:
 {
 lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes("rfl", 3);
+x_1 = lean_mk_string_unchecked("rfl", 3, 3);
 return x_1;
+}
+}
+static lean_object* _init_l___aux__MatchingLogic__Util______macroRules__commandAssert____1___closed__28() {
+_start:
+{
+lean_object* x_1; 
+x_1 = lean_mk_string_unchecked("Termination", 11, 11);
+return x_1;
+}
+}
+static lean_object* _init_l___aux__MatchingLogic__Util______macroRules__commandAssert____1___closed__29() {
+_start:
+{
+lean_object* x_1; 
+x_1 = lean_mk_string_unchecked("suffix", 6, 6);
+return x_1;
+}
+}
+static lean_object* _init_l___aux__MatchingLogic__Util______macroRules__commandAssert____1___closed__30() {
+_start:
+{
+lean_object* x_1; lean_object* x_2; lean_object* x_3; lean_object* x_4; lean_object* x_5; 
+x_1 = l___aux__MatchingLogic__Util______macroRules__commandAssert____1___closed__1;
+x_2 = l___aux__MatchingLogic__Util______macroRules__commandAssert____1___closed__2;
+x_3 = l___aux__MatchingLogic__Util______macroRules__commandAssert____1___closed__28;
+x_4 = l___aux__MatchingLogic__Util______macroRules__commandAssert____1___closed__29;
+x_5 = l_Lean_Name_mkStr4(x_1, x_2, x_3, x_4);
+return x_5;
 }
 }
 LEAN_EXPORT lean_object* l___aux__MatchingLogic__Util______macroRules__commandAssert____1(lean_object* x_1, lean_object* x_2, lean_object* x_3) {
@@ -471,7 +503,6 @@ x_5 = l_Lean_Syntax_isOfKind(x_1, x_4);
 if (x_5 == 0)
 {
 lean_object* x_6; lean_object* x_7; 
-lean_dec(x_2);
 lean_dec(x_1);
 x_6 = lean_box(1);
 x_7 = lean_alloc_ctor(1, 2, 0);
@@ -481,13 +512,11 @@ return x_7;
 }
 else
 {
-lean_object* x_8; lean_object* x_9; lean_object* x_10; uint8_t x_11; lean_object* x_12; lean_object* x_13; lean_object* x_14; lean_object* x_15; lean_object* x_16; lean_object* x_17; lean_object* x_18; lean_object* x_19; lean_object* x_20; lean_object* x_21; lean_object* x_22; lean_object* x_23; lean_object* x_24; lean_object* x_25; lean_object* x_26; lean_object* x_27; lean_object* x_28; lean_object* x_29; lean_object* x_30; lean_object* x_31; lean_object* x_32; lean_object* x_33; lean_object* x_34; lean_object* x_35; lean_object* x_36; lean_object* x_37; lean_object* x_38; lean_object* x_39; lean_object* x_40; lean_object* x_41; 
+lean_object* x_8; lean_object* x_9; lean_object* x_10; uint8_t x_11; lean_object* x_12; lean_object* x_13; lean_object* x_14; lean_object* x_15; lean_object* x_16; lean_object* x_17; lean_object* x_18; lean_object* x_19; lean_object* x_20; lean_object* x_21; lean_object* x_22; lean_object* x_23; lean_object* x_24; lean_object* x_25; lean_object* x_26; lean_object* x_27; lean_object* x_28; lean_object* x_29; lean_object* x_30; lean_object* x_31; lean_object* x_32; lean_object* x_33; lean_object* x_34; lean_object* x_35; lean_object* x_36; lean_object* x_37; lean_object* x_38; lean_object* x_39; lean_object* x_40; lean_object* x_41; lean_object* x_42; lean_object* x_43; 
 x_8 = lean_unsigned_to_nat(1u);
 x_9 = l_Lean_Syntax_getArg(x_1, x_8);
 lean_dec(x_1);
 x_10 = lean_ctor_get(x_2, 5);
-lean_inc(x_10);
-lean_dec(x_2);
 x_11 = 0;
 x_12 = l_Lean_SourceInfo_fromRef(x_10, x_11);
 x_13 = l___aux__MatchingLogic__Util______macroRules__commandAssert____1___closed__9;
@@ -535,26 +564,39 @@ x_32 = l_Lean_Syntax_node1(x_12, x_31, x_30);
 x_33 = l___aux__MatchingLogic__Util______macroRules__commandAssert____1___closed__18;
 lean_inc(x_12);
 x_34 = l_Lean_Syntax_node2(x_12, x_33, x_23, x_32);
-x_35 = l___aux__MatchingLogic__Util______macroRules__commandAssert____1___closed__14;
+x_35 = l___aux__MatchingLogic__Util______macroRules__commandAssert____1___closed__30;
+lean_inc_n(x_15, 2);
 lean_inc(x_12);
-x_36 = l_Lean_Syntax_node3(x_12, x_35, x_21, x_34, x_15);
-x_37 = l___aux__MatchingLogic__Util______macroRules__commandAssert____1___closed__12;
+x_36 = l_Lean_Syntax_node2(x_12, x_35, x_15, x_15);
+x_37 = l___aux__MatchingLogic__Util______macroRules__commandAssert____1___closed__14;
 lean_inc(x_12);
-x_38 = l_Lean_Syntax_node3(x_12, x_37, x_19, x_9, x_36);
-x_39 = l___aux__MatchingLogic__Util______macroRules__commandAssert____1___closed__5;
-x_40 = l_Lean_Syntax_node2(x_12, x_39, x_17, x_38);
-x_41 = lean_alloc_ctor(0, 2, 0);
-lean_ctor_set(x_41, 0, x_40);
-lean_ctor_set(x_41, 1, x_3);
-return x_41;
+x_38 = l_Lean_Syntax_node4(x_12, x_37, x_21, x_34, x_36, x_15);
+x_39 = l___aux__MatchingLogic__Util______macroRules__commandAssert____1___closed__12;
+lean_inc(x_12);
+x_40 = l_Lean_Syntax_node3(x_12, x_39, x_19, x_9, x_38);
+x_41 = l___aux__MatchingLogic__Util______macroRules__commandAssert____1___closed__5;
+x_42 = l_Lean_Syntax_node2(x_12, x_41, x_17, x_40);
+x_43 = lean_alloc_ctor(0, 2, 0);
+lean_ctor_set(x_43, 0, x_42);
+lean_ctor_set(x_43, 1, x_3);
+return x_43;
 }
+}
+}
+LEAN_EXPORT lean_object* l___aux__MatchingLogic__Util______macroRules__commandAssert____1___boxed(lean_object* x_1, lean_object* x_2, lean_object* x_3) {
+_start:
+{
+lean_object* x_4; 
+x_4 = l___aux__MatchingLogic__Util______macroRules__commandAssert____1(x_1, x_2, x_3);
+lean_dec(x_2);
+return x_4;
 }
 }
 static lean_object* _init_l_tacticLs___closed__1() {
 _start:
 {
 lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes("tacticLs", 8);
+x_1 = lean_mk_string_unchecked("tacticLs", 8, 8);
 return x_1;
 }
 }
@@ -572,7 +614,7 @@ static lean_object* _init_l_tacticLs___closed__3() {
 _start:
 {
 lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes("ls", 2);
+x_1 = lean_mk_string_unchecked("ls", 2, 2);
 return x_1;
 }
 }
@@ -614,44 +656,20 @@ static lean_object* _init_l___aux__MatchingLogic__Util______macroRules__tacticLs
 _start:
 {
 lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes("Mathlib", 7);
+x_1 = lean_mk_string_unchecked("exact\?", 6, 6);
 return x_1;
 }
 }
 static lean_object* _init_l___aux__MatchingLogic__Util______macroRules__tacticLs__1___closed__2() {
 _start:
 {
-lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes("LibrarySearch", 13);
-return x_1;
-}
-}
-static lean_object* _init_l___aux__MatchingLogic__Util______macroRules__tacticLs__1___closed__3() {
-_start:
-{
-lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes("tacticLibrary_search", 20);
-return x_1;
-}
-}
-static lean_object* _init_l___aux__MatchingLogic__Util______macroRules__tacticLs__1___closed__4() {
-_start:
-{
 lean_object* x_1; lean_object* x_2; lean_object* x_3; lean_object* x_4; lean_object* x_5; 
-x_1 = l___aux__MatchingLogic__Util______macroRules__tacticLs__1___closed__1;
-x_2 = l___aux__MatchingLogic__Util______macroRules__commandAssert____1___closed__20;
-x_3 = l___aux__MatchingLogic__Util______macroRules__tacticLs__1___closed__2;
-x_4 = l___aux__MatchingLogic__Util______macroRules__tacticLs__1___closed__3;
+x_1 = l___aux__MatchingLogic__Util______macroRules__commandAssert____1___closed__1;
+x_2 = l___aux__MatchingLogic__Util______macroRules__commandAssert____1___closed__2;
+x_3 = l___aux__MatchingLogic__Util______macroRules__commandAssert____1___closed__20;
+x_4 = l___aux__MatchingLogic__Util______macroRules__tacticLs__1___closed__1;
 x_5 = l_Lean_Name_mkStr4(x_1, x_2, x_3, x_4);
 return x_5;
-}
-}
-static lean_object* _init_l___aux__MatchingLogic__Util______macroRules__tacticLs__1___closed__5() {
-_start:
-{
-lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes("library_search", 14);
-return x_1;
 }
 }
 LEAN_EXPORT lean_object* l___aux__MatchingLogic__Util______macroRules__tacticLs__1(lean_object* x_1, lean_object* x_2, lean_object* x_3) {
@@ -663,7 +681,6 @@ x_5 = l_Lean_Syntax_isOfKind(x_1, x_4);
 if (x_5 == 0)
 {
 lean_object* x_6; lean_object* x_7; 
-lean_dec(x_2);
 x_6 = lean_box(1);
 x_7 = lean_alloc_ctor(1, 2, 0);
 lean_ctor_set(x_7, 0, x_6);
@@ -672,24 +689,38 @@ return x_7;
 }
 else
 {
-lean_object* x_8; uint8_t x_9; lean_object* x_10; lean_object* x_11; lean_object* x_12; lean_object* x_13; lean_object* x_14; lean_object* x_15; 
+lean_object* x_8; uint8_t x_9; lean_object* x_10; lean_object* x_11; lean_object* x_12; lean_object* x_13; lean_object* x_14; lean_object* x_15; lean_object* x_16; lean_object* x_17; lean_object* x_18; 
 x_8 = lean_ctor_get(x_2, 5);
-lean_inc(x_8);
-lean_dec(x_2);
 x_9 = 0;
 x_10 = l_Lean_SourceInfo_fromRef(x_8, x_9);
-x_11 = l___aux__MatchingLogic__Util______macroRules__tacticLs__1___closed__5;
+x_11 = l___aux__MatchingLogic__Util______macroRules__tacticLs__1___closed__1;
 lean_inc(x_10);
 x_12 = lean_alloc_ctor(2, 2, 0);
 lean_ctor_set(x_12, 0, x_10);
 lean_ctor_set(x_12, 1, x_11);
-x_13 = l___aux__MatchingLogic__Util______macroRules__tacticLs__1___closed__4;
-x_14 = l_Lean_Syntax_node1(x_10, x_13, x_12);
-x_15 = lean_alloc_ctor(0, 2, 0);
-lean_ctor_set(x_15, 0, x_14);
-lean_ctor_set(x_15, 1, x_3);
-return x_15;
+x_13 = l___aux__MatchingLogic__Util______macroRules__commandAssert____1___closed__9;
+x_14 = l___aux__MatchingLogic__Util______macroRules__commandAssert____1___closed__10;
+lean_inc(x_10);
+x_15 = lean_alloc_ctor(1, 3, 0);
+lean_ctor_set(x_15, 0, x_10);
+lean_ctor_set(x_15, 1, x_13);
+lean_ctor_set(x_15, 2, x_14);
+x_16 = l___aux__MatchingLogic__Util______macroRules__tacticLs__1___closed__2;
+x_17 = l_Lean_Syntax_node2(x_10, x_16, x_12, x_15);
+x_18 = lean_alloc_ctor(0, 2, 0);
+lean_ctor_set(x_18, 0, x_17);
+lean_ctor_set(x_18, 1, x_3);
+return x_18;
 }
+}
+}
+LEAN_EXPORT lean_object* l___aux__MatchingLogic__Util______macroRules__tacticLs__1___boxed(lean_object* x_1, lean_object* x_2, lean_object* x_3) {
+_start:
+{
+lean_object* x_4; 
+x_4 = l___aux__MatchingLogic__Util______macroRules__tacticLs__1(x_1, x_2, x_3);
+lean_dec(x_2);
+return x_4;
 }
 }
 LEAN_EXPORT lean_object* l_Prod_fold___rarg(lean_object* x_1, lean_object* x_2, lean_object* x_3) {
@@ -744,7 +775,7 @@ static lean_object* _init_l_precArrow__precedence___closed__1() {
 _start:
 {
 lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes("precArrow_precedence", 20);
+x_1 = lean_mk_string_unchecked("precArrow_precedence", 20, 20);
 return x_1;
 }
 }
@@ -762,7 +793,7 @@ static lean_object* _init_l_precArrow__precedence___closed__3() {
 _start:
 {
 lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes("arrow_precedence", 16);
+x_1 = lean_mk_string_unchecked("arrow_precedence", 16, 16);
 return x_1;
 }
 }
@@ -804,7 +835,7 @@ static lean_object* _init_l___aux__MatchingLogic__Util______macroRules__precArro
 _start:
 {
 lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes("num", 3);
+x_1 = lean_mk_string_unchecked("num", 3, 3);
 return x_1;
 }
 }
@@ -822,7 +853,7 @@ static lean_object* _init_l___aux__MatchingLogic__Util______macroRules__precArro
 _start:
 {
 lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes("24", 2);
+x_1 = lean_mk_string_unchecked("24", 2, 2);
 return x_1;
 }
 }
@@ -835,7 +866,6 @@ x_5 = l_Lean_Syntax_isOfKind(x_1, x_4);
 if (x_5 == 0)
 {
 lean_object* x_6; lean_object* x_7; 
-lean_dec(x_2);
 x_6 = lean_box(1);
 x_7 = lean_alloc_ctor(1, 2, 0);
 lean_ctor_set(x_7, 0, x_6);
@@ -846,8 +876,6 @@ else
 {
 lean_object* x_8; uint8_t x_9; lean_object* x_10; lean_object* x_11; lean_object* x_12; lean_object* x_13; lean_object* x_14; lean_object* x_15; 
 x_8 = lean_ctor_get(x_2, 5);
-lean_inc(x_8);
-lean_dec(x_2);
 x_9 = 0;
 x_10 = l_Lean_SourceInfo_fromRef(x_8, x_9);
 x_11 = l___aux__MatchingLogic__Util______macroRules__precArrow__precedence__1___closed__3;
@@ -862,6 +890,15 @@ lean_ctor_set(x_15, 0, x_14);
 lean_ctor_set(x_15, 1, x_3);
 return x_15;
 }
+}
+}
+LEAN_EXPORT lean_object* l___aux__MatchingLogic__Util______macroRules__precArrow__precedence__1___boxed(lean_object* x_1, lean_object* x_2, lean_object* x_3) {
+_start:
+{
+lean_object* x_4; 
+x_4 = l___aux__MatchingLogic__Util______macroRules__precArrow__precedence__1(x_1, x_2, x_3);
+lean_dec(x_2);
+return x_4;
 }
 }
 LEAN_EXPORT lean_object* l_shiftSequence___rarg(lean_object* x_1, lean_object* x_2, lean_object* x_3) {
@@ -995,6 +1032,12 @@ l___aux__MatchingLogic__Util______macroRules__commandAssert____1___closed__26 = 
 lean_mark_persistent(l___aux__MatchingLogic__Util______macroRules__commandAssert____1___closed__26);
 l___aux__MatchingLogic__Util______macroRules__commandAssert____1___closed__27 = _init_l___aux__MatchingLogic__Util______macroRules__commandAssert____1___closed__27();
 lean_mark_persistent(l___aux__MatchingLogic__Util______macroRules__commandAssert____1___closed__27);
+l___aux__MatchingLogic__Util______macroRules__commandAssert____1___closed__28 = _init_l___aux__MatchingLogic__Util______macroRules__commandAssert____1___closed__28();
+lean_mark_persistent(l___aux__MatchingLogic__Util______macroRules__commandAssert____1___closed__28);
+l___aux__MatchingLogic__Util______macroRules__commandAssert____1___closed__29 = _init_l___aux__MatchingLogic__Util______macroRules__commandAssert____1___closed__29();
+lean_mark_persistent(l___aux__MatchingLogic__Util______macroRules__commandAssert____1___closed__29);
+l___aux__MatchingLogic__Util______macroRules__commandAssert____1___closed__30 = _init_l___aux__MatchingLogic__Util______macroRules__commandAssert____1___closed__30();
+lean_mark_persistent(l___aux__MatchingLogic__Util______macroRules__commandAssert____1___closed__30);
 l_tacticLs___closed__1 = _init_l_tacticLs___closed__1();
 lean_mark_persistent(l_tacticLs___closed__1);
 l_tacticLs___closed__2 = _init_l_tacticLs___closed__2();
@@ -1011,12 +1054,6 @@ l___aux__MatchingLogic__Util______macroRules__tacticLs__1___closed__1 = _init_l_
 lean_mark_persistent(l___aux__MatchingLogic__Util______macroRules__tacticLs__1___closed__1);
 l___aux__MatchingLogic__Util______macroRules__tacticLs__1___closed__2 = _init_l___aux__MatchingLogic__Util______macroRules__tacticLs__1___closed__2();
 lean_mark_persistent(l___aux__MatchingLogic__Util______macroRules__tacticLs__1___closed__2);
-l___aux__MatchingLogic__Util______macroRules__tacticLs__1___closed__3 = _init_l___aux__MatchingLogic__Util______macroRules__tacticLs__1___closed__3();
-lean_mark_persistent(l___aux__MatchingLogic__Util______macroRules__tacticLs__1___closed__3);
-l___aux__MatchingLogic__Util______macroRules__tacticLs__1___closed__4 = _init_l___aux__MatchingLogic__Util______macroRules__tacticLs__1___closed__4();
-lean_mark_persistent(l___aux__MatchingLogic__Util______macroRules__tacticLs__1___closed__4);
-l___aux__MatchingLogic__Util______macroRules__tacticLs__1___closed__5 = _init_l___aux__MatchingLogic__Util______macroRules__tacticLs__1___closed__5();
-lean_mark_persistent(l___aux__MatchingLogic__Util______macroRules__tacticLs__1___closed__5);
 l_precArrow__precedence___closed__1 = _init_l_precArrow__precedence___closed__1();
 lean_mark_persistent(l_precArrow__precedence___closed__1);
 l_precArrow__precedence___closed__2 = _init_l_precArrow__precedence___closed__2();

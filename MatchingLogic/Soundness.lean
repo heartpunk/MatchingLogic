@@ -6,29 +6,29 @@ Authors: Andrei Burdușa, Horațiu Cheval, Bogdan Macovei
 
 import MatchingLogic.Util
 import MatchingLogic.Pattern
-import MatchingLogic.Proof 
+import MatchingLogic.Proof
 import MatchingLogic.PrettyPrinterOptions
 import MatchingLogic.Substitution
 
 namespace ML
 
-set_option autoImplicit false 
+set_option autoImplicit false
 set_option Pattern.pp_interpret_hiding false
 
 
-structure Interpretation (𝕊 : Type) (M : Type) where 
-  evalSymb : 𝕊 → Set M 
-  evalApp : M → M → Set M 
+structure Interpretation (𝕊 : Type) (M : Type) where
+  evalSymb : 𝕊 → Set M
+  evalApp : M → M → Set M
 
-structure Valuation (M : Type) where 
-  evalEvar : EVar → M 
-  evalSvar : SVar → Set M 
-  
+structure Valuation (M : Type) where
+  evalEvar : EVar → M
+  evalSvar : SVar → Set M
+
 variable {𝕊 : Type} {M : Type}
 
 @[simp]
 def Pattern.interpret (I : Interpretation 𝕊 M) (eval : Valuation M) (φ : Pattern 𝕊) : Set M :=
-match φ with 
+match φ with
 | evar x => { eval.evalEvar x }
 | svar i => eval.evalSvar i
 | symbol σ => I.evalSymb σ
@@ -49,31 +49,31 @@ match φ with
 | p₁ ⬝ p₂ => fun m => ∃ a : M, ∃ b : M, (p₁.interpret I eval a) ∧ (p₂.interpret I eval b) ∧ I.evalApp a b m
 | ⊥ => fun _ => False
 
-def muInterpret (I : Interpretation 𝕊 M) (eval : Valuation M) (φ : Pattern 𝕊) (X : SVar) := 
+def muInterpret (I : Interpretation 𝕊 M) (eval : Valuation M) (φ : Pattern 𝕊) (X : SVar) :=
   fun m : M => ∀ B : Set M, φ.interpret I ⟨eval.evalEvar, Function.update eval.evalSvar X B⟩ m → B m
 
 #check @muInterpret
-/-- 
+/--
   Notation for `Pattern.interpret` which purposefully hides all the other parameters beyond the pattern
-  (like the interpretation, variable valuation, etc.) as in most cases those are fixed and only obscure the view. 
-  The notation is never to be typed; it is just for printing purposes. 
-  Use `set_option pp_interpret_hiding false` to disable this pretty printing.   
+  (like the interpretation, variable valuation, etc.) as in most cases those are fixed and only obscure the view.
+  The notation is never to be typed; it is just for printing purposes.
+  Use `set_option pp_interpret_hiding false` to disable this pretty printing.
 -/
 notation "∥" φ "//" e ", " I "∥" => Pattern.interpret I e φ
-notation "∥" φ "∥" => _ 
-open Lean PrettyPrinter Delaborator SubExpr in 
-@[delab app.ML.Pattern.interpret] 
-def delabInterpret : Delab := do 
-  let e ← getExpr 
+notation "∥" φ "∥" => _
+open Lean PrettyPrinter Delaborator SubExpr in
+@[delab app.ML.Pattern.interpret]
+def delabInterpret : Delab := do
+  let e ← getExpr
   guard $ e.getAppNumArgs == 6 -- careful: `Pattern.interpret` has actually `6` arguments, because `Set M` means `M → Prop`.
   let ppInterpretHiding ← getBoolOption Pattern.pp_interpret_hiding.name
-  guard ppInterpretHiding 
-  let pattern ← withAppFn $ withAppArg delab --the second last argument 
+  guard ppInterpretHiding
+  let pattern ← withAppFn $ withAppArg delab --the second last argument
   `(∥$pattern∥)
 
 variable (φ : Pattern Empty)
 
-def Valuation.satifies (I : Interpretation 𝕊 M) (eval : Valuation M) : Pattern 𝕊 → Prop := 
+def Valuation.satifies (I : Interpretation 𝕊 M) (eval : Valuation M) : Pattern 𝕊 → Prop :=
   fun φ => ∀ m : M, φ.interpret I eval m
 
 notation I "_at_" eval "⊧ᴵ" φ => Valuation.satifies I eval φ
@@ -85,83 +85,83 @@ def Interpretation.satisfies (I : Interpretation 𝕊 M) : Pattern 𝕊 → Prop
 infix:(arrow_precedence + 1) " ⊧ᴵ " => Interpretation.satisfies
 
 @[simp]
-def Interpretation.satisfiesAll (I : Interpretation 𝕊 M) : Premises 𝕊 → Prop := 
+def Interpretation.satisfiesAll (I : Interpretation 𝕊 M) : Premises 𝕊 → Prop :=
   fun Γ => ∀ γ ∈ Γ, I ⊧ᴵ γ
 
 infix:(arrow_precedence + 1) " ⊧ᴵP " => Interpretation.satisfiesAll
 
--- todo: better names 
+-- todo: better names
 
 -- TODO (Andrei B): Global semantic consequence?
 @[simp]
-def entails (Γ : Premises 𝕊) (φ : Pattern 𝕊) : Prop := 
+def entails (Γ : Premises 𝕊) (φ : Pattern 𝕊) : Prop :=
   ∀ {M : Type} [Inhabited M] {I : Interpretation 𝕊 M}, I ⊧ᴵP Γ → I ⊧ᴵ φ
 
-def substEVarValuation { M : Type } (eval : Valuation M) (x : EVar) (a : M) (arg : EVar) := if arg == x then a else eval.evalEvar arg 
-  
-infix:(arrow_precedence + 1) " ⊧ " => entails 
+def substEVarValuation { M : Type } (eval : Valuation M) (x : EVar) (a : M) (arg : EVar) := if arg == x then a else eval.evalEvar arg
 
-attribute [simp] or_def_imp_neg in
-section 
+infix:(arrow_precedence + 1) " ⊧ " => entails
+
+attribute [local simp] or_def_imp_neg in
+section
 
   variable {Γ : Premises 𝕊} {φ ψ : Pattern 𝕊} {I : Interpretation 𝕊 M} {e : Valuation M}
 
-  set_option Pattern.pp_interpret_hiding true  
+  set_option Pattern.pp_interpret_hiding true
 
-  @[simp] 
+  @[simp]
   theorem interpret_bottom : ∀ {m : M}, ⊥.interpret I e m ↔ False := by simp
 
-  
+
   @[simp]
-  theorem interpret_neg : ∀ {m : M}, (∼φ).interpret I e m ↔ ¬φ.interpret I e m := by 
+  theorem interpret_neg : ∀ {m : M}, (∼φ).interpret I e m ↔ ¬φ.interpret I e m := by
     intros m ; apply Iff.intro <;> (intros h ; simpa)
 
   @[simp]
   theorem interpret_impl : ∀ {m : M}, (φ ⇒ ψ).interpret I e m ↔ (φ.interpret I e m → ψ.interpret I e m) := by simp
 
   @[simp]
-  theorem interpret_app : ∀ {m : M}, (φ ⬝ ψ).interpret I e m ↔ ∃ a : M, ∃ b : M, (φ.interpret I e a) ∧ (ψ.interpret I e b) ∧ I.evalApp a b m := by simp 
+  theorem interpret_app : ∀ {m : M}, (φ ⬝ ψ).interpret I e m ↔ ∃ a : M, ∃ b : M, (φ.interpret I e a) ∧ (ψ.interpret I e b) ∧ I.evalApp a b m := by simp
 
   @[simp]
-  theorem interpret_disj : ∀ {m : M}, (φ ⋁ ψ).interpret I e m ↔ φ.interpret I e m ∨ ψ.interpret I e m := by 
+  theorem interpret_disj : ∀ {m : M}, (φ ⋁ ψ).interpret I e m ↔ φ.interpret I e m ∨ ψ.interpret I e m := by
     intros m
-    apply Iff.intro <;> intros h 
-    . simpa 
+    apply Iff.intro <;> intros h
+    . simpa
     . rw [or_def_imp_neg] at h
       exact h
 
   @[simp]
-  theorem interpret_exists {x : EVar} : ∀ {m : M}, (∃∃ x φ).interpret I e m ↔ ∃ a : M, φ.interpret I ⟨(Function.update e.evalEvar x a), e.evalSvar⟩ m := by simp 
-
-  @[simp] 
-  theorem implies_false_is_neg { p : Prop } : (p → False) ↔ ¬p := by 
-    apply Iff.intro <;> intro h <;> intro hp <;> exact h hp 
+  theorem interpret_exists {x : EVar} : ∀ {m : M}, (∃∃ x φ).interpret I e m ↔ ∃ a : M, φ.interpret I ⟨(Function.update e.evalEvar x a), e.evalSvar⟩ m := by simp
 
   @[simp]
-  theorem equivalence { p q : Prop } : (p → q) ∧ (q → p) ↔ (p ↔ q) := by 
-    apply Iff.intro <;> intros h 
+  theorem implies_false_is_neg { p : Prop } : (p → False) ↔ ¬p := by
+    apply Iff.intro <;> intro h <;> intro hp <;> exact h hp
+
+  @[simp]
+  theorem equivalence { p q : Prop } : (p → q) ∧ (q → p) ↔ (p ↔ q) := by
+    apply Iff.intro <;> intros h
     . cases h with | intro hLeft hRight =>
-      apply Iff.intro <;> intros hLocal 
+      apply Iff.intro <;> intros hLocal
       . exact hLeft (hRight (hLeft (hRight (hLeft hLocal))))
       . exact hRight (hLeft (hRight (hLeft (hRight hLocal))))
-    . cases h with | intro hLeft hRight => 
-      exact And.intro hLeft hRight 
-
-  @[simp] 
-  theorem interpret_equiv: ∀ {m : M}, (φ ⇔ ψ).interpret I e m ↔ (φ.interpret I e m ↔ ψ.interpret I e m) := by 
-    intros m
-    apply Iff.intro <;> intros h 
-    . simp_all
-    . simp_all  
+    . cases h with | intro hLeft hRight =>
+      exact And.intro hLeft hRight
 
   @[simp]
-  theorem interpret_conj : ∀ {m : M}, (φ ⋀ ψ).interpret I e m ↔ φ.interpret I e m ∧ ψ.interpret I e m := by 
-    intro m 
-    apply Iff.intro <;> intros h 
+  theorem interpret_equiv: ∀ {m : M}, (φ ⇔ ψ).interpret I e m ↔ (φ.interpret I e m ↔ ψ.interpret I e m) := by
+    intros m
+    apply Iff.intro <;> intros h
+    . simp_all
+    . simp_all
+
+  @[simp]
+  theorem interpret_conj : ∀ {m : M}, (φ ⋀ ψ).interpret I e m ↔ φ.interpret I e m ∧ ψ.interpret I e m := by
+    intro m
+    apply Iff.intro <;> intros h
     . simp at h
-      assumption 
-    . simp at * 
-      assumption        
+      assumption
+    . simp at *
+      assumption
 
   -- Similar to Proposition 3.7 (vii)
   theorem v_sat_conj:
@@ -173,7 +173,7 @@ section
     . intro
       constructor <;> (intro; simp only [*])
     . intro ⟨_, _⟩ _
-      simp only [*]
+      simp [*]
 
   -- Similar to Proposition 3.7 (xi)
   theorem v_sat_equiv:
@@ -181,91 +181,91 @@ section
       ( (Valuation.satifies I e (φ ⇒ ψ)) ∧
         (Valuation.satifies I e (ψ ⇒ φ ))
       )
-  := by 
+  := by
     simp only [Pattern.equivalence]
-    apply v_sat_conj 
+    apply v_sat_conj
 
-  theorem weakening_disj_sound : Γ ⊧ φ ⇒ φ ⋁ ψ := by 
+  theorem weakening_disj_sound : Γ ⊧ φ ⇒ φ ⋁ ψ := by
     intros _ _ _ _ _ _ _
     simp [*]
 
-  theorem weakening_conj_sound : Γ ⊧ φ ⋀ ψ ⇒ φ := by 
-    intros _ _ _ _ _ _ h 
+  theorem weakening_conj_sound : Γ ⊧ φ ⋀ ψ ⇒ φ := by
+    intros _ _ _ _ _ _ h
     rw [interpret_conj] at h
-    cases h <;> assumption 
+    cases h <;> assumption
 
-  theorem contraction_disj_sound : Γ ⊧ φ ⋁ φ ⇒ φ := by 
-    intros _ _ _ _ _ _ h 
-    rw [interpret_disj] at h 
-    cases h <;> assumption 
+  theorem contraction_disj_sound : Γ ⊧ φ ⋁ φ ⇒ φ := by
+    intros _ _ _ _ _ _ h
+    rw [interpret_disj] at h
+    cases h <;> assumption
 
-  theorem contraction_conj_sound : Γ ⊧ φ ⇒ φ ⋀ φ := by 
-    intros _ _ _ _ _ _ h 
+  theorem contraction_conj_sound : Γ ⊧ φ ⇒ φ ⋀ φ := by
+    intros _ _ _ _ _ _ h
     rw [interpret_conj] at *
-    simp at * 
-    assumption 
-  
-  theorem permutation_disj_sound : Γ ⊧ φ ⋁ ψ ⇒ ψ ⋁ φ := by 
-    intros _ _ _ _ _ _ h 
-    rw [interpret_disj]  
+    simp at *
+    assumption
+
+  theorem permutation_disj_sound : Γ ⊧ φ ⋁ ψ ⇒ ψ ⋁ φ := by
+    intros _ _ _ _ _ _ h
+    rw [interpret_disj]
     rwa [interpret_disj, Or.comm] at h
 
-  theorem permutation_conj_sound : Γ ⊧ φ ⋀ ψ ⇒ ψ ⋀ φ := by 
-    intros _ _ _ _ _ _ h 
-    rw [interpret_conj] at h 
+  theorem permutation_conj_sound : Γ ⊧ φ ⋀ ψ ⇒ ψ ⋀ φ := by
+    intros _ _ _ _ _ _ h
+    rw [interpret_conj] at h
     rw [And.comm] at h
     rw [interpret_conj] at *
-    assumption 
+    assumption
 
-  theorem exFalso_sound : Γ ⊧ ⊥ ⇒ φ := by 
-    intros _ _ _ _ _ _ h 
+  theorem exFalso_sound : Γ ⊧ ⊥ ⇒ φ := by
+    intros _ _ _ _ _ _ h
     rw [interpret_bottom] at h
-    exact False.elim h 
+    exact False.elim h
 
-  theorem excluddedMiddle_sound : Γ ⊧ φ ⋁ ∼φ := by 
-    intros _ _ _ _ _ _ h 
-    rw [interpret_neg] at h 
-    assumption 
-    
-  theorem modus_ponens_sound : Γ ⊧ φ → Γ ⊧ φ ⇒ ψ → Γ ⊧ ψ := by 
-    intros h₁ h₂ M _ I hΓ e m 
-    specialize h₁ hΓ e m 
-    specialize h₂ hΓ e m 
+  theorem excluddedMiddle_sound : Γ ⊧ φ ⋁ ∼φ := by
+    intros _ _ _ _ _ _ h
+    rw [interpret_neg] at h
+    assumption
+
+  theorem modus_ponens_sound : Γ ⊧ φ → Γ ⊧ φ ⇒ ψ → Γ ⊧ ψ := by
+    intros h₁ h₂ M _ I hΓ e m
+    specialize h₁ hΓ e m
+    specialize h₂ hΓ e m
     rw [interpret_impl] at h₂
     exact h₂ h₁
 
-  theorem syllogism_sound { χ : Pattern 𝕊 } : Γ ⊧ φ ⇒ ψ → Γ ⊧ ψ ⇒ χ → Γ ⊧ φ ⇒ χ := by 
-    intros h₁ h₂ M _ I hΓ e m 
-    specialize h₁ hΓ e m 
-    specialize h₂ hΓ e m 
-    rw [interpret_impl] at h₁ 
-    rw [interpret_impl] at h₂ 
-    rw [interpret_impl] at * 
+  theorem syllogism_sound { χ : Pattern 𝕊 } : Γ ⊧ φ ⇒ ψ → Γ ⊧ ψ ⇒ χ → Γ ⊧ φ ⇒ χ := by
+    intros h₁ h₂ M _ I hΓ e m
+    specialize h₁ hΓ e m
+    specialize h₂ hΓ e m
+    rw [interpret_impl] at h₁
+    rw [interpret_impl] at h₂
+    rw [interpret_impl] at *
     exact λ x => h₂ $ h₁ x
 
-  theorem importation_sound { χ : Pattern 𝕊 } : Γ ⊧ φ ⇒ ψ ⇒ χ → Γ ⊧ (φ ⋀ ψ) ⇒ χ := by 
-    intros h₀ _ _ _ I eval h 
-    rw [interpret_impl] 
+  theorem importation_sound { χ : Pattern 𝕊 } : Γ ⊧ φ ⇒ ψ ⇒ χ → Γ ⊧ (φ ⋀ ψ) ⇒ χ := by
+    intros h₀ _ _ _ I eval h
+    rw [interpret_impl]
     rw [interpret_conj]
     exact λ x => And.elim (h₀ I eval h) x
 
-  theorem exportation_sound { χ : Pattern 𝕊 } : Γ ⊧ (φ ⋀ ψ) ⇒ χ → Γ ⊧ φ ⇒ ψ ⇒ χ := by 
-    intros h₀ _ _ I hΓ eval h 
-    specialize h₀ hΓ eval h 
+  theorem exportation_sound { χ : Pattern 𝕊 } : Γ ⊧ (φ ⋀ ψ) ⇒ χ → Γ ⊧ φ ⇒ ψ ⇒ χ := by
+    intros h₀ _ _ I hΓ eval h
+    specialize h₀ hΓ eval h
     rw [interpret_impl, interpret_conj] at h₀
     rw [interpret_impl, interpret_impl] at *
     intros hφ hψ
     exact h₀ $ And.intro hφ hψ
 
-  theorem expansion_sound { χ : Pattern 𝕊 } : Γ ⊧ φ ⇒ ψ → Γ ⊧ χ ⋁ φ ⇒ χ ⋁ ψ := by 
-    intros h₀ _ _ I hΓ eval h 
-    specialize h₀ hΓ eval h 
+  theorem expansion_sound { χ : Pattern 𝕊 } : Γ ⊧ φ ⇒ ψ → Γ ⊧ χ ⋁ φ ⇒ χ ⋁ ψ := by
+    intros h₀ _ _ I hΓ eval h
+    specialize h₀ hΓ eval h
     rw [interpret_impl] at h₀
     rw [interpret_impl, interpret_disj, interpret_disj] at *
     intro hφorψ
-    apply Or.elim hφorψ 
-    . exact Or.inl  
-    . intro hφ 
+    apply Or.elim hφorψ
+    . exact Or.inl
+    . intro hφ
       exact Or.inr $ h₀ hφ
 
   open Classical
@@ -282,7 +282,7 @@ section
       )
 
   -- Similar to Proposition 3.8
-  set_option Pattern.pp_interpret_hiding false in 
+  set_option Pattern.pp_interpret_hiding false in
   theorem only_free_var_relevant : ∀ (fe₁ fe₂ : EVar → M) (fs₁ fs₂ : SVar → Set M),
     (∀ x, φ.isFreeEvar x → fe₁ x = fe₂ x) →
     (∀ X, φ.isFreeSvar X → fs₁ X = fs₂ X) →
@@ -295,12 +295,12 @@ section
       intros _ _ _ _ H₁ _ _
       simp only [Pattern.interpret]
       rw [H₁ ev]
-      simp only [Pattern.isFreeEvar]
+      simp [Pattern.isFreeEvar]
     | svar sv =>
       intros _ _ _ _ _ H₂ _
       simp only [Pattern.interpret]
       rw [H₂ sv]
-      simp only [Pattern.isFreeSvar]
+      simp [Pattern.isFreeSvar]
     | bottom =>
       intros
       simp only [*, Pattern.interpret]
@@ -332,14 +332,14 @@ section
       . intro x _
         simp only [Function.update]
         apply @Classical.byCases (x = a)
-          <;> intro <;> simp only [*, Pattern.isFreeEvar, dif_pos]
+          <;> intro <;> simp [*, Pattern.isFreeEvar, dif_pos]
       . intro x _
         rw [H₂]
         simp only [Pattern.isFreeSvar, *]
       . intro x _
         simp only [Function.update]
         apply @Classical.byCases (x = a)
-          <;> intro <;> simp only [*, Pattern.isFreeEvar, dif_pos]
+          <;> intro <;> simp [*, Pattern.isFreeEvar, dif_pos]
     | mu X ψ ih =>
       intros fe₁ fe₂ fs₁ fs₂ H₁ H₂ m
       simp only [Pattern.interpret]
@@ -355,18 +355,20 @@ section
           . intros X' Hf
             simp only [Function.update]
             apply @Classical.byCases (X' = X)
-              <;> intros <;> simp only [*, Pattern.isFreeSvar, dif_pos]
+              <;> intros <;> simp [*, Pattern.isFreeSvar, dif_pos]
         )
 
-  set_option Pattern.pp_interpret_hiding false in 
+  set_option Pattern.pp_interpret_hiding false in
   @[simp]
   -- Similar to Proposition 3.70, for δ := y
   theorem subf_xy_eq_eval_xey {x y : EVar}  : ∀ (m : M) (e : Valuation M),
-    Pattern.substitutableForEvarIn x y φ →  
+    Pattern.substitutableForEvarIn x y φ →
     Pattern.interpret I e (Pattern.substEvar φ x y) m
       =
       φ.interpret I ⟨ Function.update e.evalEvar x (e.evalEvar y), e.evalSvar ⟩ m
-  := by
+  :=
+
+  by
     apply @Classical.byCases (φ.isFreeEvar x)
     . intro Hfv
       induction φ with
@@ -479,7 +481,7 @@ section
       apply case_not_fv φ Hnot_fv
   where
     case_not_fv {x y : EVar} φ (Hnot_fv : ¬Pattern.isFreeEvar φ x = true) m e :
-      Pattern.substitutableForEvarIn x y φ →  
+      Pattern.substitutableForEvarIn x y φ →
       Pattern.interpret I e (Pattern.substEvar φ x y) m
         =
         φ.interpret I ⟨Function.update e.evalEvar x (e.evalEvar y), e.evalSvar⟩ m
@@ -493,11 +495,13 @@ section
         . intros eq
           simp only [eq] at H₁; contradiction
         . intros neq
-          simp only [neq, dif_neg]
+          simp [neq, dif_neg]
       . intros
         simp only [Function.update]
 
-  set_option Pattern.pp_interpret_hiding false in 
+  -- #exit
+
+  set_option Pattern.pp_interpret_hiding false in
   theorem existQuan_sound {x y : EVar} :
     Pattern.substitutableForEvarIn x y φ → Γ ⊧ φ[x ⇐ᵉ Pattern.evar y] ⇒ ∃∃ x φ
   := by
@@ -512,15 +516,15 @@ section
     intros _ _ _ _ _ _ h
     match h with
     | ⟨_, _, _, _, _⟩ =>
-    assumption 
+    assumption
 
   theorem propagationBottomRight_sound {c : Pattern 𝕊} : Γ ⊧ ⊥ ⬝ c ⇒ ⊥ := by
     intros _ _ _ _ _ _ h
     match h with
     | ⟨_, _, _, _, _⟩ =>
-    assumption 
+    assumption
 
-  set_option Pattern.pp_interpret_hiding false in 
+  set_option Pattern.pp_interpret_hiding false in
   theorem framing_right_sound {χ} : Γ ⊧ φ ⇒ ψ → Γ ⊧ χ ⬝ φ ⇒ χ ⬝ ψ := by
     intros H
     intros M _ I hΓ e m hφ
@@ -530,40 +534,40 @@ section
     exists a; exists b
     apply And.intro
     . exact ha
-    . dsimp at H 
+    . dsimp at H
       specialize H hΓ e b
       rw [interpret_impl] at H
       exact ⟨H hb, happ⟩
-  
-  set_option Pattern.pp_interpret_hiding false in 
+
+  set_option Pattern.pp_interpret_hiding false in
   theorem framing_left_sound {χ} : Γ ⊧ φ ⇒ ψ → Γ ⊧ φ ⬝ χ ⇒ ψ ⬝ χ := by
-    intros h 
+    intros h
     intros M _ I hΓ e m hφ
-    dsimp at hφ ⊢ 
+    dsimp at hφ ⊢
     match hφ with
     | ⟨a, b, ha, hb, happ⟩ =>
     exists a; exists b
-    apply And.intro 
-    . specialize h hΓ e a 
-      dsimp at h 
-      exact h ha 
+    apply And.intro
+    . specialize h hΓ e a
+      dsimp at h
+      exact h ha
     . apply And.intro <;> assumption
 
-  theorem implies_false_implies_is_disj { p q : Prop } : ((p → False) → q) ↔ p ∨ q := by 
-    apply Iff.intro <;> intro h 
+  theorem implies_false_implies_is_disj { p q : Prop } : ((p → False) → q) ↔ p ∨ q := by
+    apply Iff.intro <;> intro h
     . rw [implies_false_is_neg] at h
-      simpa 
-    . rw [implies_false_is_neg] at * 
-      simp [*] at * 
-      assumption 
+      simpa
+    . rw [implies_false_is_neg] at *
+      simp [*] at *
+      assumption
 
-  set_option Pattern.pp_interpret_hiding false in 
+  set_option Pattern.pp_interpret_hiding false in
   theorem propagationDisjLeft_sound {c : Pattern 𝕊} :
     Γ ⊧ c ⬝ (φ ⋁ ψ) ⇒ (c ⬝ φ) ⋁ (c ⬝ ψ)
   := by
-      intros _ _ _ _ _ _ h 
-      dsimp at * 
-      simp_rw [implies_false_implies_is_disj] at * 
+      intros _ _ _ _ _ _ h
+      dsimp at *
+      simp_rw [implies_false_implies_is_disj] at *
       match h with
       | ⟨a, b, h₁, h₂, h₃⟩ =>
       apply Or.elim h₂
@@ -573,13 +577,13 @@ section
       . intro
         apply Or.inr
         exists a; exists b
-      
-  set_option Pattern.pp_interpret_hiding false in 
+
+  set_option Pattern.pp_interpret_hiding false in
   theorem propagationDisjRight_sound {c : Pattern 𝕊}
     : Γ ⊧ (φ ⋁ ψ) ⬝ c ⇒ (φ ⬝ c) ⋁ (ψ ⬝ c)
   := by
     intros _ _ _ _ _ _ h
-    dsimp at * 
+    dsimp at *
     simp_rw [implies_false_implies_is_disj] at *
     match h with
     | ⟨a, b, h₁, h₂, h₃⟩ =>
@@ -587,29 +591,29 @@ section
     . intro
       apply Or.inl
       exists a; exists b
-    . intro 
+    . intro
       apply Or.inr
       exists a; exists b
 
   instance : Morphism (Pattern.interpret I e) where
     morphism_false := fun _ => interpret_bottom
-    morphism_impl := fun _ _ _ => interpret_impl 
+    morphism_impl := fun _ _ _ => interpret_impl
 
-  theorem tautology_sound : Tautology φ → Γ ⊧ φ := by 
+  theorem tautology_sound : Tautology φ → Γ ⊧ φ := by
     intro htaut
-    intros _ _ _ _ _ m 
+    intros _ _ _ _ _ m
     exact htaut _ m
-    
-  theorem premise_sound : φ ∈ Γ → Γ ⊧ φ := by 
-    intro h 
-    intros _ _ _ morphism m 
+
+  theorem premise_sound : φ ∈ Γ → Γ ⊧ φ := by
+    intro h
+    intros _ _ _ morphism m
     exact morphism φ h m
-  
+
   theorem existence_sound {x : EVar} : Γ ⊧ ∃∃ x (Pattern.evar x) := by
-    intro _ _ _ _ _ h 
+    intro _ _ _ _ _ h
     simp only [Pattern.interpret, Function.update_same]
     use h
-    triv
+    trivial
 
   set_option Pattern.pp_interpret_hiding false in
   theorem existGen_sound {x : EVar} (Hnfv : ¬ψ.isFreeEvar x) :
@@ -617,7 +621,7 @@ section
   := by
     intros h M _ I hΓ e m
     simp only [Pattern.interpret] at *
-    intro ⟨a, hφ⟩ 
+    intro ⟨a, hφ⟩
     let e' : Valuation M := ⟨Function.update e.evalEvar x a, e.evalSvar⟩
     specialize h hΓ e' m
     have hψ := h hφ
@@ -631,35 +635,35 @@ section
     assumption
     { intros x₀ Hfv
       simp only [Function.update]
-      apply @Classical.byCases (x₀ = x) <;> (intro; simp only [dif_neg, *] at *)
+      apply @Classical.byCases (x₀ = x) <;> (intro; simp [dif_neg, *] at *)
     }
     { intros; rfl }
 
-  set_option Pattern.pp_interpret_hiding false in 
-  theorem union_of_app_left {m m₁ m₂ : M} {x : EVar} : ((φ.interpret I e m₁) ∧ (∃ a, ψ.interpret I { evalEvar := Function.update e.evalEvar x a, evalSvar := e.evalSvar } m₂) ∧ (Interpretation.evalApp I m₁ m₂ m)) ↔ 
-     (∃ a, (φ.interpret I e m₁) ∧ (ψ.interpret I { evalEvar := Function.update e.evalEvar x a, evalSvar := e.evalSvar } m₂) ∧ Interpretation.evalApp I m₁ m₂ m) := by 
-      apply Iff.intro <;> intros h 
-      . simp [*] at *  
-      . simp [*] at * 
-        exact h 
+  set_option Pattern.pp_interpret_hiding false in
+  theorem union_of_app_left {m m₁ m₂ : M} {x : EVar} : ((φ.interpret I e m₁) ∧ (∃ a, ψ.interpret I { evalEvar := Function.update e.evalEvar x a, evalSvar := e.evalSvar } m₂) ∧ (Interpretation.evalApp I m₁ m₂ m)) ↔
+     (∃ a, (φ.interpret I e m₁) ∧ (ψ.interpret I { evalEvar := Function.update e.evalEvar x a, evalSvar := e.evalSvar } m₂) ∧ Interpretation.evalApp I m₁ m₂ m) := by
+      apply Iff.intro <;> intros h
+      . simp [*] at *
+      . simp [*] at *
+        exact h
 
-  set_option Pattern.pp_interpret_hiding false in 
-  theorem union_of_app_right {m m₁ m₂ : M} {x : EVar} : ((∃ a, φ.interpret I { evalEvar := Function.update e.evalEvar x a, evalSvar := e.evalSvar } m₁) ∧ (ψ.interpret I e m₂) ∧ (Interpretation.evalApp I m₁ m₂ m)) ↔ 
-     (∃ a, (φ.interpret I { evalEvar := Function.update e.evalEvar x a, evalSvar := e.evalSvar } m₁) ∧ (ψ.interpret I e m₂) ∧ Interpretation.evalApp I m₁ m₂ m) := by 
-      apply Iff.intro <;> intros h 
-      . simp [*] at *  
-      . simp [*] at * 
-        exact h 
+  set_option Pattern.pp_interpret_hiding false in
+  theorem union_of_app_right {m m₁ m₂ : M} {x : EVar} : ((∃ a, φ.interpret I { evalEvar := Function.update e.evalEvar x a, evalSvar := e.evalSvar } m₁) ∧ (ψ.interpret I e m₂) ∧ (Interpretation.evalApp I m₁ m₂ m)) ↔
+     (∃ a, (φ.interpret I { evalEvar := Function.update e.evalEvar x a, evalSvar := e.evalSvar } m₁) ∧ (ψ.interpret I e m₂) ∧ Interpretation.evalApp I m₁ m₂ m) := by
+      apply Iff.intro <;> intros h
+      . simp [*] at *
+      . simp [*] at *
+        exact h
 
-    
-  set_option Pattern.pp_interpret_hiding false in 
+
+  set_option Pattern.pp_interpret_hiding false in
   theorem propagationExistLeft_sound
     {ψ : Pattern 𝕊} {x : EVar} (Hnfv : ¬ψ.isFreeEvar x) :
       Γ ⊧ ψ ⬝ ∃∃ x φ ⇒ ∃∃ x (ψ ⬝ φ)
   := by
     intros M _ I _ e m
     simp only [Pattern.interpret]
-    intro ⟨a₁, a₂, Hψ, ⟨a₃, Hφ⟩, He⟩ 
+    intro ⟨a₁, a₂, Hψ, ⟨a₃, Hφ⟩, He⟩
     exists a₃; exists a₁; exists a₂
     simp only [*, and_true]
     rw
@@ -676,12 +680,12 @@ section
     }
     { simp only [implies_true] }
 
-  set_option Pattern.pp_interpret_hiding false in 
+  set_option Pattern.pp_interpret_hiding false in
   theorem propagationExistRight_sound
     {ψ : Pattern 𝕊} {x : EVar} (Hnfv : ¬ψ.isFreeEvar x) :
       Γ ⊧ ∃∃ x φ ⬝ ψ ⇒ ∃∃ x (φ ⬝ ψ)
   := by
-    intros M _ I _ e m 
+    intros M _ I _ e m
     simp only [Pattern.interpret]
     intro ⟨a₁, a₂, ⟨a₃, Hφ⟩, ⟨Hψ, He⟩⟩
     exists a₃; exists a₁; exists a₂
@@ -700,42 +704,42 @@ section
     }
     { simp only [implies_true] }
 
-  theorem dni { p : Prop } : p → ¬¬p := 
+  theorem dni { p : Prop } : p → ¬¬p :=
     fun hp : p =>
-    fun hnp : ¬p => 
-    absurd hp hnp 
+    fun hnp : ¬p =>
+    absurd hp hnp
 
-  theorem dne { p : Prop } : ¬¬p → p := 
+  theorem dne { p : Prop } : ¬¬p → p :=
     fun hnnp : ¬¬p =>
-    Or.elim (Classical.em p) 
+    Or.elim (Classical.em p)
     ( fun hp : p => show p from hp )
     ( fun hnp : ¬p =>
-      have hf : False := absurd hnp hnnp 
-      show p from False.elim hf 
+      have hf : False := absurd hnp hnnp
+      show p from False.elim hf
     )
-    
+
   @[simp]
-  theorem dn { p : Prop } : ¬¬p ↔ p := by 
-    apply Iff.intro <;> intros h 
-    . exact dne h 
+  theorem dn { p : Prop } : ¬¬p ↔ p := by
+    apply Iff.intro <;> intros h
+    . exact dne h
     . exact dni h
 
   @[simp]
-  theorem neg_of_impl_left { p q : Prop } : ¬(p → q) → (p ∧ ¬q) := by 
-    intro h 
-    simp [*] at h 
-    exact h  
+  theorem neg_of_impl_left { p q : Prop } : ¬(p → q) → (p ∧ ¬q) := by
+    intro h
+    simp [*] at h
+    exact h
 
   @[simp]
-  theorem neg_of_impl_right { p q : Prop } : (p ∧ ¬q) → ¬(p → q) := by 
+  theorem neg_of_impl_right { p q : Prop } : (p ∧ ¬q) → ¬(p → q) := by
     intro h
-    simp [*] 
- 
+    simp [*]
+
   @[simp]
   theorem neg_of_impl { p q : Prop } : ¬(p → q) ↔ p ∧ ¬q := by
-    apply Iff.intro <;> intros h 
-    . exact neg_of_impl_left h 
-    . exact neg_of_impl_right h 
+    apply Iff.intro <;> intros h
+    . exact neg_of_impl_left h
+    . exact neg_of_impl_right h
 
   set_option Pattern.pp_interpret_hiding false in
   -- Similar to Proposition 3.95
@@ -748,17 +752,17 @@ section
     | empty => simpa only [AppContext.insert]
     | left χ C' ih =>
       simp only [AppContext.insert, Pattern.interpret] at *
-      dsimp at *
+      -- dsimp at *
       intro m ⟨a₁, a₂, h₁, h₂, h₃⟩
       exists a₁; exists a₂
-      simp only [*]
+      simp [*]
     | right χ C' ih =>
       simp only [AppContext.insert, Pattern.interpret] at *
       intro m ⟨a₁, a₂, h₁, h₂, h₃⟩
       exists a₁; exists a₂
-      simp only [*]
+      simp [*]
 
-  set_option Pattern.pp_interpret_hiding false in  
+  set_option Pattern.pp_interpret_hiding false in
   -- Similar to Proposition 3.95
   theorem context_equiv {C : AppContext 𝕊} :
     Valuation.satifies I e (φ ⇔ ψ) → Valuation.satifies I e (C[φ] ⇔ C[ψ])
@@ -780,16 +784,16 @@ section
       constructor
       . intro ⟨_, _, _, contra, _⟩
         simp only [ih, Pattern.interpret] at contra
-      . exfalso
+      . exact False.elim
     | right χ C' ih =>
       intro m
       simp only [AppContext.insert, Pattern.interpret]
       constructor
       . intro ⟨_, _, contra, _, _⟩
         simp only [ih, Pattern.interpret] at contra
-      . exfalso
+      . exact False.elim
 
-  set_option Pattern.pp_interpret_hiding false in  
+  set_option Pattern.pp_interpret_hiding false in
   -- Similar to Lemma 3.99
   lemma context_empty {C : AppContext 𝕊} :
     (∀ m, Pattern.interpret I e    φ   m ↔ False) →
@@ -822,10 +826,10 @@ section
         rw [interpret_conj]
         simp only [Pattern.interpret]
         apply @Classical.byCases (m' = (Valuation.evalEvar e x))
-        . intro Heq; simp only [Heq, he, and_false]
+        . intro Heq; simp [Heq, he, and_false]
         . intro Hneq; constructor
           . intro ⟨_, _⟩; apply Hneq; assumption
-          . exfalso
+          . exact False.elim
       rw [@context_empty _ _ _ _ _ C₂] at h <;> try assumption
       simp only [h]
     . intro he
@@ -839,7 +843,7 @@ section
         . intro Heq; simp only [Heq, he, and_false]
         . intro Hneq; constructor
           . intro ⟨_, _⟩; apply Hneq; assumption
-          . exfalso
+          . exact False.elim
       rw [@context_empty _ _ _ _ _ C₁] at h <;> try assumption
       simp only [h]
 
@@ -860,7 +864,7 @@ section
   def monotone (F : Set M → Set M) :=
     ∀ (B C : Set M), (∀ m, B m → C m) → ∀ m, (F B m) → (F C m)
 
-  set_option Pattern.pp_interpret_hiding false in 
+  set_option Pattern.pp_interpret_hiding false in
   -- Similar to Proposition 3.79
   theorem 𝓕𝓖_monotone :
     ∀ (φ : Pattern 𝕊) (X : SVar),
@@ -884,11 +888,11 @@ section
         apply @Classical.byCases (sv = X)
         . intros Heq
           rw [Heq, Pattern.interpret, Pattern.interpret]
-          simp only [Eq.symm, dif_pos]
+          simp only [Eq.symm, dif_pos, Function.update]
           exact Hmem m
         . intro Hneq
           simp only [Pattern.interpret, Eq.symm]
-          rw [dif_neg, dif_neg] <;> try assumption
+          simp only [Function.update, *] <;> try assumption
           apply id
       . intros Hpos
         apply @Classical.byCases (sv = X)
@@ -1032,7 +1036,7 @@ section
             simp only [Pattern.isFreeSvar] at Hf
             apply @Classical.byCases (X' = X)
             . intros; simp only [*, if_pos] at Hf;
-            . intros; simp only [*, Function.update, dif_neg]
+            . intros; simp [*, Function.update, dif_neg]
         )
       . intros Hneq
         cases ih with
@@ -1047,7 +1051,7 @@ section
           simp only [𝓕, Pattern.interpret]
           intros HB D; specialize HB D
           rw [Function.update_comm] at *
-            <;> (try (intro; apply Hneq; symm; assumption))        
+            <;> (try (intro; apply Hneq; symm; assumption))
           let e_zd : Valuation M := ⟨e.evalEvar, (Function.update e.evalSvar Z D)⟩
           have fe_eq : e.evalEvar = e_zd.evalEvar := rfl
           have
@@ -1078,7 +1082,7 @@ section
           intros HC D;
           specialize HC D
           rw [Function.update_comm] at *
-            <;> (try (intro; apply Hneq; symm; assumption))    
+            <;> (try (intro; apply Hneq; symm; assumption))
           let e_zd : Valuation M := ⟨e.evalEvar, (Function.update e.evalSvar Z D)⟩
           have fe_eq : e.evalEvar = e_zd.evalEvar := rfl
           have
@@ -1093,7 +1097,7 @@ section
                 =
               Function.update e_zd.evalSvar X C
             := by simp only [Function.update]
-          
+
           rw [fe_eq, fs_eq₂, ← 𝓕] at HC
           rw [fe_eq, fs_eq₁, ← 𝓕]
           intros HiB; apply HC; intros m H𝓕C; apply HiB; revert H𝓕C
@@ -1103,17 +1107,18 @@ section
           rw [𝓖, 𝓖, not_imp_not, ← 𝓕, ← 𝓕] at ih𝓖
           assumption
 
-  set_option Pattern.pp_interpret_hiding false in 
+  set_option Pattern.pp_interpret_hiding false in
   -- Similar to Proposition 3.75
   theorem subf_Xδ_eq_eval_Xeδ {X : SVar} {δ : Pattern 𝕊} :
     ∀ (m : M) (e : Valuation M),
-    Pattern.substitutableForSvarIn X δ φ →  
+    Pattern.substitutableForSvarIn X δ φ →
     Pattern.interpret I e (Pattern.substSvar φ X δ) m
       =
       φ.interpret I
         ⟨ e.evalEvar, Function.update e.evalSvar X (Pattern.interpret I e δ) ⟩
         m
-  := by
+  :=
+  by
     apply @Classical.byCases (φ.isFreeSvar X)
     . intros Hfv
       induction φ with
@@ -1201,7 +1206,7 @@ section
           rw [ih] at hₐ <;> try assumption
           simp only [Valuation] at hₐ
           rw [eqδ]
-          let e' : Valuation M := ⟨Function.update e.evalEvar z a, e.evalSvar ⟩ 
+          let e' : Valuation M := ⟨Function.update e.evalEvar z a, e.evalSvar ⟩
           have
             eqδ' : forall x, Pattern.interpret I e δ x = Pattern.interpret I e' δ x
               := by
@@ -1224,7 +1229,7 @@ section
           rw [ih] <;> try assumption
           simp only [Valuation] at hₐ ⊢
           rw [eqδ] at hₐ
-          let e' : Valuation M := ⟨Function.update e.evalEvar z a, e.evalSvar ⟩ 
+          let e' : Valuation M := ⟨Function.update e.evalEvar z a, e.evalSvar ⟩
           have
             eqδ' : forall x, Pattern.interpret I e δ x = Pattern.interpret I e' δ x
               := by
@@ -1316,7 +1321,7 @@ section
   where
     case_not_fv {X : SVar} {δ : Pattern 𝕊}
       φ (Hnot_fv : ¬Pattern.isFreeSvar φ X = true) m e :
-    Pattern.substitutableForSvarIn X δ φ →  
+    Pattern.substitutableForSvarIn X δ φ →
     Pattern.interpret I e (Pattern.substSvar φ X δ) m
       =
       φ.interpret I
@@ -1333,9 +1338,9 @@ section
         . intros eq
           simp only [eq] at *; contradiction
         . intros neq
-          simp only [neq, dif_neg]
+          simp [neq, dif_neg]
 
-  set_option Pattern.pp_interpret_hiding false in 
+  set_option Pattern.pp_interpret_hiding false in
   theorem prefixpoint_sound {X : SVar}
     (φ_pos_X: ¬Pattern.hasFreeNegativeOcc φ X = true)
     (sfi : Pattern.substitutableForSvarIn X (μ X φ) φ = true) :
@@ -1346,10 +1351,10 @@ section
     simp only [Pattern.interpret]
     intro 𝓕_μ𝓕
     rw [subf_Xδ_eq_eval_Xeδ] at 𝓕_μ𝓕 <;> try assumption
-    
+
     have monotone𝓕 : monotone (𝓕 I e φ X) := by
       apply (𝓕𝓖_monotone φ X).1; assumption
-    
+
     -- Case "⊆" of Claim 1 from the Knaster-Tarski Theorem
     intro B
     rw [← 𝓕]
@@ -1375,7 +1380,7 @@ section
     specialize h hΓ e' m
     rw [subf_Xδ_eq_eval_Xeδ] <;> assumption
 
-  set_option Pattern.pp_interpret_hiding false in 
+  set_option Pattern.pp_interpret_hiding false in
   -- Similar to Proposition 3.106
   theorem subf_impl_mu_implₗ {X : SVar}
     (sfi : Pattern.substitutableForSvarIn X ψ φ) : ∀ I (e : Valuation M),
@@ -1393,7 +1398,7 @@ section
     rw [subf_Xδ_eq_eval_Xeδ] at H
     apply H; assumption
 
-  set_option Pattern.pp_interpret_hiding false in 
+  set_option Pattern.pp_interpret_hiding false in
   -- Similar to Proposition 3.108
   theorem subf_impl_mu_impl {X : SVar}
     (sfi : Pattern.substitutableForSvarIn X ψ φ) : ∀ I : Interpretation 𝕊 M,
@@ -1404,7 +1409,7 @@ section
     apply subf_impl_mu_implₗ; assumption
     apply H e
 
-  set_option Pattern.pp_interpret_hiding false in 
+  set_option Pattern.pp_interpret_hiding false in
   -- Similar to Proposition 3.109
   theorem knasterTarski_sound {X : SVar}
     (sfi : Pattern.substitutableForSvarIn X ψ φ) :
@@ -1414,30 +1419,30 @@ section
     intros H m _ I a
     apply subf_impl_mu_impl; assumption
     apply H; assumption
-  
+
   -- TODO (Andrei B): Global?
-  theorem Proof.soundness {φ : Pattern 𝕊} : Γ ⊢ φ → Γ ⊧ φ 
-  | premise _ prf => premise_sound prf 
+  theorem Proof.soundness {φ : Pattern 𝕊} : Γ ⊢ φ → Γ ⊧ φ
+  | premise _ prf => premise_sound prf
   | tautology taut => tautology_sound taut
   | existQuan sfi => existQuan_sound sfi
-  | propagationBottomLeft => propagationBottomLeft_sound 
-  | propagationBottomRight => propagationBottomRight_sound 
-  | propagationDisjLeft => propagationDisjLeft_sound 
-  | propagationDisjRight => propagationDisjRight_sound 
-  | propagationExistLeft nfv => propagationExistLeft_sound nfv 
+  | propagationBottomLeft => propagationBottomLeft_sound
+  | propagationBottomRight => propagationBottomRight_sound
+  | propagationDisjLeft => propagationDisjLeft_sound
+  | propagationDisjRight => propagationDisjRight_sound
+  | propagationExistLeft nfv => propagationExistLeft_sound nfv
   | propagationExistRight nfv => propagationExistRight_sound nfv
   | @prefixpoint _ _ ψ X wf sfi => by
     cases wf with
     | mu _ φ_pos_X =>
     apply prefixpoint_sound φ_pos_X sfi
-  | existence => existence_sound 
-  | singleton => singleton_sound 
+  | existence => existence_sound
+  | singleton => singleton_sound
 
-  | modusPonens prf₁ prf₂ => modus_ponens_sound prf₁.soundness prf₂.soundness 
-  | existGen Hnfv prf => existGen_sound Hnfv prf.soundness 
-  | framingLeft prf => framing_left_sound prf.soundness    
-  | framingRight prf => framing_right_sound prf.soundness 
-  | substitution sfi prf => substitution_sound sfi prf.soundness 
-  | knasterTarski sfi prf => knasterTarski_sound sfi prf.soundness 
+  | modusPonens prf₁ prf₂ => modus_ponens_sound prf₁.soundness prf₂.soundness
+  | existGen Hnfv prf => existGen_sound Hnfv prf.soundness
+  | framingLeft prf => framing_left_sound prf.soundness
+  | framingRight prf => framing_right_sound prf.soundness
+  | substitution sfi prf => substitution_sound sfi prf.soundness
+  | knasterTarski sfi prf => knasterTarski_sound sfi prf.soundness
 
-end 
+end

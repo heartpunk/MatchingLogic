@@ -1,1 +1,32 @@
-2189645391647559891
+{"log":
+ [{"message":
+   ".> LEAN_PATH=././.lake/packages/batteries/.lake/build/lib:././.lake/packages/Qq/.lake/build/lib:././.lake/packages/aesop/.lake/build/lib:././.lake/packages/proofwidgets/.lake/build/lib:././.lake/packages/Cli/.lake/build/lib:././.lake/packages/importGraph/.lake/build/lib:././.lake/packages/mathlib/.lake/build/lib:././.lake/build/lib LD_LIBRARY_PATH=././.lake/packages/batteries/.lake/build/lib:././.lake/packages/Qq/.lake/build/lib:././.lake/packages/aesop/.lake/build/lib:././.lake/packages/proofwidgets/.lake/build/lib:././.lake/packages/Cli/.lake/build/lib:././.lake/packages/importGraph/.lake/build/lib:././.lake/packages/mathlib/.lake/build/lib:././.lake/build/lib:/home/horatiu/.elan/toolchains/leanprover--lean4---v4.11.0-rc2/lib/lean:/home/horatiu/.elan/toolchains/leanprover--lean4---v4.11.0-rc2/lib /home/horatiu/.elan/toolchains/leanprover--lean4---v4.11.0-rc2/bin/lean ././././MatchingLogic/Proof.lean -R ./././. -o ././.lake/build/lib/MatchingLogic/Proof.olean -i ././.lake/build/lib/MatchingLogic/Proof.ilean -c ././.lake/build/ir/MatchingLogic/Proof.c --json",
+   "level": "trace"},
+  {"message":
+   "././././MatchingLogic/Proof.lean:226:8: 'unfold_tautology!' tactic does nothing\nnote: this linter can be disabled with `set_option linter.unusedTactic false`",
+   "level": "warning"},
+  {"message":
+   "././././MatchingLogic/Proof.lean:233:8: 'unfold_tautology!' tactic does nothing\nnote: this linter can be disabled with `set_option linter.unusedTactic false`",
+   "level": "warning"},
+  {"message":
+   "././././MatchingLogic/Proof.lean:241:8: 'unfold_tautology!' tactic does nothing\nnote: this linter can be disabled with `set_option linter.unusedTactic false`",
+   "level": "warning"},
+  {"message":
+   "././././MatchingLogic/Proof.lean:249:8: 'unfold_tautology!' tactic does nothing\nnote: this linter can be disabled with `set_option linter.unusedTactic false`",
+   "level": "warning"},
+  {"message":
+   "././././MatchingLogic/Proof.lean:395:8: 'unfold_tautology!' tactic does nothing\nnote: this linter can be disabled with `set_option linter.unusedTactic false`",
+   "level": "warning"},
+  {"message":
+   "././././MatchingLogic/Proof.lean:411:6: 'unfold_tautology!' tactic does nothing\nnote: this linter can be disabled with `set_option linter.unusedTactic false`",
+   "level": "warning"},
+  {"message":
+   "././././MatchingLogic/Proof.lean:421:6: 'unfold_tautology!' tactic does nothing\nnote: this linter can be disabled with `set_option linter.unusedTactic false`",
+   "level": "warning"},
+  {"message":
+   "././././MatchingLogic/Proof.lean:426:6: 'unfold_tautology!' tactic does nothing\nnote: this linter can be disabled with `set_option linter.unusedTactic false`",
+   "level": "warning"},
+  {"message":
+   "././././MatchingLogic/Proof.lean:595:10: unused variable `h`\nnote: this linter can be disabled with `set_option linter.unusedVariables false`",
+   "level": "warning"}],
+ "depHash": "12029539664341959215"}

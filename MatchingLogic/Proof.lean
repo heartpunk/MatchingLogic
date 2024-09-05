@@ -147,7 +147,7 @@ def weaken {𝕊} {φ : Pattern 𝕊} {Γ Δ : Premises 𝕊} (h : Γ ⊆ Δ) : 
 | knasterTarski sfi prf =>
   have : prf.size < (knasterTarski sfi prf).size := by simp [size, Nat.lt_succ_self]
   knasterTarski sfi $ prf.weaken h
-termination_by _ _ prf => prf.size
+-- termination_by _ _ prf => prf.size
 /-
   TODO: establish a naming convention for ML proofs
 -/

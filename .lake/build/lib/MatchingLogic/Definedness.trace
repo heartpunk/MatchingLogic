@@ -1,1 +1,11 @@
-11896637294402543793
+{"log":
+ [{"message":
+   ".> LEAN_PATH=././.lake/packages/batteries/.lake/build/lib:././.lake/packages/Qq/.lake/build/lib:././.lake/packages/aesop/.lake/build/lib:././.lake/packages/proofwidgets/.lake/build/lib:././.lake/packages/Cli/.lake/build/lib:././.lake/packages/importGraph/.lake/build/lib:././.lake/packages/mathlib/.lake/build/lib:././.lake/build/lib LD_LIBRARY_PATH=././.lake/packages/batteries/.lake/build/lib:././.lake/packages/Qq/.lake/build/lib:././.lake/packages/aesop/.lake/build/lib:././.lake/packages/proofwidgets/.lake/build/lib:././.lake/packages/Cli/.lake/build/lib:././.lake/packages/importGraph/.lake/build/lib:././.lake/packages/mathlib/.lake/build/lib:././.lake/build/lib:/home/horatiu/.elan/toolchains/leanprover--lean4---v4.11.0-rc2/lib/lean:/home/horatiu/.elan/toolchains/leanprover--lean4---v4.11.0-rc2/lib /home/horatiu/.elan/toolchains/leanprover--lean4---v4.11.0-rc2/bin/lean ././././MatchingLogic/Definedness.lean -R ./././. -o ././.lake/build/lib/MatchingLogic/Definedness.olean -i ././.lake/build/lib/MatchingLogic/Definedness.ilean -c ././.lake/build/ir/MatchingLogic/Definedness.c --json",
+   "level": "trace"},
+  {"message":
+   "././././MatchingLogic/Definedness.lean:92:8: unused variable `signature`\nnote: this linter can be disabled with `set_option linter.unusedVariables false`",
+   "level": "warning"},
+  {"message":
+   "././././MatchingLogic/Definedness.lean:160:2: included section variable '[HasDefined\n  𝕊]' is not used in 'ML.AppContext.not_in_free_evars_insert', consider excluding it",
+   "level": "warning"}],
+ "depHash": "18219451397507434654"}

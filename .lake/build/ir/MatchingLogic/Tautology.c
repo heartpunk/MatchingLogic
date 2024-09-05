@@ -16,6 +16,7 @@ extern "C" {
 static lean_object* l_ML___aux__MatchingLogic__Tautology______macroRules__ML__tacticUnfold__tautology__1___closed__55;
 lean_object* lean_mk_empty_array_with_capacity(lean_object*);
 static lean_object* l_ML___aux__MatchingLogic__Tautology______macroRules__ML__tacticUnfold__tautology__1___closed__22;
+LEAN_EXPORT lean_object* l_ML___aux__MatchingLogic__Tautology______macroRules__ML__tacticUnfold__tautology_x21__1___boxed(lean_object*, lean_object*, lean_object*);
 static lean_object* l_ML___aux__MatchingLogic__Tautology______macroRules__ML__tacticUnfold__tautology_x21__1___closed__7;
 static lean_object* l_ML___aux__MatchingLogic__Tautology______macroRules__ML__tacticUnfold__tautology__1___closed__53;
 static lean_object* l_ML___aux__MatchingLogic__Tautology______macroRules__ML__tacticUnfold__tautology__1___closed__23;
@@ -117,7 +118,7 @@ static lean_object* _init_l_ML_tacticUnfold__tautology___closed__1() {
 _start:
 {
 lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes("ML", 2);
+x_1 = lean_mk_string_unchecked("ML", 2, 2);
 return x_1;
 }
 }
@@ -125,7 +126,7 @@ static lean_object* _init_l_ML_tacticUnfold__tautology___closed__2() {
 _start:
 {
 lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes("tacticUnfold_tautology", 22);
+x_1 = lean_mk_string_unchecked("tacticUnfold_tautology", 22, 22);
 return x_1;
 }
 }
@@ -143,7 +144,7 @@ static lean_object* _init_l_ML_tacticUnfold__tautology___closed__4() {
 _start:
 {
 lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes("unfold_tautology", 16);
+x_1 = lean_mk_string_unchecked("unfold_tautology", 16, 16);
 return x_1;
 }
 }
@@ -185,7 +186,7 @@ static lean_object* _init_l_ML___aux__MatchingLogic__Tautology______macroRules__
 _start:
 {
 lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes("Mathlib", 7);
+x_1 = lean_mk_string_unchecked("Mathlib", 7, 7);
 return x_1;
 }
 }
@@ -193,7 +194,7 @@ static lean_object* _init_l_ML___aux__MatchingLogic__Tautology______macroRules__
 _start:
 {
 lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes("Tactic", 6);
+x_1 = lean_mk_string_unchecked("Tactic", 6, 6);
 return x_1;
 }
 }
@@ -201,7 +202,7 @@ static lean_object* _init_l_ML___aux__MatchingLogic__Tautology______macroRules__
 _start:
 {
 lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes("tacticSimp_rw___", 16);
+x_1 = lean_mk_string_unchecked("tacticSimp_rw___", 16, 16);
 return x_1;
 }
 }
@@ -220,7 +221,7 @@ static lean_object* _init_l_ML___aux__MatchingLogic__Tautology______macroRules__
 _start:
 {
 lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes("simp_rw", 7);
+x_1 = lean_mk_string_unchecked("simp_rw", 7, 7);
 return x_1;
 }
 }
@@ -228,7 +229,7 @@ static lean_object* _init_l_ML___aux__MatchingLogic__Tautology______macroRules__
 _start:
 {
 lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes("null", 4);
+x_1 = lean_mk_string_unchecked("null", 4, 4);
 return x_1;
 }
 }
@@ -255,7 +256,7 @@ static lean_object* _init_l_ML___aux__MatchingLogic__Tautology______macroRules__
 _start:
 {
 lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes("Lean", 4);
+x_1 = lean_mk_string_unchecked("Lean", 4, 4);
 return x_1;
 }
 }
@@ -263,7 +264,7 @@ static lean_object* _init_l_ML___aux__MatchingLogic__Tautology______macroRules__
 _start:
 {
 lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes("Parser", 6);
+x_1 = lean_mk_string_unchecked("Parser", 6, 6);
 return x_1;
 }
 }
@@ -271,7 +272,7 @@ static lean_object* _init_l_ML___aux__MatchingLogic__Tautology______macroRules__
 _start:
 {
 lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes("rwRuleSeq", 9);
+x_1 = lean_mk_string_unchecked("rwRuleSeq", 9, 9);
 return x_1;
 }
 }
@@ -291,7 +292,7 @@ static lean_object* _init_l_ML___aux__MatchingLogic__Tautology______macroRules__
 _start:
 {
 lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes("[", 1);
+x_1 = lean_mk_string_unchecked("[", 1, 1);
 return x_1;
 }
 }
@@ -299,7 +300,7 @@ static lean_object* _init_l_ML___aux__MatchingLogic__Tautology______macroRules__
 _start:
 {
 lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes("rwRule", 6);
+x_1 = lean_mk_string_unchecked("rwRule", 6, 6);
 return x_1;
 }
 }
@@ -319,7 +320,7 @@ static lean_object* _init_l_ML___aux__MatchingLogic__Tautology______macroRules__
 _start:
 {
 lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes("ML.Morphism.morphism_conj", 25);
+x_1 = lean_mk_string_unchecked("ML.Morphism.morphism_conj", 25, 25);
 return x_1;
 }
 }
@@ -336,7 +337,7 @@ static lean_object* _init_l_ML___aux__MatchingLogic__Tautology______macroRules__
 _start:
 {
 lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes("Morphism", 8);
+x_1 = lean_mk_string_unchecked("Morphism", 8, 8);
 return x_1;
 }
 }
@@ -344,7 +345,7 @@ static lean_object* _init_l_ML___aux__MatchingLogic__Tautology______macroRules__
 _start:
 {
 lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes("morphism_conj", 13);
+x_1 = lean_mk_string_unchecked("morphism_conj", 13, 13);
 return x_1;
 }
 }
@@ -387,7 +388,7 @@ static lean_object* _init_l_ML___aux__MatchingLogic__Tautology______macroRules__
 _start:
 {
 lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes(",", 1);
+x_1 = lean_mk_string_unchecked(",", 1, 1);
 return x_1;
 }
 }
@@ -395,7 +396,7 @@ static lean_object* _init_l_ML___aux__MatchingLogic__Tautology______macroRules__
 _start:
 {
 lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes("ML.Morphism.morphism_disj", 25);
+x_1 = lean_mk_string_unchecked("ML.Morphism.morphism_disj", 25, 25);
 return x_1;
 }
 }
@@ -412,7 +413,7 @@ static lean_object* _init_l_ML___aux__MatchingLogic__Tautology______macroRules__
 _start:
 {
 lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes("morphism_disj", 13);
+x_1 = lean_mk_string_unchecked("morphism_disj", 13, 13);
 return x_1;
 }
 }
@@ -455,7 +456,7 @@ static lean_object* _init_l_ML___aux__MatchingLogic__Tautology______macroRules__
 _start:
 {
 lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes("ML.Morphism.morphism_impl", 25);
+x_1 = lean_mk_string_unchecked("ML.Morphism.morphism_impl", 25, 25);
 return x_1;
 }
 }
@@ -472,7 +473,7 @@ static lean_object* _init_l_ML___aux__MatchingLogic__Tautology______macroRules__
 _start:
 {
 lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes("morphism_impl", 13);
+x_1 = lean_mk_string_unchecked("morphism_impl", 13, 13);
 return x_1;
 }
 }
@@ -515,7 +516,7 @@ static lean_object* _init_l_ML___aux__MatchingLogic__Tautology______macroRules__
 _start:
 {
 lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes("ML.Morphism.morphism_neg", 24);
+x_1 = lean_mk_string_unchecked("ML.Morphism.morphism_neg", 24, 24);
 return x_1;
 }
 }
@@ -532,7 +533,7 @@ static lean_object* _init_l_ML___aux__MatchingLogic__Tautology______macroRules__
 _start:
 {
 lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes("morphism_neg", 12);
+x_1 = lean_mk_string_unchecked("morphism_neg", 12, 12);
 return x_1;
 }
 }
@@ -575,7 +576,7 @@ static lean_object* _init_l_ML___aux__MatchingLogic__Tautology______macroRules__
 _start:
 {
 lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes("ML.Morphism.morphism_equiv", 26);
+x_1 = lean_mk_string_unchecked("ML.Morphism.morphism_equiv", 26, 26);
 return x_1;
 }
 }
@@ -592,7 +593,7 @@ static lean_object* _init_l_ML___aux__MatchingLogic__Tautology______macroRules__
 _start:
 {
 lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes("morphism_equiv", 14);
+x_1 = lean_mk_string_unchecked("morphism_equiv", 14, 14);
 return x_1;
 }
 }
@@ -635,7 +636,7 @@ static lean_object* _init_l_ML___aux__MatchingLogic__Tautology______macroRules__
 _start:
 {
 lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes("Morphism.morphism_true", 22);
+x_1 = lean_mk_string_unchecked("Morphism.morphism_true", 22, 22);
 return x_1;
 }
 }
@@ -652,7 +653,7 @@ static lean_object* _init_l_ML___aux__MatchingLogic__Tautology______macroRules__
 _start:
 {
 lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes("morphism_true", 13);
+x_1 = lean_mk_string_unchecked("morphism_true", 13, 13);
 return x_1;
 }
 }
@@ -714,7 +715,7 @@ static lean_object* _init_l_ML___aux__MatchingLogic__Tautology______macroRules__
 _start:
 {
 lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes("]", 1);
+x_1 = lean_mk_string_unchecked("]", 1, 1);
 return x_1;
 }
 }
@@ -741,6 +742,7 @@ x_8 = lean_ctor_get(x_2, 5);
 lean_inc(x_8);
 x_9 = 0;
 x_10 = l_Lean_SourceInfo_fromRef(x_8, x_9);
+lean_dec(x_8);
 x_11 = lean_ctor_get(x_2, 2);
 lean_inc(x_11);
 x_12 = lean_ctor_get(x_2, 1);
@@ -900,7 +902,7 @@ static lean_object* _init_l_ML_tacticUnfold__tautology_x21___closed__1() {
 _start:
 {
 lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes("tacticUnfold_tautology!", 23);
+x_1 = lean_mk_string_unchecked("tacticUnfold_tautology!", 23, 23);
 return x_1;
 }
 }
@@ -918,7 +920,7 @@ static lean_object* _init_l_ML_tacticUnfold__tautology_x21___closed__3() {
 _start:
 {
 lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes("unfold_tautology!", 17);
+x_1 = lean_mk_string_unchecked("unfold_tautology!", 17, 17);
 return x_1;
 }
 }
@@ -960,7 +962,7 @@ static lean_object* _init_l_ML___aux__MatchingLogic__Tautology______macroRules__
 _start:
 {
 lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes("tacticTry_", 10);
+x_1 = lean_mk_string_unchecked("tacticTry_", 10, 10);
 return x_1;
 }
 }
@@ -980,7 +982,7 @@ static lean_object* _init_l_ML___aux__MatchingLogic__Tautology______macroRules__
 _start:
 {
 lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes("try", 3);
+x_1 = lean_mk_string_unchecked("try", 3, 3);
 return x_1;
 }
 }
@@ -988,7 +990,7 @@ static lean_object* _init_l_ML___aux__MatchingLogic__Tautology______macroRules__
 _start:
 {
 lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes("tacticSeq", 9);
+x_1 = lean_mk_string_unchecked("tacticSeq", 9, 9);
 return x_1;
 }
 }
@@ -1008,7 +1010,7 @@ static lean_object* _init_l_ML___aux__MatchingLogic__Tautology______macroRules__
 _start:
 {
 lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes("tacticSeq1Indented", 18);
+x_1 = lean_mk_string_unchecked("tacticSeq1Indented", 18, 18);
 return x_1;
 }
 }
@@ -1028,7 +1030,7 @@ static lean_object* _init_l_ML___aux__MatchingLogic__Tautology______macroRules__
 _start:
 {
 lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes("intros", 6);
+x_1 = lean_mk_string_unchecked("intros", 6, 6);
 return x_1;
 }
 }
@@ -1048,7 +1050,7 @@ static lean_object* _init_l_ML___aux__MatchingLogic__Tautology______macroRules__
 _start:
 {
 lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes("Term", 4);
+x_1 = lean_mk_string_unchecked("Term", 4, 4);
 return x_1;
 }
 }
@@ -1056,7 +1058,7 @@ static lean_object* _init_l_ML___aux__MatchingLogic__Tautology______macroRules__
 _start:
 {
 lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes("hole", 4);
+x_1 = lean_mk_string_unchecked("hole", 4, 4);
 return x_1;
 }
 }
@@ -1076,7 +1078,7 @@ static lean_object* _init_l_ML___aux__MatchingLogic__Tautology______macroRules__
 _start:
 {
 lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes("_", 1);
+x_1 = lean_mk_string_unchecked("_", 1, 1);
 return x_1;
 }
 }
@@ -1084,7 +1086,7 @@ static lean_object* _init_l_ML___aux__MatchingLogic__Tautology______macroRules__
 _start:
 {
 lean_object* x_1; 
-x_1 = lean_mk_string_from_bytes(";", 1);
+x_1 = lean_mk_string_unchecked(";", 1, 1);
 return x_1;
 }
 }
@@ -1097,7 +1099,6 @@ x_5 = l_Lean_Syntax_isOfKind(x_1, x_4);
 if (x_5 == 0)
 {
 lean_object* x_6; lean_object* x_7; 
-lean_dec(x_2);
 x_6 = lean_box(1);
 x_7 = lean_alloc_ctor(1, 2, 0);
 lean_ctor_set(x_7, 0, x_6);
@@ -1108,8 +1109,6 @@ else
 {
 lean_object* x_8; uint8_t x_9; lean_object* x_10; lean_object* x_11; lean_object* x_12; lean_object* x_13; lean_object* x_14; lean_object* x_15; lean_object* x_16; lean_object* x_17; lean_object* x_18; lean_object* x_19; lean_object* x_20; lean_object* x_21; lean_object* x_22; lean_object* x_23; lean_object* x_24; lean_object* x_25; lean_object* x_26; lean_object* x_27; lean_object* x_28; lean_object* x_29; lean_object* x_30; lean_object* x_31; lean_object* x_32; lean_object* x_33; lean_object* x_34; lean_object* x_35; lean_object* x_36; 
 x_8 = lean_ctor_get(x_2, 5);
-lean_inc(x_8);
-lean_dec(x_2);
 x_9 = 0;
 x_10 = l_Lean_SourceInfo_fromRef(x_8, x_9);
 x_11 = l_ML___aux__MatchingLogic__Tautology______macroRules__ML__tacticUnfold__tautology_x21__1___closed__3;
@@ -1165,6 +1164,15 @@ lean_ctor_set(x_36, 0, x_35);
 lean_ctor_set(x_36, 1, x_3);
 return x_36;
 }
+}
+}
+LEAN_EXPORT lean_object* l_ML___aux__MatchingLogic__Tautology______macroRules__ML__tacticUnfold__tautology_x21__1___boxed(lean_object* x_1, lean_object* x_2, lean_object* x_3) {
+_start:
+{
+lean_object* x_4; 
+x_4 = l_ML___aux__MatchingLogic__Tautology______macroRules__ML__tacticUnfold__tautology_x21__1(x_1, x_2, x_3);
+lean_dec(x_2);
+return x_4;
 }
 }
 lean_object* initialize_Init(uint8_t builtin, lean_object*);
