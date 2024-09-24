@@ -129,8 +129,8 @@ section Variables
     induction φ with
     | evar y =>
       by_cases h : x = y
-      . simp only [*, evars, List.mem_singleton, isEvar, ite_true]
-      . simp only [*, evars, List.mem_singleton, isEvar, ite_false]
+      . simp_all
+      . simp_all
     | _ => simp [*]
 
   /-- Returns all element variables occurring free in a pattern, as a list. -/
@@ -158,8 +158,8 @@ section Variables
     induction φ with
     | evar y =>
       by_cases h : x = y
-      . simp only [*, freeEvars, List.mem_singleton, isFreeEvar, ite_true]
-      . simp only [*, freeEvars, List.mem_singleton, isFreeEvar, ite_false]
+      . simp_all
+      . simp_all
     | existential y φ' ih =>
       apply Iff.intro <;> intros h
       . by_cases h' : x = y <;> simp_all
@@ -197,7 +197,7 @@ section Variables
     simp only [isFreeEvar, Bool.decide_or, Bool.decide_coe, Bool.or_eq_true]
 
   theorem exists_binds (φ : Pattern 𝕊) (x : EVar) : ¬(∃∃ x φ).isFreeEvar x := by
-    simp only [isFreeEvar, ite_true, not_false_eq_true]
+    simp_all
 
   @[simp]
   def hasBinderOnEvar (φ : Pattern 𝕊) (x : EVar) : Bool :=

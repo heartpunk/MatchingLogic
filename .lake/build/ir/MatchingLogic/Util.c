@@ -75,9 +75,11 @@ static lean_object* l_tacticLs___closed__2;
 LEAN_EXPORT lean_object* l___aux__MatchingLogic__Util______macroRules__tacticLs__1(lean_object*, lean_object*, lean_object*);
 static lean_object* l___aux__MatchingLogic__Util______macroRules__commandAssert____1___closed__30;
 uint8_t lean_nat_dec_eq(lean_object*, lean_object*);
+LEAN_EXPORT lean_object* l___private_MatchingLogic_Util_0__Prod_fold_match__1_splitter(lean_object*, lean_object*);
 static lean_object* l___aux__MatchingLogic__Util______macroRules__commandAssert____1___closed__14;
 LEAN_EXPORT lean_object* l_commandAssert__;
 LEAN_EXPORT lean_object* l___aux__MatchingLogic__Util______macroRules__precArrow__precedence__1___boxed(lean_object*, lean_object*, lean_object*);
+LEAN_EXPORT lean_object* l___private_MatchingLogic_Util_0__Prod_fold_match__1_splitter___rarg(lean_object*, lean_object*, lean_object*);
 LEAN_EXPORT lean_object* l_tacticLs;
 lean_object* l_Lean_Syntax_node1(lean_object*, lean_object*, lean_object*);
 static lean_object* l___aux__MatchingLogic__Util______macroRules__commandAssert____1___closed__4;
@@ -769,6 +771,32 @@ _start:
 lean_object* x_2; 
 x_2 = lean_alloc_closure((void*)(l_Prod_fold___rarg), 3, 0);
 return x_2;
+}
+}
+LEAN_EXPORT lean_object* l___private_MatchingLogic_Util_0__Prod_fold_match__1_splitter___rarg(lean_object* x_1, lean_object* x_2, lean_object* x_3) {
+_start:
+{
+lean_object* x_4; lean_object* x_5; lean_object* x_6; lean_object* x_7; lean_object* x_8; 
+x_4 = lean_ctor_get(x_1, 0);
+lean_inc(x_4);
+x_5 = lean_ctor_get(x_1, 1);
+lean_inc(x_5);
+lean_dec(x_1);
+x_6 = lean_ctor_get(x_2, 0);
+lean_inc(x_6);
+x_7 = lean_ctor_get(x_2, 1);
+lean_inc(x_7);
+lean_dec(x_2);
+x_8 = lean_apply_4(x_3, x_4, x_5, x_6, x_7);
+return x_8;
+}
+}
+LEAN_EXPORT lean_object* l___private_MatchingLogic_Util_0__Prod_fold_match__1_splitter(lean_object* x_1, lean_object* x_2) {
+_start:
+{
+lean_object* x_3; 
+x_3 = lean_alloc_closure((void*)(l___private_MatchingLogic_Util_0__Prod_fold_match__1_splitter___rarg), 3, 0);
+return x_3;
 }
 }
 static lean_object* _init_l_precArrow__precedence___closed__1() {

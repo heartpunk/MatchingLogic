@@ -100,7 +100,7 @@ section PrettyPrinting
 end PrettyPrinting
 
 
-section
+section Equality
   open Proof
   variable {𝕊 : Type} [HasDefined 𝕊] {Γ : Premises 𝕊} {φ ψ χ : Pattern 𝕊} {C : AppContext 𝕊}
 
@@ -127,6 +127,12 @@ section
     let l₃ : Γ ⊢ ∀∀ x ⌈.evar x⌉ ⇒ ⌈.evar x⌉ := by rw [Pattern.subst_var_var_eq_self_evar] at l₂ ; exact l₂
     modusPonens l₁ l₃
 
+end Equality
+
+section Membership
+  open Proof
+  variable {𝕊 : Type} [HasDefined 𝕊] {Γ : Premises 𝕊}  [HasDefinedness Γ] {φ ψ χ : Pattern 𝕊} {C : AppContext 𝕊}
+
   def memberIntro {x : EVar} :
     Γ ⊢ φ →
     Γ ⊢ ∀∀ x (x ∈∈ φ)
@@ -142,6 +148,57 @@ section
     let l₈ : Γ ⊢ ∀∀ x (x ∈∈ φ) := (univGeneralization) l₈
     l₈
 
+  def memberElim {x : EVar} {φ : Pattern 𝕊} : Γ ⊢ ∀∀ x (x ∈∈ φ) → Γ ⊢ φ :=
+    fun l₁ =>
+    let l₂ : Γ ⊢ (∀∀ x (x ∈∈ φ)) ⇒ (x ∈∈ φ) := univImplSelf
+    let l₃ : Γ ⊢ x ∈∈ φ := modusPonens l₁ l₂
+    let l₄ : Γ ⊢ ⌈x ⋀ φ⌉ := l₃
+    let l₅ : Γ ⊢ ∼(⌈x ⋀ φ⌉ ⋀ (x ⋀ ∼φ)) := singleton (C₁ := .CtxDefined) (C₂ := .empty)
+    let l₆ : Γ ⊢ ⌈x ⋀ φ⌉ ⇒ (x ⇒ φ) := sorry --prop
+    let l₇ : Γ ⊢ x ⇒ φ := modusPonens l₄ l₆
+    let l₈ : Γ ⊢ ∀∀ x (x ⇒ φ) := univGeneralization l₇
+    let l₉ : Γ ⊢ ∃∃ x x ⇒ φ := sorry --fol
+    modusPonens existence l₉
+
+  def memberVarLeft {x y : EVar} : Γ ⊢ (x ≡ y) ⇒ (x ∈∈ y) :=
+    let l₁ : Γ ⊢ ⌈x⌉ := definedness'
+    let l₂ : Γ ⊢ ⌈x⌉ ⋁ ⌈y⌉ := toRule disjIntroLeft l₁
+    let l₃ : Γ ⊢ ⌈x ⋁ y⌉ := toRule (propagationDisjR (C := .CtxDefined)) l₂
+    let l₄ : Γ ⊢ ⌈∼(x ⇔ y) ⋁ (x ⋀ y)⌉ := sorry -- zice ca by fol
+    let l₅ : Γ ⊢ ⌈∼(x ⇔ y)⌉ ⋁ ⌈(x ⋀ y)⌉ := toRule (propagationDisj (C := .CtxDefined)) l₄
+    let l₆ : Γ ⊢ ∼⌈∼(x ⇔ y)⌉ ⇒ ⌈x ⋀ y⌉ := sorry
+    l₆ -- works definitionally; I leave the proof for reference
+    -- by
+    --   have : ⌈x ⋀ y⌉ = (x ∈∈ y : Pattern 𝕊) := rfl
+    --   rw [this] at l₆
+    --   have : ∼⌈∼(x ⇔ y)⌉ = (x ≡ y : Pattern 𝕊) := rfl
+    --   rw [this] at l₆
+
+  def memberVarRight {x y : EVar} : Γ ⊢ (x ∈∈ y) ⇒ (x ≡ y) :=
+    let l₁ : Γ ⊢ ∼(⌈x ⋀ y⌉ ⋀ ⌈x ⋀ ∼y⌉) := singleton (C₁ := .CtxDefined) (C₂ := .CtxDefined)
+    let l₂ : Γ ⊢ ∼(⌈y ⋀ x⌉ ⋀ ⌈y ⋀ ∼x⌉) := singleton (C₁ := .CtxDefined) (C₂ := .CtxDefined)
+    sorry
+    -- let l₃ : Γ ⊢ ⌈x ⋀ y⌉ ⇒ ∼⌈x ⋀ ∼y⌉ := toRule negConjAsImpl l₂
+
+
+  def memberVar {x y : EVar} : Γ ⊢ (x ∈∈ y) ≡ (x ≡ y) := sorry
+
+  def memberNegLeft {x y : EVar} : Γ ⊢ (x ∈∈ ∼φ) ⇒ ∼(x ∈∈ φ) := sorry
+
+  def memberNegRight {x y : EVar} : Γ ⊢ ∼(x ∈∈ φ) ⇒ (x ∈∈ ∼φ) := sorry
+
+  def memberDistribConj {x : EVar} {φ ψ : EVar} : Γ ⊢ (x ∈∈ φ ⋀ ψ) ⇔ (x ∈∈ φ) ⋀ (x ∈∈ ψ) := sorry
+
+  def memberExist {x y : EVar} {φ : Pattern 𝕊} (h : x ≠ y) : Γ ⊢ (x ∈∈ ∃∃ y φ) ≡ (∃∃ y (x ∈∈ φ)) := sorry
+
+end Membership
+
+
+
+
+section ContextReasoning
+  open Proof
+  variable {𝕊 : Type} [HasDefined 𝕊] {Γ : Premises 𝕊} [HasDefinedness Γ] {φ ψ χ : Pattern 𝕊} {C : AppContext 𝕊}
 
   def auxTauto {δ θ} : Γ ⊢ δ ⋁ θ ⇒ δ ⋀ ∼θ ⋁ θ := tautology <| by
         intros M _ f _ m
@@ -155,7 +212,6 @@ section
           cases h
           . trivial
           . contradiction
-
 
   theorem AppContext.not_in_free_evars_insert {x : EVar} : x ∉ φ.evars ++ C.evars → ¬φ.isFreeEvar x ∧ ¬C.isFreeEvar x := by
     intros h
@@ -184,7 +240,7 @@ section
   def ctxImplDefinedAux1 (x : EVar) : Γ ⊢ C[x ⋀ φ] ⇒ ⌈φ⌉ :=
     let l₁ : Γ ⊢ ⌈x⌉ := definedness'
     let l₂ : Γ ⊢ ⌈x⌉ ⋁ ⌈φ⌉ := modusPonens l₁ (disjIntroLeft)
-    let l₃ : Γ ⊢ ⌈x ⋁ φ⌉ := toRule (propagtionDisjR (C := .CtxDefined)) l₂
+    let l₃ : Γ ⊢ ⌈x ⋁ φ⌉ := toRule (propagationDisjR (C := .CtxDefined)) l₂
     let l₄ : Γ ⊢ ⌈(x ⋀ ∼φ) ⋁ φ⌉ :=
       let l₁' : Γ ⊢ x ⋁ φ ⇒ (x ⋀ ∼φ) ⋁ φ := auxTauto
       let l₂' : Γ ⊢ ⌈x ⋁ φ⌉ ⇒ ⌈(x ⋀ ∼φ) ⋁ φ⌉ := (framingRight) l₁'
@@ -228,4 +284,4 @@ section
     let l₃ : Γ ⊢ ⌊φ⌋ ⇒ ∼∼φ := l₂
     (syllogism) l₃ (doubleNegElim)
 
-end
+end ContextReasoning

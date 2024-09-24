@@ -451,6 +451,10 @@ section TheoremsAndRules
       let l₁ : Γ ⊢ ∀∀ x φ ⇒ ∼∼φ[x ⇐ᵉ y] := (negImplIntro) <| @existQuan _ _ (∼φ) _ _ (by simp [*] at *)
       (syllogism) l₁ (doubleNegElim)
 
+    def univImplSelf : Γ ⊢ ∀∀ x φ ⇒ φ :=
+      let l₁ : Γ ⊢ ∀∀ x φ ⇒ φ[x ⇐ᵉ x] := univQuan (Pattern.substitutable_evar_same _ _)
+      by rw [Pattern.subst_var_var_eq_self_evar] at l₁ ; exact l₁
+
     def univGen (not_fv : ¬φ.isFreeEvar x) : Γ ⊢ φ ⇒ ψ → Γ ⊢ φ ⇒ ∀∀ x ψ :=
       fun l₁ : Γ ⊢ φ ⇒ ψ =>
       let l₂ : Γ ⊢ ∼ψ ⇒ ∼φ := (negImplIntro) l₁
@@ -512,11 +516,11 @@ section TheoremsAndRules
       let l₃ : Γ ⊢ (C'[φ] ⋁ C'[ψ]) ⬝ χ ⇒ (C'[φ] ⬝ χ) ⋁ (C'[ψ] ⬝ χ) := (propagationDisjRight)
       (syllogism) l₂ l₃
 
-    def propagtionDisjR {C : AppContext 𝕊} : Γ ⊢ C[φ] ⋁ C[ψ] ⇒ C[φ ⋁ ψ] :=
+    def propagationDisjR {C : AppContext 𝕊} : Γ ⊢ C[φ] ⋁ C[ψ] ⇒ C[φ ⋁ ψ] :=
     match C with
     | .empty => implSelf
     | .left χ C' =>
-      let l₁ : Γ ⊢ C'[φ] ⋁ C'[ψ] ⇒ C'[φ ⋁ ψ] := @propagtionDisjR C'
+      let l₁ : Γ ⊢ C'[φ] ⋁ C'[ψ] ⇒ C'[φ ⋁ ψ] := @propagationDisjR C'
       let l₂ : Γ ⊢ C'[φ] ⇒ C'[φ ⋁ ψ] := (syllogism) (disjIntroLeft) l₁
       let l₃ : Γ ⊢ χ ⬝ C'[φ] ⇒ χ ⬝ C'[φ ⋁ ψ] := (framingRight) l₂
       let l₄ : Γ ⊢ (C'.left χ)[φ] ⇒ (C'.left χ)[φ ⋁ ψ] := l₃
@@ -525,7 +529,7 @@ section TheoremsAndRules
       let l₄' : Γ ⊢ (C'.left χ)[ψ] ⇒ (C'.left χ)[φ ⋁ ψ] := l₃'
       (disjIntroAtHyp) l₄ l₄'
     | .right χ C' =>
-      let l₁ : Γ ⊢ C'[φ] ⋁ C'[ψ] ⇒ C'[φ ⋁ ψ] := @propagtionDisjR C'
+      let l₁ : Γ ⊢ C'[φ] ⋁ C'[ψ] ⇒ C'[φ ⋁ ψ] := @propagationDisjR C'
       let l₂ : Γ ⊢ C'[φ] ⇒ C'[φ ⋁ ψ] := (syllogism) (disjIntroLeft) l₁
       let l₃ : Γ ⊢ C'[φ] ⬝ χ ⇒ C'[φ ⋁ ψ] ⬝ χ := (framingLeft) l₂
       let l₄ : Γ ⊢ (C'.right χ)[φ] ⇒ (C'.right χ)[φ ⋁ ψ] := l₃
@@ -552,7 +556,6 @@ section TheoremsAndRules
       let l₄ : Γ ⊢ (C'[∃∃ x φ]) ⬝ χ ⇒ (∃∃ x (C'[φ] ⬝ χ)) := (syllogism) l₂ l₃
       l₄
 
-    -- /- This worked when the proof system was defined wrong -/
     def propagationExistR {C : AppContext 𝕊} (not_fv : ¬C.isFreeEvar x) : Γ ⊢ (∃∃ x (C[φ])) ⇒ (C[∃∃ x φ]) :=
     match h:C with
     | .empty => implSelf
@@ -603,6 +606,8 @@ section TheoremsAndRules
       let l₃ : Γ ⊢ C'[φ] ⬝ χ ⇒ C'[ψ] ⬝ χ := (framingLeft) l₂
       l₃
 
+    def framingEquiv {C : AppContext 𝕊} : Γ ⊢ φ ⇔ ψ → Γ ⊢ C[φ] ⇔ C[ψ] := sorry
+
     def doubleNegCtx :
       Γ ⊢ φ →
       Γ ⊢ ∼C[∼φ]
@@ -615,6 +620,17 @@ section TheoremsAndRules
       let l₆ : Γ ⊢ ∼C[∼φ] := l₅
       l₆
 
+    def propagationBottom' : Γ ⊢ C[⊥] ⇒ ⊥ :=
+      let x : EVar := ⟨default⟩
+      let l₁ : Γ ⊢ ⊥ ⇒ x ⋀ ⊥ := exFalso
+      let l₂ : Γ ⊢ ⊥ ⇒ x ⋀ ∼⊥ := exFalso
+      let l₃ : Γ ⊢ C[⊥] ⇒ C[x ⋀ ⊥] := framing l₁
+      let l₄ : Γ ⊢ C[⊥] ⇒ C[x ⋀ ∼⊥] := framing l₂
+      let l₅ : Γ ⊢ C[⊥] ⇒ C[x ⋀ ⊥] ⋀ C[x ⋀ ∼⊥] := conjIntroRule l₃ l₄
+      let l₆ : Γ ⊢ ∼(C[x ⋀ ⊥] ⋀ C[x ⋀ ∼⊥]) := singleton
+      syllogism l₅ l₆
+
+
   end ContextReasoning
 
 
@@ -623,15 +639,14 @@ section TheoremsAndRules
 end TheoremsAndRules
 
 
+section FixpointReasoning
 
-variable {𝕊 : Type} {Γ : Premises 𝕊} {C : AppContext 𝕊}
+  variable {𝕊 : Type} (Γ : Premises 𝕊)
 
-def propagationBottom' : Γ ⊢ C[⊥] ⇒ ⊥ :=
-  let x : EVar := ⟨0⟩
-  let l₁ : Γ ⊢ ⊥ ⇒ x ⋀ ⊥ := exFalso
-  let l₂ : Γ ⊢ ⊥ ⇒ x ⋀ ∼⊥ := exFalso
-  let l₃ : Γ ⊢ C[⊥] ⇒ C[x ⋀ ⊥] := framing l₁
-  let l₄ : Γ ⊢ C[⊥] ⇒ C[x ⋀ ∼⊥] := framing l₂
-  let l₅ : Γ ⊢ C[⊥] ⇒ C[x ⋀ ⊥] ⋀ C[x ⋀ ∼⊥] := conjIntroRule l₃ l₄
-  let l₆ : Γ ⊢ ∼(C[x ⋀ ⊥] ⋀ C[x ⋀ ∼⊥]) := singleton
-  syllogism l₅ l₆
+  def exfalsoMu {X : SVar} {φ : Pattern 𝕊} : Γ ⊢ μ X X ⇒ φ :=
+    let l₁ : Γ ⊢ φ ⇒ φ := implSelf
+    have : ((Pattern.svar X).substSvar X φ ⇒ φ) = (φ ⇒ φ) := by simp
+    let l₂ : Γ ⊢ μ X X ⇒ φ := Proof.knasterTarski (by simp) (by rw [← this] at l₁; exact l₁)
+    l₂
+
+end FixpointReasoning

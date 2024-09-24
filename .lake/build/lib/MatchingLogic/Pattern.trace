@@ -1,6 +1,6 @@
 {"log":
  [{"message":
-   ".> LEAN_PATH=././.lake/packages/batteries/.lake/build/lib:././.lake/packages/Qq/.lake/build/lib:././.lake/packages/aesop/.lake/build/lib:././.lake/packages/proofwidgets/.lake/build/lib:././.lake/packages/Cli/.lake/build/lib:././.lake/packages/importGraph/.lake/build/lib:././.lake/packages/mathlib/.lake/build/lib:././.lake/build/lib LD_LIBRARY_PATH=././.lake/packages/batteries/.lake/build/lib:././.lake/packages/Qq/.lake/build/lib:././.lake/packages/aesop/.lake/build/lib:././.lake/packages/proofwidgets/.lake/build/lib:././.lake/packages/Cli/.lake/build/lib:././.lake/packages/importGraph/.lake/build/lib:././.lake/packages/mathlib/.lake/build/lib:././.lake/build/lib:/home/horatiu/.elan/toolchains/leanprover--lean4---v4.11.0-rc2/lib/lean:/home/horatiu/.elan/toolchains/leanprover--lean4---v4.11.0-rc2/lib /home/horatiu/.elan/toolchains/leanprover--lean4---v4.11.0-rc2/bin/lean ././././MatchingLogic/Pattern.lean -R ./././. -o ././.lake/build/lib/MatchingLogic/Pattern.olean -i ././.lake/build/lib/MatchingLogic/Pattern.ilean -c ././.lake/build/ir/MatchingLogic/Pattern.c --json",
+   ".> LEAN_PATH=././.lake/packages/batteries/.lake/build/lib:././.lake/packages/Qq/.lake/build/lib:././.lake/packages/aesop/.lake/build/lib:././.lake/packages/proofwidgets/.lake/build/lib:././.lake/packages/Cli/.lake/build/lib:././.lake/packages/importGraph/.lake/build/lib:././.lake/packages/LeanSearchClient/.lake/build/lib:././.lake/packages/mathlib/.lake/build/lib:././.lake/build/lib LD_LIBRARY_PATH=././.lake/packages/batteries/.lake/build/lib:././.lake/packages/Qq/.lake/build/lib:././.lake/packages/aesop/.lake/build/lib:././.lake/packages/proofwidgets/.lake/build/lib:././.lake/packages/Cli/.lake/build/lib:././.lake/packages/importGraph/.lake/build/lib:././.lake/packages/LeanSearchClient/.lake/build/lib:././.lake/packages/mathlib/.lake/build/lib:././.lake/build/lib:/home/horatiu/.elan/toolchains/leanprover--lean4---v4.12.0-rc1/lib/lean:/home/horatiu/.elan/toolchains/leanprover--lean4---v4.12.0-rc1/lib /home/horatiu/.elan/toolchains/leanprover--lean4---v4.12.0-rc1/bin/lean ././././MatchingLogic/Pattern.lean -R ./././. -o ././.lake/build/lib/MatchingLogic/Pattern.olean -i ././.lake/build/lib/MatchingLogic/Pattern.ilean -c ././.lake/build/ir/MatchingLogic/Pattern.c --json",
    "level": "trace"},
   {"message":
    "././././MatchingLogic/Pattern.lean:113:10: unused variable `X`\nnote: this linter can be disabled with `set_option linter.unusedVariables false`",
@@ -14,4 +14,4 @@
   {"message":
    "././././MatchingLogic/Pattern.lean:237:7: unused variable `x`\nnote: this linter can be disabled with `set_option linter.unusedVariables false`",
    "level": "warning"}],
- "depHash": "9112178217666073899"}
+ "depHash": "1662088668756921000"}
