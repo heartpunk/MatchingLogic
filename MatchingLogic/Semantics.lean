@@ -162,17 +162,15 @@ section
 
 section MirceaQuestion
 
-  variable {x : EVar} (φ : Pattern 𝕊) (I : Interpretation 𝕊 M) (e : Valuation M)
 
-  example {α : Type} (p : α → Set α) (m : α) :
-    (m ∈ ⋃ a : α, {a} ∩ p a) → m ∈ ⋂ a, (@Set.univ α \ ({a} \ p a)) := by
-    intros h
-    simp
-    simp at h
-    assumption
+  example {x : EVar} {φ : Pattern 𝕊} : Γ ⊧ ∃∃ x (x ⋀ φ) ⇒ ∀∀ x (x ⇒ φ) := by
+    intros M _ I _ e m h h'
+    simp_all
+    rcases h with ⟨w, ⟨h₁, h₂⟩⟩
+    rcases h' with ⟨w', ⟨h'₁, h'₂⟩⟩
+    cases h₁
+    cases h'₁
+    contradiction
 
-  example {α : Type} (p q : α → Prop) :
-    ((∃ x, p x ∧ q x) → (∀ x, p x → q x)) ↔ ¬((∃ x, p x ∧ q x) ∧ (∃ x, p x ∧ ¬q x)) := by
-      simp?
 
 end MirceaQuestion

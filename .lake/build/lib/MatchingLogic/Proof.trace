@@ -27,9 +27,9 @@
    "././././MatchingLogic/Proof.lean:426:6: 'unfold_tautology!' tactic does nothing\nnote: this linter can be disabled with `set_option linter.unusedTactic false`",
    "level": "warning"},
   {"message":
-   "././././MatchingLogic/Proof.lean:599:10: unused variable `h`\nnote: this linter can be disabled with `set_option linter.unusedVariables false`",
+   "././././MatchingLogic/Proof.lean:598:10: unused variable `h`\nnote: this linter can be disabled with `set_option linter.unusedVariables false`",
    "level": "warning"},
   {"message":
-   "././././MatchingLogic/Proof.lean:610:8: declaration uses 'sorry'",
+   "././././MatchingLogic/Proof.lean:609:8: declaration uses 'sorry'",
    "level": "warning"}],
- "depHash": "13664509140413857911"}
+ "depHash": "8544033590596527167"}

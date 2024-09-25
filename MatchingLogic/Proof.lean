@@ -316,6 +316,7 @@ section TheoremsAndRules
       let l₄ : Γ ⊢ φ ⇒ χ ⇒ ψ ⋀ χ := (syllogism) l₃ l₂
       let l₅ : Γ ⊢ χ ⋀ φ ⇒ φ ⋀ χ := permutationConj
       let l₆ : Γ ⊢ φ ⋀ χ ⇒ ψ ⋀ χ := (importation) l₄
+
       let l₇ : Γ ⊢ χ ⋀ φ ⇒ ψ ⋀ χ := (syllogism) l₅ l₆
       fun l₈ : Γ ⊢ φ ⇒ χ =>
       let l₉ : Γ ⊢ χ ⇒ (φ ⇒ ψ ⋀ χ) := (exportation) l₇

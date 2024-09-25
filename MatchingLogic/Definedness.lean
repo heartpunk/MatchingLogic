@@ -154,7 +154,11 @@ section Membership
     let l₃ : Γ ⊢ x ∈∈ φ := modusPonens l₁ l₂
     let l₄ : Γ ⊢ ⌈x ⋀ φ⌉ := l₃
     let l₅ : Γ ⊢ ∼(⌈x ⋀ φ⌉ ⋀ (x ⋀ ∼φ)) := singleton (C₁ := .CtxDefined) (C₂ := .empty)
-    let l₆ : Γ ⊢ ⌈x ⋀ φ⌉ ⇒ (x ⇒ φ) := sorry --prop
+    let l₆ : Γ ⊢ ⌈x ⋀ φ⌉ ⇒ (x ⇒ φ) :=
+      have : ∀ {p q r : Pattern 𝕊}, Γ ⊢ ∼(p ⋀ (q ⋀ ∼r)) ⇒ (p ⇒ (q ⇒ r)) := @fun p q r => tautology <| by
+        intros _ _ _ _ _
+        simp_all
+      toRule this l₅
     let l₇ : Γ ⊢ x ⇒ φ := modusPonens l₄ l₆
     let l₈ : Γ ⊢ ∀∀ x (x ⇒ φ) := univGeneralization l₇
     let l₉ : Γ ⊢ ∃∃ x x ⇒ φ := sorry --fol
@@ -183,11 +187,32 @@ section Membership
 
   def memberVar {x y : EVar} : Γ ⊢ (x ∈∈ y) ≡ (x ≡ y) := sorry
 
-  def memberNegLeft {x y : EVar} : Γ ⊢ (x ∈∈ ∼φ) ⇒ ∼(x ∈∈ φ) := sorry
+  def memberNegLeft {x y : EVar} : Γ ⊢ (x ∈∈ ∼φ) ⇒ ∼(x ∈∈ φ) :=
+    let l₁ : Γ ⊢ ∼(⌈x ⋀ φ⌉ ⋀ ⌈x ⋀ ∼φ⌉) := singleton (C₁ := .CtxDefined) (C₂ := .CtxDefined)
+    let l₂ : Γ ⊢ ∼(⌈x ⋀ ∼φ⌉ ⋀ ⌈x ⋀ φ⌉) := sorry --prop
+    let l₃ : Γ ⊢ ⌈x ⋀ ∼φ⌉ ⇒ ∼⌈x ⋀ φ⌉ := toRule negConjAsImpl l₂
+    l₃
 
-  def memberNegRight {x y : EVar} : Γ ⊢ ∼(x ∈∈ φ) ⇒ (x ∈∈ ∼φ) := sorry
+  def memberNegRight {x y : EVar} : Γ ⊢ ∼(x ∈∈ φ) ⇒ (x ∈∈ ∼φ) :=
+    let l₁ : Γ ⊢ ⌈x⌉ := definedness'
+    let l₂ : ∀ p q : Pattern 𝕊, Γ ⊢ p ⇒ ((p ⋀ q) ⋁ (p ⋀ ∼q)) := fun p q => tautology <| by
+      intros _ _ _ _ _
+      simp_all
+    let l₃ : Γ ⊢ ⌈x⌉ ⇒ ⌈(x ⋀ φ) ⋁ (x ⋀ ∼φ)⌉ := framingRight (l₂ _ _)
+    let l₄ : Γ ⊢ ⌈(x ⋀ φ) ⋁ (x ⋀ ∼φ)⌉ := toRule l₃ l₁
+    let l₅ : Γ ⊢ ⌈(x ⋀ φ)⌉ ⋁ ⌈(x ⋀ ∼φ)⌉ := toRule (propagationDisj (C := .CtxDefined)) l₄
+    let l₆ : Γ ⊢ ∼⌈(x ⋀ φ)⌉ ⇒ ⌈(x ⋀ ∼φ)⌉ := l₅ --by the definition of disjunction
+    l₆
 
-  def memberDistribConj {x : EVar} {φ ψ : EVar} : Γ ⊢ (x ∈∈ φ ⋀ ψ) ⇔ (x ∈∈ φ) ⋀ (x ∈∈ ψ) := sorry
+  def memberDistribCDisjLeft {x : EVar} {φ ψ : EVar} : Γ ⊢ (x ∈∈ φ ⋁ ψ) ⇒ (x ∈∈ φ) ⋁ (x ∈∈ ψ) :=
+    let l₁ : Γ ⊢ x ⋀ (φ ⋁ ψ) ⇒ (x ⋀ φ) ⋁ (x ⋀ ψ) := tautology <| by intros _ _ _ _ _ ; simp_all
+    let l₂ : Γ ⊢ ⌈x ⋀ (φ ⋁ ψ)⌉ ⇒ ⌈(x ⋀ φ) ⋁ (x ⋀ ψ)⌉ := framingRight l₁
+    let l₃ : Γ ⊢ ⌈(x ⋀ φ) ⋁ (x ⋀ ψ)⌉ ⇒ ⌈(x ⋀ φ)⌉ ⋁ ⌈(x ⋀ ψ)⌉ := (propagationDisj (C := .CtxDefined))
+    let l₄ : Γ ⊢ ⌈x ⋀ (φ ⋁ ψ)⌉ ⇒ ⌈(x ⋀ φ)⌉ ⋁ ⌈(x ⋀ ψ)⌉ := syllogism l₂ l₃
+    l₄
+
+  def memberDistribCDisjRight {x : EVar} {φ ψ : EVar} : Γ ⊢ (x ∈∈ φ) ⋁ (x ∈∈ ψ) ⇒ (x ∈∈ φ ⋁ ψ) :=
+
 
   def memberExist {x y : EVar} {φ : Pattern 𝕊} (h : x ≠ y) : Γ ⊢ (x ∈∈ ∃∃ y φ) ≡ (∃∃ y (x ∈∈ φ)) := sorry
 
