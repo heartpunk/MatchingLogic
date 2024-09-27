@@ -285,20 +285,22 @@ namespace ML
           . intro
             rw [case_not_fv χ] <;> try assumption
       | existential z ψ ih =>
-        simp only
-          [ Pattern.substitutableForEvarIn, Pattern.isFreeEvar
-          , Bool.ite_eq_true_distrib
-          , if_false_left_eq_and, if_true_right_eq_or, not_not, or_def_imp_neg
+        intros m e Hs
+        simp at Hs
+
+        have Hfv : x ≠ z ∧ ψ.isFreeEvar x := by simp_all
+        -- simp only
+        --   [ Pattern.isFreeEvar, Bool.ite_eq_true_distrib, if_false_left_eq_and
+        --   ] at Hfv
+        simp
+          [ Pattern.substitutableForEvarIn, Pattern.isFreeEvar, Hfv
           ]
-        simp only
-          [ Pattern.isFreeEvar, Bool.ite_eq_true_distrib, if_false_left_eq_and
-          ] at Hfv
         cases Hfv with | intro Hneq_xz Hfv =>
-        intro m e H
-        cases H ⟨Hneq_xz, Hfv⟩ with | intro Hneq_zy _ =>
-        simp only [Pattern.substEvar, Pattern.interpret, Hneq_xz, eq_iff_iff]
-        have neq_y_z : ¬y = z := by intro Heq; simp only [Heq] at *;
-        have neq_z_y : ¬z = x := by intro Heq; simp only [Heq] at *;
+        specialize Hs Hneq_xz Hfv
+        cases Hs with | intro Hneq_zy _ =>
+        -- simp only [Pattern.substEvar, Pattern.interpret, Hneq_xz, eq_iff_iff]
+        have neq_y_z : ¬y = z := by intro Heq; simp_all;
+        have neq_z_y : ¬z = x := by intro Heq; simp_all;
         apply Iff.intro
         . intro ⟨a, hₐ⟩
           exists a
@@ -312,16 +314,12 @@ namespace ML
           exists a
           rw [ih] <;> try assumption
           rw [Function.update_comm neq_z_y]
-          simp only [Function.update, eq_rec_constant, dite_eq_ite] at hₐ
-          simp only
-            [ hₐ
-            , Function.update, eq_rec_constant, neq_y_z, dite_eq_ite, ite_false
-            ]
+          simp_all
       | mu sv ψ ih =>
         intro m e Hs
         simp only [Pattern.interpret, eq_iff_iff]
         simp only [Pattern.isFreeEvar] at Hfv
-        simp only [Pattern.substitutableForSvarIn] at Hs
+        simp [Pattern.substitutableForSvarIn] at Hs
         apply Iff.intro <;>
         ( intro H₁ B H₂
           apply H₁
@@ -408,10 +406,9 @@ namespace ML
   theorem implies_false_implies_is_disj { p q : Prop } : ((p → False) → q) ↔ p ∨ q := by
     apply Iff.intro <;> intro h
     . rw [implies_false_is_neg] at h
-      simpa
+      tauto
     . rw [implies_false_is_neg] at *
-      simp [*] at *
-      assumption
+      tauto
 
   set_option Pattern.pp_interpret_hiding false in
   theorem propagationDisjLeft_sound {c : Pattern 𝕊} :
@@ -528,7 +525,7 @@ namespace ML
     { intros x₀ Hfv
       simp only
         [Function.update, eq_rec_constant, dite_eq_ite, ite_eq_right_iff]
-      intros; simp only [*] at *
+      intros; simp_all
     }
     { simp only [implies_true] }
 
@@ -552,7 +549,7 @@ namespace ML
     { intros x₀ Hfv
       simp only
         [Function.update, eq_rec_constant, dite_eq_ite, ite_eq_right_iff]
-      intros; simp only [*] at *
+      intros; simp_all
     }
     { simp only [implies_true] }
 
@@ -887,7 +884,7 @@ namespace ML
           . intro X' Hf
             simp only [Pattern.isFreeSvar] at Hf
             apply @Classical.byCases (X' = X)
-            . intros; simp only [*, if_pos] at Hf;
+            . intros heq; simp [heq] at Hf
             . intros; simp [*, Function.update, dif_neg]
         )
       . intros Hneq
@@ -958,7 +955,7 @@ namespace ML
           specialize ih𝓖 Hpos I e_zd B C hm₁ m
           rw [𝓖, 𝓖, not_imp_not, ← 𝓕, ← 𝓕] at ih𝓖
           assumption
-
+-- #exit
   set_option Pattern.pp_interpret_hiding false in
   -- Similar to Proposition 3.75
   theorem subf_Xδ_eq_eval_Xeδ {X : SVar} {δ : Pattern 𝕊} :
@@ -1048,7 +1045,8 @@ namespace ML
           , if_true_right_eq_or, or_def_imp_neg
           ]
         intro m e H
-        cases H True.intro with | intro H₁ H₂ =>
+        simp at H
+        cases H with | intro H₁ H₂ =>
         simp only [Pattern.substEvar, Pattern.interpret, eq_iff_iff]
         have
           eqδ : Pattern.interpret I e δ = λ x => Pattern.interpret I e δ x := rfl
@@ -1072,8 +1070,8 @@ namespace ML
               ]
             . intros x' f; simp only [Valuation, Function.update]
               apply @byCases (x' = z)
-              . intros Heq; simp only [Heq] at f; contradiction
-              . intros Hneq; simp only [Hneq, dif_neg];
+              . intros Heq; simp only [Heq] at f; aesop
+              . intros Hneq; simp [Hneq];
             . intros X' _; simp only [Valuation]
           simpa only [eqδ']
         . intro ⟨a, hₐ⟩
@@ -1191,7 +1189,7 @@ namespace ML
           simp only [eq] at *; contradiction
         . intros neq
           simp [neq, dif_neg]
-
+#exit
   set_option Pattern.pp_interpret_hiding false in
   theorem prefixpoint_sound {X : SVar}
     (φ_pos_X: ¬Pattern.hasFreeNegativeOcc φ X = true)

@@ -57,6 +57,7 @@ static lean_object* l_ML_Pattern___aux__MatchingLogic__Pattern______macroRules__
 static lean_object* l___private_MatchingLogic_Pattern_0__ML_reprPattern____x40_MatchingLogic_Pattern___hyg_2468____rarg___closed__13;
 static lean_object* l___private_MatchingLogic_Pattern_0__ML_reprPattern____x40_MatchingLogic_Pattern___hyg_2468____rarg___closed__10;
 static lean_object* l_ML_Pattern___aux__MatchingLogic__Pattern______macroRules__ML__Pattern__term_u2203_u2203__1___closed__8;
+LEAN_EXPORT lean_object* l_ML_Pattern_countEVar___rarg(lean_object*, lean_object*);
 static lean_object* l_ML_Pattern_term_u03bc___closed__4;
 LEAN_EXPORT lean_object* l_ML_Pattern___aux__MatchingLogic__Pattern______macroRules__ML__Pattern__term_u22a4__1(lean_object*, lean_object*, lean_object*);
 static lean_object* l_ML_Pattern_term_u2203_u2203___closed__3;
@@ -165,6 +166,7 @@ static lean_object* l___private_MatchingLogic_Pattern_0__ML_reprPattern____x40_M
 static lean_object* l_ML_Pattern_term___u21d2_____closed__11;
 static lean_object* l_ML_Pattern___aux__MatchingLogic__Pattern______macroRules__ML__Pattern__term_u2200_u2200__1___closed__6;
 LEAN_EXPORT lean_object* l___private_MatchingLogic_Pattern_0__ML_Pattern_muCount_match__1_splitter___rarg(lean_object*, lean_object*, lean_object*, lean_object*, lean_object*, lean_object*);
+LEAN_EXPORT lean_object* l_ML_Pattern_countEVar(lean_object*);
 LEAN_EXPORT lean_object* l_ML_Pattern_instCoeSVar(lean_object*);
 LEAN_EXPORT lean_object* l_ML_Pattern_isEvar(lean_object*);
 LEAN_EXPORT lean_object* l_ML_Pattern___aux__MatchingLogic__Pattern______macroRules__ML__Pattern__term___u21d4____1(lean_object*, lean_object*, lean_object*);
@@ -377,6 +379,7 @@ LEAN_EXPORT lean_object* l_ML_Pattern___aux__MatchingLogic__Pattern______unexpan
 static lean_object* l_ML_Pattern_term___u21d2_____closed__1;
 static lean_object* l_ML_Pattern___aux__MatchingLogic__Pattern______macroRules__ML__Pattern__term___u21d4____1___closed__4;
 LEAN_EXPORT lean_object* l_ML_Pattern_freeEvars___rarg___boxed(lean_object*);
+LEAN_EXPORT lean_object* l_ML_Pattern_countEVar___rarg___boxed(lean_object*, lean_object*);
 lean_object* l_String_toSubstring_x27(lean_object*);
 static lean_object* l_ML_Pattern_term___u2b1d_____closed__4;
 lean_object* l___private_Init_Data_Repr_0__Nat_reprFast(lean_object*);
@@ -5497,6 +5500,93 @@ _start:
 {
 lean_object* x_3; 
 x_3 = lean_alloc_closure((void*)(l___private_MatchingLogic_Pattern_0__ML_Pattern_isEvar_match__1_splitter___rarg), 7, 0);
+return x_3;
+}
+}
+LEAN_EXPORT lean_object* l_ML_Pattern_countEVar___rarg(lean_object* x_1, lean_object* x_2) {
+_start:
+{
+switch (lean_obj_tag(x_2)) {
+case 0:
+{
+lean_object* x_3; uint8_t x_4; 
+x_3 = lean_ctor_get(x_2, 0);
+x_4 = lean_nat_dec_eq(x_1, x_3);
+if (x_4 == 0)
+{
+lean_object* x_5; 
+x_5 = lean_unsigned_to_nat(0u);
+return x_5;
+}
+else
+{
+lean_object* x_6; 
+x_6 = lean_unsigned_to_nat(1u);
+return x_6;
+}
+}
+case 4:
+{
+lean_object* x_7; lean_object* x_8; lean_object* x_9; lean_object* x_10; lean_object* x_11; 
+x_7 = lean_ctor_get(x_2, 0);
+x_8 = lean_ctor_get(x_2, 1);
+x_9 = l_ML_Pattern_countEVar___rarg(x_1, x_7);
+x_10 = l_ML_Pattern_countEVar___rarg(x_1, x_8);
+x_11 = lean_nat_add(x_9, x_10);
+lean_dec(x_10);
+lean_dec(x_9);
+return x_11;
+}
+case 5:
+{
+lean_object* x_12; lean_object* x_13; lean_object* x_14; lean_object* x_15; lean_object* x_16; 
+x_12 = lean_ctor_get(x_2, 0);
+x_13 = lean_ctor_get(x_2, 1);
+x_14 = l_ML_Pattern_countEVar___rarg(x_1, x_12);
+x_15 = l_ML_Pattern_countEVar___rarg(x_1, x_13);
+x_16 = lean_nat_add(x_14, x_15);
+lean_dec(x_15);
+lean_dec(x_14);
+return x_16;
+}
+case 6:
+{
+lean_object* x_17; 
+x_17 = lean_ctor_get(x_2, 1);
+x_2 = x_17;
+goto _start;
+}
+case 7:
+{
+lean_object* x_19; 
+x_19 = lean_ctor_get(x_2, 1);
+x_2 = x_19;
+goto _start;
+}
+default: 
+{
+lean_object* x_21; 
+x_21 = lean_unsigned_to_nat(0u);
+return x_21;
+}
+}
+}
+}
+LEAN_EXPORT lean_object* l_ML_Pattern_countEVar(lean_object* x_1) {
+_start:
+{
+lean_object* x_2; 
+x_2 = lean_alloc_closure((void*)(l_ML_Pattern_countEVar___rarg___boxed), 2, 0);
+return x_2;
+}
+}
+LEAN_EXPORT lean_object* l_ML_Pattern_countEVar___rarg___boxed(lean_object* x_1, lean_object* x_2) {
+_start:
+{
+lean_object* x_3; 
+x_3 = l_ML_Pattern_countEVar___rarg(x_1, x_2);
+lean_dec(x_2);
+lean_dec(x_1);
 return x_3;
 }
 }

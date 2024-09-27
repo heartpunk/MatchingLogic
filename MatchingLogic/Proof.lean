@@ -324,6 +324,8 @@ section TheoremsAndRules
       let l₁₁ : Γ ⊢ φ ⋀ φ ⇒ ψ ⋀ χ := (importation) l₁₀
       (syllogism) contractionConj l₁₁
 
+
+
     def conjIntroHypConcLeft
       : Γ ⊢ φ ⇒ ψ → Γ ⊢ φ ⋀ χ ⇒ ψ ⋀ χ :=
       fun l₁ : Γ ⊢ φ ⇒ ψ =>
@@ -427,6 +429,32 @@ section TheoremsAndRules
       unfold_tautology!
       intros _ _ _ _ _
       aesop
+
+    def conjIntroRule' : Γ ⊢ φ → Γ ⊢ ψ → Γ ⊢ φ ⋀ ψ :=
+      fun l₁ l₂ =>
+      let l₃ := toRule selfImplTopImplSelf l₁
+      let l₄ := toRule selfImplTopImplSelf l₂
+      let l₅ := conjIntroRule l₃ l₄
+      toRule topImplSelfImplSelf l₅
+
+    def implPreservesEquiv {δ} : Γ ⊢ (φ ⇔ ψ) ⇒ (χ ⇔ δ) ⇒ ((φ ⇒ χ) ⇔ (ψ ⇒ δ)) :=
+      tautology <| by
+        intros _ _ _ _ _
+        simp
+        tauto
+
+    def implPreservesEquivLeft : Γ ⊢ (φ ⇔ ψ) ⇒ ((χ ⇒ φ) ⇔ (χ ⇒ ψ)) :=
+      tautology <| by
+        intros _ _ _ _ _
+        simp
+        tauto
+
+    def implPreservesEquivRight : Γ ⊢ (φ ⇔ ψ) ⇒ ((φ ⇒ χ) ⇔ (ψ ⇒ χ)) :=
+      tautology <| by
+        intros _ _ _ _ _
+        simp
+        tauto
+
   end Propositional
 
 
@@ -476,6 +504,14 @@ section TheoremsAndRules
       let l₃ : Γ ⊢ ∃∃ x φ ⇒ ψ ⇒ ∃∃ x (φ ⋀ ψ) := (existGen) (by simp [*, Pattern.exists_binds]) l₂
       let l₄ : Γ ⊢  ∃∃ x φ ⋀ ψ ⇒ ∃∃ x (φ ⋀ ψ) := (importation) l₃
       l₄
+
+    def existPreservesEquiv : Γ ⊢ φ ⇔ ψ → Γ ⊢ ∃∃ x φ ⇔ ∃∃ x ψ :=
+      fun l₁ =>
+      let l₂ : Γ ⊢ ψ ⇒ ∃∃ x ψ := implExistSelf
+      let l₃ : Γ ⊢ φ ⇒ ∃∃ x ψ := syllogism (conjElimLeft.toRule l₁) l₂
+      let l₄ : Γ ⊢ ∃∃ x φ ⇒ ∃∃ x ψ := existGen (by simp) l₃
+      let l₅ : Γ ⊢ ∃∃ x ψ ⇒ ∃∃ x φ := existGen (by simp) (syllogism (conjElimRight.toRule l₁) implExistSelf)
+      conjIntroRule' l₄ l₅
 
   end FirstOrder
 
@@ -607,7 +643,13 @@ section TheoremsAndRules
       let l₃ : Γ ⊢ C'[φ] ⬝ χ ⇒ C'[ψ] ⬝ χ := (framingLeft) l₂
       l₃
 
-    def framingEquiv {C : AppContext 𝕊} : Γ ⊢ φ ⇔ ψ → Γ ⊢ C[φ] ⇔ C[ψ] := sorry
+    def framingEquiv {C : AppContext 𝕊} : Γ ⊢ φ ⇔ ψ → Γ ⊢ C[φ] ⇔ C[ψ] :=
+      fun l₁ =>
+      let l₂ : Γ ⊢ φ ⇒ ψ := toRule conjElimLeft l₁
+      let l₃ : Γ ⊢ ψ ⇒ φ := toRule conjElimRight l₁
+      let l₄ : Γ ⊢ C[φ] ⇒ C[ψ] := framing l₂
+      let l₅ : Γ ⊢ C[ψ] ⇒ C[φ] := framing l₃
+      conjIntroRule' l₄ l₅
 
     def doubleNegCtx :
       Γ ⊢ φ →
@@ -642,12 +684,83 @@ end TheoremsAndRules
 
 section FixpointReasoning
 
-  variable {𝕊 : Type} (Γ : Premises 𝕊)
+  variable {𝕊 : Type} {Γ : Premises 𝕊} {X : SVar} {φ ψ : Pattern 𝕊}
 
-  def exfalsoMu {X : SVar} {φ : Pattern 𝕊} : Γ ⊢ μ X X ⇒ φ :=
+  def exfalsoMu : Γ ⊢ μ X X ⇒ φ :=
     let l₁ : Γ ⊢ φ ⇒ φ := implSelf
     have : ((Pattern.svar X).substSvar X φ ⇒ φ) = (φ ⇒ φ) := by simp
     let l₂ : Γ ⊢ μ X X ⇒ φ := Proof.knasterTarski (by simp) (by rw [← this] at l₁; exact l₁)
     l₂
 
+  -- the substitutability condition can probably be relaxed
+  def muMonotone (hpos : (μ X ψ).Positive) (hsubst : Pattern.substitutableForSvarIn X (μ X ψ) (φ ⇒ ψ)): Γ ⊢ φ ⇒ ψ → Γ ⊢ (μ X φ ⇒ μ X ψ) :=
+    fun l₁ =>
+    let l₂ : Γ ⊢ (φ ⇒ ψ)[X ⇐ˢ μ X ψ] := substitution hsubst l₁
+    let l₃ : Γ ⊢ φ[X ⇐ˢ μ X ψ] ⇒ ψ[X ⇐ˢ μ X ψ] := by rw [Pattern.subst_svar_implication] at l₂; exact l₂
+    let l₄ : Γ ⊢ ψ[X ⇐ˢ μ X ψ] ⇒ μ X ψ := prefixpoint hpos (by simp at hsubst; aesop)
+    let l₅ : Γ ⊢ φ[X ⇐ˢ μ X ψ] ⇒ μ X ψ := syllogism l₃ l₄
+    knasterTarski (by simp at hsubst; aesop) l₅
+
+
 end FixpointReasoning
+
+def add_eq_one_xor_psum {x y : ℕ} : (x + y) = 1 → (x = 1 ∧ y = 0) ⊕' (y = 1 ∧ x = 0) := by
+  intros h
+  cases x with
+  | zero =>
+    apply PSum.inr
+    omega
+  | succ x' =>
+    cases y with
+    | zero =>
+      apply PSum.inl
+      omega
+    | succ y' =>
+      omega
+
+
+-- example {𝕊} (Γ : Premises 𝕊) (x : EVar) (φ ψ χ : Pattern 𝕊) (hc : χ.countEVar x = 1) : Γ ⊢ φ ⇔ ψ → Γ ⊢ (χ[x ⇐ᵉ φ] ⇔ χ[x ⇐ᵉ ψ]) := by
+--   intros h
+--   induction χ with
+--   | evar y =>
+--     by_cases hxy : x = y
+--     . rw [hxy, Pattern.subst_evar_same, Pattern.subst_evar_same]
+--       exact h
+--     . rw [Pattern.subst_evar_distinct hxy, Pattern.subst_evar_distinct hxy]
+--       exact equivSelf
+--   | svar X =>
+--     simp
+--     exact equivSelf
+--   | bottom =>
+--     simp
+--     exact equivSelf
+--   | implication χ₁ χ₂ =>
+--     rw [Pattern.subst_evar_implication, Pattern.subst_evar_implication]
+--     sorry --fol
+--   | application χ₁ χ₂ ih₁ ih₂ =>
+--     rw [Pattern.subst_evar_application, Pattern.subst_evar_application]
+--     simp [Pattern.countEVar] at hc
+--     have := add_eq_one_xor_psum hc
+--     cases this with
+--     | inl hc =>
+--       have : χ₂[x ⇐ᵉ φ] = χ₂ := sorry
+--       rw [this]; clear this
+--       have : χ₂[x ⇐ᵉ ψ] = χ₂ := sorry
+--       rw [this]; clear this
+--       specialize ih₁ hc.1
+--       sorry
+--     | inr hc =>
+--       have : χ₁[x ⇐ᵉ φ] = χ₁ := sorry
+--       rw [this]; clear this
+--       have : χ₁[x ⇐ᵉ ψ] = χ₁ := sorry
+--       rw [this]; clear this
+--       specialize ih₂ hc.1
+--       sorry
+--   | existential y φ ih =>
+--     simp [Pattern.countEVar] at hc
+--     specialize ih hc
+--     sorry
+--   | mu X φ ih =>
+--     simp [Pattern.countEVar] at hc
+--     specialize ih hc
+--     sorry

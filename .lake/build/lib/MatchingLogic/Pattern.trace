@@ -9,9 +9,9 @@
    "././././MatchingLogic/Pattern.lean:116:6: unused variable `X`\nnote: this linter can be disabled with `set_option linter.unusedVariables false`",
    "level": "warning"},
   {"message":
-   "././././MatchingLogic/Pattern.lean:234:10: unused variable `x`\nnote: this linter can be disabled with `set_option linter.unusedVariables false`",
+   "././././MatchingLogic/Pattern.lean:245:10: unused variable `x`\nnote: this linter can be disabled with `set_option linter.unusedVariables false`",
    "level": "warning"},
   {"message":
-   "././././MatchingLogic/Pattern.lean:237:7: unused variable `x`\nnote: this linter can be disabled with `set_option linter.unusedVariables false`",
+   "././././MatchingLogic/Pattern.lean:248:7: unused variable `x`\nnote: this linter can be disabled with `set_option linter.unusedVariables false`",
    "level": "warning"}],
- "depHash": "5268774444956913368"}
+ "depHash": "4377983646539502671"}

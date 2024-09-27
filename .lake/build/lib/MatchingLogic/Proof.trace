@@ -15,21 +15,18 @@
    "././././MatchingLogic/Proof.lean:249:8: 'unfold_tautology!' tactic does nothing\nnote: this linter can be disabled with `set_option linter.unusedTactic false`",
    "level": "warning"},
   {"message":
-   "././././MatchingLogic/Proof.lean:395:8: 'unfold_tautology!' tactic does nothing\nnote: this linter can be disabled with `set_option linter.unusedTactic false`",
+   "././././MatchingLogic/Proof.lean:398:8: 'unfold_tautology!' tactic does nothing\nnote: this linter can be disabled with `set_option linter.unusedTactic false`",
    "level": "warning"},
   {"message":
-   "././././MatchingLogic/Proof.lean:411:6: 'unfold_tautology!' tactic does nothing\nnote: this linter can be disabled with `set_option linter.unusedTactic false`",
+   "././././MatchingLogic/Proof.lean:414:6: 'unfold_tautology!' tactic does nothing\nnote: this linter can be disabled with `set_option linter.unusedTactic false`",
    "level": "warning"},
   {"message":
-   "././././MatchingLogic/Proof.lean:421:6: 'unfold_tautology!' tactic does nothing\nnote: this linter can be disabled with `set_option linter.unusedTactic false`",
+   "././././MatchingLogic/Proof.lean:424:6: 'unfold_tautology!' tactic does nothing\nnote: this linter can be disabled with `set_option linter.unusedTactic false`",
    "level": "warning"},
   {"message":
-   "././././MatchingLogic/Proof.lean:426:6: 'unfold_tautology!' tactic does nothing\nnote: this linter can be disabled with `set_option linter.unusedTactic false`",
+   "././././MatchingLogic/Proof.lean:429:6: 'unfold_tautology!' tactic does nothing\nnote: this linter can be disabled with `set_option linter.unusedTactic false`",
    "level": "warning"},
   {"message":
-   "././././MatchingLogic/Proof.lean:598:10: unused variable `h`\nnote: this linter can be disabled with `set_option linter.unusedVariables false`",
-   "level": "warning"},
-  {"message":
-   "././././MatchingLogic/Proof.lean:609:8: declaration uses 'sorry'",
+   "././././MatchingLogic/Proof.lean:635:10: unused variable `h`\nnote: this linter can be disabled with `set_option linter.unusedVariables false`",
    "level": "warning"}],
- "depHash": "8544033590596527167"}
+ "depHash": "2168876798889499029"}

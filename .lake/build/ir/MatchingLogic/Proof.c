@@ -65,13 +65,14 @@ LEAN_EXPORT lean_object* l_ML_Proof_univGen___rarg(lean_object*, lean_object*, l
 LEAN_EXPORT lean_object* l_ML_Proof_disjImpl2(lean_object*, lean_object*);
 LEAN_EXPORT lean_object* l_ML_Proof_implProjRight(lean_object*, lean_object*);
 LEAN_EXPORT lean_object* l_ML_Proof_implDistribRight(lean_object*, lean_object*);
+LEAN_EXPORT lean_object* l_ML_Proof_implPreservesEquiv(lean_object*, lean_object*);
 lean_object* l_ML_Pattern_substEvar___rarg(lean_object*, lean_object*, lean_object*);
 LEAN_EXPORT lean_object* l_ML_Proof_extraPremise___rarg(lean_object*, lean_object*, lean_object*);
 LEAN_EXPORT lean_object* l_ML_Proof_univQuan___rarg(lean_object*, lean_object*, lean_object*, lean_object*);
 LEAN_EXPORT uint8_t l_ML_Proof_usesKnasterTarski___rarg(lean_object*, lean_object*);
 LEAN_EXPORT lean_object* l_ML_Proof_usesKnasterTarski___rarg___boxed(lean_object*, lean_object*);
 LEAN_EXPORT lean_object* l_ML_Proof_exFalso(lean_object*, lean_object*);
-LEAN_EXPORT lean_object* l_ML_Proof_framingEquiv___rarg(lean_object*);
+LEAN_EXPORT lean_object* l_ML_Proof_framingEquiv___rarg(lean_object*, lean_object*, lean_object*, lean_object*);
 LEAN_EXPORT lean_object* l_ML_Proof_propagationExistR___rarg(lean_object*, lean_object*, lean_object*, lean_object*);
 LEAN_EXPORT lean_object* l_ML_Proof_implDistribLeft(lean_object*, lean_object*);
 uint8_t l_Lean_Syntax_isOfKind(lean_object*, lean_object*);
@@ -79,6 +80,7 @@ static lean_object* l_ML___aux__MatchingLogic__Proof______macroRules__ML__term__
 LEAN_EXPORT lean_object* l_ML_Proof_pushExistInConj___rarg(lean_object*, lean_object*, lean_object*, lean_object*);
 static lean_object* l_ML___aux__MatchingLogic__Proof______macroRules__ML__term_u1d39____1___closed__8;
 static lean_object* l_ML___aux__MatchingLogic__Proof______macroRules__ML__term___u22a2____1___closed__9;
+LEAN_EXPORT lean_object* l_ML_Proof_implPreservesEquivRight___rarg(lean_object*, lean_object*, lean_object*);
 LEAN_EXPORT lean_object* l_ML_Proof_equivSelf___rarg(lean_object*);
 LEAN_EXPORT lean_object* l_ML_Proof_propagationBottom___rarg(lean_object*);
 LEAN_EXPORT lean_object* l_ML_Proof_disjImpl(lean_object*, lean_object*);
@@ -90,23 +92,27 @@ LEAN_EXPORT lean_object* l_ML_Proof_permutationDisj(lean_object*, lean_object*);
 static lean_object* l_ML_term_u1d39_____closed__2;
 LEAN_EXPORT lean_object* l_ML_Proof_implProjRight___rarg(lean_object*, lean_object*);
 static lean_object* l_ML_term___u22a2_____closed__12;
-lean_object* lean_sorry(uint8_t);
 lean_object* l_Lean_Name_mkStr3(lean_object*, lean_object*, lean_object*);
 static lean_object* l_ML_Proof_propagationBottom_x27___rarg___closed__6;
+LEAN_EXPORT lean_object* l_ML_Proof_muMonotone___rarg(lean_object*, lean_object*, lean_object*, lean_object*, lean_object*, lean_object*);
 LEAN_EXPORT lean_object* l_ML_Proof_existSelfImpl(lean_object*, lean_object*);
 LEAN_EXPORT lean_object* l_ML_Proof_implSelf___rarg(lean_object*);
 LEAN_EXPORT lean_object* l_ML_Proof_syllogism___rarg(lean_object*, lean_object*, lean_object*, lean_object*, lean_object*);
 lean_object* l_ML_Pattern_universal___rarg(lean_object*, lean_object*);
+LEAN_EXPORT lean_object* l_ML_Proof_implPreservesEquivRight(lean_object*, lean_object*);
 static lean_object* l_ML___aux__MatchingLogic__Proof______macroRules__ML__term___u22a2____1___closed__6;
 LEAN_EXPORT lean_object* l_ML_Proof_importation___rarg(lean_object*, lean_object*, lean_object*, lean_object*);
 LEAN_EXPORT lean_object* l_ML_Proof_disjIntroAtHyp(lean_object*, lean_object*);
 LEAN_EXPORT lean_object* l_ML_Proof_exportation___rarg(lean_object*, lean_object*, lean_object*, lean_object*);
+LEAN_EXPORT lean_object* l_ML_Proof_add__eq__one__xor__psum(lean_object*, lean_object*, lean_object*);
 LEAN_EXPORT lean_object* l_ML_Proof_size___rarg(lean_object*, lean_object*);
 lean_object* l_Lean_SourceInfo_fromRef(lean_object*, uint8_t);
+LEAN_EXPORT lean_object* l_ML_Proof_implPreservesEquivLeft(lean_object*, lean_object*);
 LEAN_EXPORT lean_object* l_ML_Proof_disjImpl___rarg(lean_object*, lean_object*, lean_object*);
 LEAN_EXPORT lean_object* l_ML_Proof_propagationExist___rarg(lean_object*, lean_object*, lean_object*, lean_object*);
 LEAN_EXPORT lean_object* l_ML_Proof_conjIntroAtConclThm___rarg(lean_object*, lean_object*, lean_object*);
 LEAN_EXPORT lean_object* l_ML_Proof_disjImpl2___rarg(lean_object*, lean_object*, lean_object*, lean_object*);
+LEAN_EXPORT lean_object* l_ML_Proof_existPreservesEquiv___rarg(lean_object*, lean_object*, lean_object*, lean_object*);
 LEAN_EXPORT lean_object* l___private_MatchingLogic_Proof_0__ML_Proof_usesKnasterTarski_match__1_splitter___rarg___boxed(lean_object**);
 static lean_object* l_ML___aux__MatchingLogic__Proof______macroRules__ML__term___u22a2____1___closed__10;
 static lean_object* l_ML_term_u1d39_____closed__5;
@@ -125,6 +131,7 @@ static lean_object* l_ML___aux__MatchingLogic__Proof______macroRules__ML__term__
 lean_object* l_Lean_Syntax_node3(lean_object*, lean_object*, lean_object*, lean_object*, lean_object*);
 LEAN_EXPORT lean_object* l_ML_Proof_doubleNegElim(lean_object*, lean_object*);
 LEAN_EXPORT lean_object* l_ML_Proof_contractionDisj___rarg(lean_object*);
+LEAN_EXPORT lean_object* l_ML_Proof_add__eq__one__xor__psum___boxed(lean_object*, lean_object*, lean_object*);
 lean_object* l_ML_AppContext_insert___rarg(lean_object*, lean_object*);
 LEAN_EXPORT lean_object* l_ML_Proof_propagationBottom_x27(lean_object*, lean_object*);
 LEAN_EXPORT lean_object* l_ML_Proof_propagationBottom(lean_object*, lean_object*);
@@ -164,11 +171,13 @@ LEAN_EXPORT lean_object* l_ML_Proof_disjIntroAtHyp___rarg(lean_object*, lean_obj
 LEAN_EXPORT lean_object* l_ML_Proof_modusPonensThm(lean_object*, lean_object*);
 LEAN_EXPORT lean_object* l_ML_Proof_permuteHyps(lean_object*, lean_object*);
 static lean_object* l_ML_term_u1d39_____closed__1;
+uint8_t lean_nat_dec_eq(lean_object*, lean_object*);
 static lean_object* l_ML___aux__MatchingLogic__Proof______macroRules__ML__term___u22a2____1___closed__8;
 LEAN_EXPORT lean_object* l_ML_Proof_univGeneralization___rarg(lean_object*, lean_object*, lean_object*);
 LEAN_EXPORT lean_object* l_ML_Proof_toRule___rarg(lean_object*, lean_object*, lean_object*, lean_object*);
+LEAN_EXPORT lean_object* l_ML_Proof_muMonotone(lean_object*, lean_object*);
 static lean_object* l_ML___aux__MatchingLogic__Proof______macroRules__ML__term_u1d39____1___closed__6;
-LEAN_EXPORT lean_object* l_ML_Proof_framingEquiv(lean_object*, lean_object*, lean_object*, lean_object*, lean_object*);
+LEAN_EXPORT lean_object* l_ML_Proof_framingEquiv(lean_object*, lean_object*);
 LEAN_EXPORT lean_object* l_ML_Proof_weakeningConj(lean_object*, lean_object*);
 lean_object* l_Lean_Name_mkStr2(lean_object*, lean_object*);
 LEAN_EXPORT lean_object* l_ML_Proof_conjIntroHypConcLeft(lean_object*, lean_object*);
@@ -180,7 +189,9 @@ LEAN_EXPORT lean_object* l_ML_Proof_topImplSelfImplSelf___rarg(lean_object*);
 static lean_object* l_ML_term___u22a2_____closed__11;
 LEAN_EXPORT lean_object* l_ML_Proof_extraPremise(lean_object*, lean_object*);
 LEAN_EXPORT lean_object* l_ML_Proof_disjIntroAtHypThm___rarg(lean_object*, lean_object*, lean_object*);
+LEAN_EXPORT lean_object* l_ML_Proof_conjIntroRule_x27(lean_object*, lean_object*);
 static lean_object* l_ML_term___u22a2_____closed__7;
+LEAN_EXPORT lean_object* l_ML_Proof_implPreservesEquiv___rarg(lean_object*, lean_object*, lean_object*, lean_object*);
 LEAN_EXPORT lean_object* l_ML_Proof_importation(lean_object*, lean_object*);
 static lean_object* l_ML_Proof_propagationBottom___rarg___closed__1;
 LEAN_EXPORT lean_object* l_ML_Proof_propagationDisj(lean_object*, lean_object*);
@@ -200,6 +211,7 @@ static lean_object* l_ML_Proof_propagationBottom_x27___rarg___closed__2;
 LEAN_EXPORT lean_object* l_ML_Proof_univImplSelf(lean_object*, lean_object*);
 LEAN_EXPORT lean_object* l_ML_Proof_negImplIntro___rarg(lean_object*, lean_object*, lean_object*);
 LEAN_EXPORT lean_object* l_ML___aux__MatchingLogic__Proof______unexpand__ML__Proof__modusPonens__1___boxed(lean_object*, lean_object*, lean_object*);
+LEAN_EXPORT lean_object* l_ML_Proof_implPreservesEquivLeft___rarg(lean_object*, lean_object*, lean_object*);
 LEAN_EXPORT lean_object* l_ML_Proof_pushConjInExist___rarg(lean_object*, lean_object*, lean_object*, lean_object*);
 static lean_object* l_ML_Proof_propagationBottom___rarg___closed__2;
 static lean_object* l_ML___aux__MatchingLogic__Proof______macroRules__ML__term_u1d39____1___closed__1;
@@ -212,6 +224,7 @@ lean_object* l_Lean_Name_mkStr4(lean_object*, lean_object*, lean_object*, lean_o
 static lean_object* l_ML_Proof_propagationBottom_x27___rarg___closed__5;
 LEAN_EXPORT lean_object* l_ML_Proof_propagationBottomR(lean_object*, lean_object*);
 LEAN_EXPORT lean_object* l_ML___aux__MatchingLogic__Proof______unexpand__ML__Proof__1___boxed(lean_object*, lean_object*, lean_object*);
+LEAN_EXPORT lean_object* l_ML_Proof_existPreservesEquiv(lean_object*, lean_object*);
 static lean_object* l_ML_term___u22a2_____closed__9;
 LEAN_EXPORT lean_object* l_ML_Proof_excluddedMiddle(lean_object*, lean_object*);
 LEAN_EXPORT lean_object* l_ML_Proof_disjIntroRight___rarg(lean_object*, lean_object*);
@@ -232,11 +245,11 @@ LEAN_EXPORT lean_object* l_ML_Proof_propagationDisj___rarg(lean_object*, lean_ob
 LEAN_EXPORT lean_object* l_ML_Proof_exfalsoMu___rarg(lean_object*, lean_object*);
 LEAN_EXPORT lean_object* l_ML_Proof_framing___rarg___boxed(lean_object*, lean_object*, lean_object*, lean_object*);
 LEAN_EXPORT lean_object* l_ML_Proof_permutationConj(lean_object*, lean_object*);
+LEAN_EXPORT lean_object* l_ML_Proof_conjIntroRule_x27___rarg(lean_object*, lean_object*, lean_object*, lean_object*);
 LEAN_EXPORT lean_object* l_ML_Proof_contractionConj(lean_object*, lean_object*);
 LEAN_EXPORT lean_object* l_ML_Proof_modusPonensThm___rarg(lean_object*, lean_object*, lean_object*);
 static lean_object* l_ML_term___u22a2_____closed__2;
 static lean_object* l_ML_term___u22a2_____closed__1;
-LEAN_EXPORT lean_object* l_ML_Proof_framingEquiv___boxed(lean_object*, lean_object*, lean_object*, lean_object*, lean_object*);
 LEAN_EXPORT lean_object* l_ML_Proof_doubleNegIntro___rarg(lean_object*);
 static lean_object* l_ML_term___u22a2_____closed__4;
 static lean_object* _init_l_ML_term___u22a2_____closed__1() {
@@ -4452,6 +4465,159 @@ x_3 = lean_alloc_closure((void*)(l_ML_Proof_selfImplTopImplSelf___rarg), 1, 0);
 return x_3;
 }
 }
+LEAN_EXPORT lean_object* l_ML_Proof_conjIntroRule_x27___rarg(lean_object* x_1, lean_object* x_2, lean_object* x_3, lean_object* x_4) {
+_start:
+{
+lean_object* x_5; lean_object* x_6; lean_object* x_7; lean_object* x_8; lean_object* x_9; lean_object* x_10; lean_object* x_11; lean_object* x_12; lean_object* x_13; lean_object* x_14; lean_object* x_15; lean_object* x_16; 
+x_5 = l_ML_Proof_topImplSelfImplSelf___rarg___closed__1;
+lean_inc(x_1);
+x_6 = lean_alloc_ctor(5, 2, 0);
+lean_ctor_set(x_6, 0, x_5);
+lean_ctor_set(x_6, 1, x_1);
+lean_inc(x_1);
+x_7 = l_ML_Proof_selfImplTopImplSelf___rarg(x_1);
+lean_inc(x_1);
+x_8 = lean_alloc_ctor(2, 4, 0);
+lean_ctor_set(x_8, 0, x_1);
+lean_ctor_set(x_8, 1, x_6);
+lean_ctor_set(x_8, 2, x_3);
+lean_ctor_set(x_8, 3, x_7);
+lean_inc(x_2);
+x_9 = lean_alloc_ctor(5, 2, 0);
+lean_ctor_set(x_9, 0, x_5);
+lean_ctor_set(x_9, 1, x_2);
+lean_inc(x_2);
+x_10 = l_ML_Proof_selfImplTopImplSelf___rarg(x_2);
+lean_inc(x_2);
+x_11 = lean_alloc_ctor(2, 4, 0);
+lean_ctor_set(x_11, 0, x_2);
+lean_ctor_set(x_11, 1, x_9);
+lean_ctor_set(x_11, 2, x_4);
+lean_ctor_set(x_11, 3, x_10);
+lean_inc(x_2);
+lean_inc(x_1);
+x_12 = l_ML_Proof_conjIntroRule___rarg(x_5, x_1, x_2, x_8, x_11);
+x_13 = l_ML_Pattern_conjunction___rarg(x_1, x_2);
+lean_inc(x_13);
+x_14 = lean_alloc_ctor(5, 2, 0);
+lean_ctor_set(x_14, 0, x_5);
+lean_ctor_set(x_14, 1, x_13);
+lean_inc(x_13);
+x_15 = l_ML_Proof_topImplSelfImplSelf___rarg(x_13);
+x_16 = lean_alloc_ctor(2, 4, 0);
+lean_ctor_set(x_16, 0, x_14);
+lean_ctor_set(x_16, 1, x_13);
+lean_ctor_set(x_16, 2, x_12);
+lean_ctor_set(x_16, 3, x_15);
+return x_16;
+}
+}
+LEAN_EXPORT lean_object* l_ML_Proof_conjIntroRule_x27(lean_object* x_1, lean_object* x_2) {
+_start:
+{
+lean_object* x_3; 
+x_3 = lean_alloc_closure((void*)(l_ML_Proof_conjIntroRule_x27___rarg), 4, 0);
+return x_3;
+}
+}
+LEAN_EXPORT lean_object* l_ML_Proof_implPreservesEquiv___rarg(lean_object* x_1, lean_object* x_2, lean_object* x_3, lean_object* x_4) {
+_start:
+{
+lean_object* x_5; lean_object* x_6; lean_object* x_7; lean_object* x_8; lean_object* x_9; lean_object* x_10; lean_object* x_11; lean_object* x_12; 
+lean_inc(x_2);
+lean_inc(x_1);
+x_5 = l_ML_Pattern_equivalence___rarg(x_1, x_2);
+lean_inc(x_4);
+lean_inc(x_3);
+x_6 = l_ML_Pattern_equivalence___rarg(x_3, x_4);
+x_7 = lean_alloc_ctor(5, 2, 0);
+lean_ctor_set(x_7, 0, x_1);
+lean_ctor_set(x_7, 1, x_3);
+x_8 = lean_alloc_ctor(5, 2, 0);
+lean_ctor_set(x_8, 0, x_2);
+lean_ctor_set(x_8, 1, x_4);
+x_9 = l_ML_Pattern_equivalence___rarg(x_7, x_8);
+x_10 = lean_alloc_ctor(5, 2, 0);
+lean_ctor_set(x_10, 0, x_6);
+lean_ctor_set(x_10, 1, x_9);
+x_11 = lean_alloc_ctor(5, 2, 0);
+lean_ctor_set(x_11, 0, x_5);
+lean_ctor_set(x_11, 1, x_10);
+x_12 = lean_alloc_ctor(1, 1, 0);
+lean_ctor_set(x_12, 0, x_11);
+return x_12;
+}
+}
+LEAN_EXPORT lean_object* l_ML_Proof_implPreservesEquiv(lean_object* x_1, lean_object* x_2) {
+_start:
+{
+lean_object* x_3; 
+x_3 = lean_alloc_closure((void*)(l_ML_Proof_implPreservesEquiv___rarg), 4, 0);
+return x_3;
+}
+}
+LEAN_EXPORT lean_object* l_ML_Proof_implPreservesEquivLeft___rarg(lean_object* x_1, lean_object* x_2, lean_object* x_3) {
+_start:
+{
+lean_object* x_4; lean_object* x_5; lean_object* x_6; lean_object* x_7; lean_object* x_8; lean_object* x_9; 
+lean_inc(x_2);
+lean_inc(x_1);
+x_4 = l_ML_Pattern_equivalence___rarg(x_1, x_2);
+lean_inc(x_3);
+x_5 = lean_alloc_ctor(5, 2, 0);
+lean_ctor_set(x_5, 0, x_3);
+lean_ctor_set(x_5, 1, x_1);
+x_6 = lean_alloc_ctor(5, 2, 0);
+lean_ctor_set(x_6, 0, x_3);
+lean_ctor_set(x_6, 1, x_2);
+x_7 = l_ML_Pattern_equivalence___rarg(x_5, x_6);
+x_8 = lean_alloc_ctor(5, 2, 0);
+lean_ctor_set(x_8, 0, x_4);
+lean_ctor_set(x_8, 1, x_7);
+x_9 = lean_alloc_ctor(1, 1, 0);
+lean_ctor_set(x_9, 0, x_8);
+return x_9;
+}
+}
+LEAN_EXPORT lean_object* l_ML_Proof_implPreservesEquivLeft(lean_object* x_1, lean_object* x_2) {
+_start:
+{
+lean_object* x_3; 
+x_3 = lean_alloc_closure((void*)(l_ML_Proof_implPreservesEquivLeft___rarg), 3, 0);
+return x_3;
+}
+}
+LEAN_EXPORT lean_object* l_ML_Proof_implPreservesEquivRight___rarg(lean_object* x_1, lean_object* x_2, lean_object* x_3) {
+_start:
+{
+lean_object* x_4; lean_object* x_5; lean_object* x_6; lean_object* x_7; lean_object* x_8; lean_object* x_9; 
+lean_inc(x_2);
+lean_inc(x_1);
+x_4 = l_ML_Pattern_equivalence___rarg(x_1, x_2);
+lean_inc(x_3);
+x_5 = lean_alloc_ctor(5, 2, 0);
+lean_ctor_set(x_5, 0, x_1);
+lean_ctor_set(x_5, 1, x_3);
+x_6 = lean_alloc_ctor(5, 2, 0);
+lean_ctor_set(x_6, 0, x_2);
+lean_ctor_set(x_6, 1, x_3);
+x_7 = l_ML_Pattern_equivalence___rarg(x_5, x_6);
+x_8 = lean_alloc_ctor(5, 2, 0);
+lean_ctor_set(x_8, 0, x_4);
+lean_ctor_set(x_8, 1, x_7);
+x_9 = lean_alloc_ctor(1, 1, 0);
+lean_ctor_set(x_9, 0, x_8);
+return x_9;
+}
+}
+LEAN_EXPORT lean_object* l_ML_Proof_implPreservesEquivRight(lean_object* x_1, lean_object* x_2) {
+_start:
+{
+lean_object* x_3; 
+x_3 = lean_alloc_closure((void*)(l_ML_Proof_implPreservesEquivRight___rarg), 3, 0);
+return x_3;
+}
+}
 LEAN_EXPORT lean_object* l_ML_Proof_implExistSelf___rarg(lean_object* x_1, lean_object* x_2) {
 _start:
 {
@@ -4721,6 +4887,104 @@ _start:
 {
 lean_object* x_3; 
 x_3 = lean_alloc_closure((void*)(l_ML_Proof_pushConjInExist___rarg), 4, 0);
+return x_3;
+}
+}
+LEAN_EXPORT lean_object* l_ML_Proof_existPreservesEquiv___rarg(lean_object* x_1, lean_object* x_2, lean_object* x_3, lean_object* x_4) {
+_start:
+{
+lean_object* x_5; lean_object* x_6; lean_object* x_7; lean_object* x_8; lean_object* x_9; lean_object* x_10; lean_object* x_11; lean_object* x_12; lean_object* x_13; lean_object* x_14; lean_object* x_15; lean_object* x_16; lean_object* x_17; lean_object* x_18; lean_object* x_19; lean_object* x_20; lean_object* x_21; lean_object* x_22; 
+lean_inc_n(x_3, 2);
+lean_inc(x_2);
+x_5 = lean_alloc_ctor(3, 3, 0);
+lean_ctor_set(x_5, 0, x_2);
+lean_ctor_set(x_5, 1, x_3);
+lean_ctor_set(x_5, 2, x_3);
+lean_inc(x_2);
+lean_inc(x_3);
+x_6 = lean_alloc_ctor(6, 2, 0);
+lean_ctor_set(x_6, 0, x_3);
+lean_ctor_set(x_6, 1, x_2);
+lean_inc(x_2);
+lean_inc(x_1);
+x_7 = lean_alloc_ctor(5, 2, 0);
+lean_ctor_set(x_7, 0, x_1);
+lean_ctor_set(x_7, 1, x_2);
+lean_inc(x_1);
+lean_inc(x_2);
+x_8 = lean_alloc_ctor(5, 2, 0);
+lean_ctor_set(x_8, 0, x_2);
+lean_ctor_set(x_8, 1, x_1);
+lean_inc(x_8);
+lean_inc(x_7);
+x_9 = l_ML_Pattern_conjunction___rarg(x_7, x_8);
+lean_inc(x_8);
+lean_inc(x_7);
+x_10 = l_ML_Proof_weakeningConj___rarg(x_7, x_8);
+lean_inc(x_4);
+lean_inc(x_7);
+lean_inc(x_9);
+x_11 = lean_alloc_ctor(2, 4, 0);
+lean_ctor_set(x_11, 0, x_9);
+lean_ctor_set(x_11, 1, x_7);
+lean_ctor_set(x_11, 2, x_4);
+lean_ctor_set(x_11, 3, x_10);
+lean_inc(x_6);
+lean_inc(x_2);
+lean_inc(x_1);
+x_12 = l_ML_Proof_syllogism___rarg(x_1, x_2, x_6, x_11, x_5);
+lean_inc(x_3);
+lean_inc(x_6);
+lean_inc(x_1);
+x_13 = lean_alloc_ctor(4, 4, 0);
+lean_ctor_set(x_13, 0, x_1);
+lean_ctor_set(x_13, 1, x_6);
+lean_ctor_set(x_13, 2, x_3);
+lean_ctor_set(x_13, 3, x_12);
+lean_inc(x_1);
+lean_inc(x_3);
+x_14 = lean_alloc_ctor(6, 2, 0);
+lean_ctor_set(x_14, 0, x_3);
+lean_ctor_set(x_14, 1, x_1);
+lean_inc(x_8);
+x_15 = l_ML_Proof_conjElimRight___rarg(x_7, x_8);
+x_16 = lean_alloc_ctor(2, 4, 0);
+lean_ctor_set(x_16, 0, x_9);
+lean_ctor_set(x_16, 1, x_8);
+lean_ctor_set(x_16, 2, x_4);
+lean_ctor_set(x_16, 3, x_15);
+lean_inc_n(x_3, 2);
+lean_inc(x_1);
+x_17 = lean_alloc_ctor(3, 3, 0);
+lean_ctor_set(x_17, 0, x_1);
+lean_ctor_set(x_17, 1, x_3);
+lean_ctor_set(x_17, 2, x_3);
+lean_inc(x_14);
+lean_inc(x_2);
+x_18 = l_ML_Proof_syllogism___rarg(x_2, x_1, x_14, x_16, x_17);
+lean_inc(x_14);
+x_19 = lean_alloc_ctor(4, 4, 0);
+lean_ctor_set(x_19, 0, x_2);
+lean_ctor_set(x_19, 1, x_14);
+lean_ctor_set(x_19, 2, x_3);
+lean_ctor_set(x_19, 3, x_18);
+lean_inc(x_6);
+lean_inc(x_14);
+x_20 = lean_alloc_ctor(5, 2, 0);
+lean_ctor_set(x_20, 0, x_14);
+lean_ctor_set(x_20, 1, x_6);
+x_21 = lean_alloc_ctor(5, 2, 0);
+lean_ctor_set(x_21, 0, x_6);
+lean_ctor_set(x_21, 1, x_14);
+x_22 = l_ML_Proof_conjIntroRule_x27___rarg(x_20, x_21, x_13, x_19);
+return x_22;
+}
+}
+LEAN_EXPORT lean_object* l_ML_Proof_existPreservesEquiv(lean_object* x_1, lean_object* x_2) {
+_start:
+{
+lean_object* x_3; 
+x_3 = lean_alloc_closure((void*)(l_ML_Proof_existPreservesEquiv___rarg), 4, 0);
 return x_3;
 }
 }
@@ -6047,33 +6311,70 @@ lean_dec(x_1);
 return x_5;
 }
 }
-LEAN_EXPORT lean_object* l_ML_Proof_framingEquiv___rarg(lean_object* x_1) {
+LEAN_EXPORT lean_object* l_ML_Proof_framingEquiv___rarg(lean_object* x_1, lean_object* x_2, lean_object* x_3, lean_object* x_4) {
 _start:
 {
-uint8_t x_2; lean_object* x_3; lean_object* x_4; 
-x_2 = 0;
-x_3 = lean_sorry(x_2);
-x_4 = lean_apply_1(x_3, x_1);
-return x_4;
+lean_object* x_5; lean_object* x_6; lean_object* x_7; lean_object* x_8; lean_object* x_9; lean_object* x_10; lean_object* x_11; lean_object* x_12; lean_object* x_13; lean_object* x_14; lean_object* x_15; lean_object* x_16; lean_object* x_17; lean_object* x_18; 
+lean_inc(x_2);
+lean_inc(x_1);
+x_5 = lean_alloc_ctor(5, 2, 0);
+lean_ctor_set(x_5, 0, x_1);
+lean_ctor_set(x_5, 1, x_2);
+lean_inc(x_1);
+lean_inc(x_2);
+x_6 = lean_alloc_ctor(5, 2, 0);
+lean_ctor_set(x_6, 0, x_2);
+lean_ctor_set(x_6, 1, x_1);
+lean_inc(x_6);
+lean_inc(x_5);
+x_7 = l_ML_Pattern_conjunction___rarg(x_5, x_6);
+lean_inc(x_6);
+lean_inc(x_5);
+x_8 = l_ML_Proof_weakeningConj___rarg(x_5, x_6);
+lean_inc(x_4);
+lean_inc(x_5);
+lean_inc(x_7);
+x_9 = lean_alloc_ctor(2, 4, 0);
+lean_ctor_set(x_9, 0, x_7);
+lean_ctor_set(x_9, 1, x_5);
+lean_ctor_set(x_9, 2, x_4);
+lean_ctor_set(x_9, 3, x_8);
+lean_inc(x_6);
+x_10 = l_ML_Proof_conjElimRight___rarg(x_5, x_6);
+x_11 = lean_alloc_ctor(2, 4, 0);
+lean_ctor_set(x_11, 0, x_7);
+lean_ctor_set(x_11, 1, x_6);
+lean_ctor_set(x_11, 2, x_4);
+lean_ctor_set(x_11, 3, x_10);
+lean_inc(x_3);
+x_12 = l_ML_Proof_framing___rarg(x_1, x_2, x_3, x_9);
+lean_dec(x_9);
+lean_inc(x_3);
+x_13 = l_ML_Proof_framing___rarg(x_2, x_1, x_3, x_11);
+lean_dec(x_11);
+lean_inc(x_3);
+x_14 = l_ML_AppContext_insert___rarg(x_1, x_3);
+lean_dec(x_1);
+x_15 = l_ML_AppContext_insert___rarg(x_2, x_3);
+lean_dec(x_2);
+lean_inc(x_15);
+lean_inc(x_14);
+x_16 = lean_alloc_ctor(5, 2, 0);
+lean_ctor_set(x_16, 0, x_14);
+lean_ctor_set(x_16, 1, x_15);
+x_17 = lean_alloc_ctor(5, 2, 0);
+lean_ctor_set(x_17, 0, x_15);
+lean_ctor_set(x_17, 1, x_14);
+x_18 = l_ML_Proof_conjIntroRule_x27___rarg(x_16, x_17, x_12, x_13);
+return x_18;
 }
 }
-LEAN_EXPORT lean_object* l_ML_Proof_framingEquiv(lean_object* x_1, lean_object* x_2, lean_object* x_3, lean_object* x_4, lean_object* x_5) {
+LEAN_EXPORT lean_object* l_ML_Proof_framingEquiv(lean_object* x_1, lean_object* x_2) {
 _start:
 {
-lean_object* x_6; 
-x_6 = lean_alloc_closure((void*)(l_ML_Proof_framingEquiv___rarg), 1, 0);
-return x_6;
-}
-}
-LEAN_EXPORT lean_object* l_ML_Proof_framingEquiv___boxed(lean_object* x_1, lean_object* x_2, lean_object* x_3, lean_object* x_4, lean_object* x_5) {
-_start:
-{
-lean_object* x_6; 
-x_6 = l_ML_Proof_framingEquiv(x_1, x_2, x_3, x_4, x_5);
-lean_dec(x_5);
-lean_dec(x_4);
-lean_dec(x_3);
-return x_6;
+lean_object* x_3; 
+x_3 = lean_alloc_closure((void*)(l_ML_Proof_framingEquiv___rarg), 4, 0);
+return x_3;
 }
 }
 LEAN_EXPORT lean_object* l_ML_Proof_doubleNegCtx___rarg(lean_object* x_1, lean_object* x_2, lean_object* x_3) {
@@ -6238,6 +6539,85 @@ _start:
 lean_object* x_3; 
 x_3 = lean_alloc_closure((void*)(l_ML_Proof_exfalsoMu___rarg), 2, 0);
 return x_3;
+}
+}
+LEAN_EXPORT lean_object* l_ML_Proof_muMonotone___rarg(lean_object* x_1, lean_object* x_2, lean_object* x_3, lean_object* x_4, lean_object* x_5, lean_object* x_6) {
+_start:
+{
+lean_object* x_7; lean_object* x_8; lean_object* x_9; lean_object* x_10; lean_object* x_11; lean_object* x_12; lean_object* x_13; lean_object* x_14; 
+lean_inc(x_3);
+lean_inc(x_2);
+x_7 = lean_alloc_ctor(5, 2, 0);
+lean_ctor_set(x_7, 0, x_2);
+lean_ctor_set(x_7, 1, x_3);
+lean_inc(x_3);
+lean_inc(x_1);
+x_8 = lean_alloc_ctor(7, 2, 0);
+lean_ctor_set(x_8, 0, x_1);
+lean_ctor_set(x_8, 1, x_3);
+lean_inc(x_1);
+lean_inc(x_8);
+x_9 = lean_alloc_ctor(15, 4, 0);
+lean_ctor_set(x_9, 0, x_7);
+lean_ctor_set(x_9, 1, x_8);
+lean_ctor_set(x_9, 2, x_1);
+lean_ctor_set(x_9, 3, x_6);
+lean_inc(x_1);
+lean_inc(x_3);
+x_10 = lean_alloc_ctor(16, 2, 0);
+lean_ctor_set(x_10, 0, x_3);
+lean_ctor_set(x_10, 1, x_1);
+lean_inc(x_2);
+x_11 = l_ML_Pattern_substSvar___rarg(x_2, x_1, x_8);
+x_12 = l_ML_Pattern_substSvar___rarg(x_3, x_1, x_8);
+lean_inc(x_8);
+x_13 = l_ML_Proof_syllogism___rarg(x_11, x_12, x_8, x_9, x_10);
+x_14 = lean_alloc_ctor(17, 4, 0);
+lean_ctor_set(x_14, 0, x_2);
+lean_ctor_set(x_14, 1, x_8);
+lean_ctor_set(x_14, 2, x_1);
+lean_ctor_set(x_14, 3, x_13);
+return x_14;
+}
+}
+LEAN_EXPORT lean_object* l_ML_Proof_muMonotone(lean_object* x_1, lean_object* x_2) {
+_start:
+{
+lean_object* x_3; 
+x_3 = lean_alloc_closure((void*)(l_ML_Proof_muMonotone___rarg), 6, 0);
+return x_3;
+}
+}
+LEAN_EXPORT lean_object* l_ML_Proof_add__eq__one__xor__psum(lean_object* x_1, lean_object* x_2, lean_object* x_3) {
+_start:
+{
+lean_object* x_4; uint8_t x_5; 
+x_4 = lean_unsigned_to_nat(0u);
+x_5 = lean_nat_dec_eq(x_1, x_4);
+if (x_5 == 0)
+{
+lean_object* x_6; 
+x_6 = lean_alloc_ctor(0, 1, 0);
+lean_ctor_set(x_6, 0, lean_box(0));
+return x_6;
+}
+else
+{
+lean_object* x_7; 
+x_7 = lean_alloc_ctor(1, 1, 0);
+lean_ctor_set(x_7, 0, lean_box(0));
+return x_7;
+}
+}
+}
+LEAN_EXPORT lean_object* l_ML_Proof_add__eq__one__xor__psum___boxed(lean_object* x_1, lean_object* x_2, lean_object* x_3) {
+_start:
+{
+lean_object* x_4; 
+x_4 = l_ML_Proof_add__eq__one__xor__psum(x_1, x_2, x_3);
+lean_dec(x_2);
+lean_dec(x_1);
+return x_4;
 }
 }
 lean_object* initialize_Init(uint8_t builtin, lean_object*);

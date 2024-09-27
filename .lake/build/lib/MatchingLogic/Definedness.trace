@@ -9,16 +9,7 @@
    "././././MatchingLogic/Definedness.lean:151:6: declaration uses 'sorry'",
    "level": "warning"},
   {"message":
-   "././././MatchingLogic/Definedness.lean:163:6: declaration uses 'sorry'",
-   "level": "warning"},
-  {"message":
-   "././././MatchingLogic/Definedness.lean:177:6: declaration uses 'sorry'",
-   "level": "warning"},
-  {"message":
-   "././././MatchingLogic/Definedness.lean:184:6: declaration uses 'sorry'",
-   "level": "warning"},
-  {"message":
-   "././././MatchingLogic/Definedness.lean:186:6: declaration uses 'sorry'",
+   "././././MatchingLogic/Definedness.lean:167:6: declaration uses 'sorry'",
    "level": "warning"},
   {"message":
    "././././MatchingLogic/Definedness.lean:188:6: declaration uses 'sorry'",
@@ -27,9 +18,15 @@
    "././././MatchingLogic/Definedness.lean:190:6: declaration uses 'sorry'",
    "level": "warning"},
   {"message":
-   "././././MatchingLogic/Definedness.lean:192:6: declaration uses 'sorry'",
+   "././././MatchingLogic/Definedness.lean:196:24: unused variable `y`\nnote: this linter can be disabled with `set_option linter.unusedVariables false`",
    "level": "warning"},
   {"message":
-   "././././MatchingLogic/Definedness.lean:216:2: automatically included section variable(s) unused in theorem 'ML.AppContext.not_in_free_evars_insert':\n  [HasDefined 𝕊]\nconsider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:\n  omit [HasDefined 𝕊] in theorem ...\nnote: this linter can be disabled with `set_option linter.unusedSectionVars false`",
+   "././././MatchingLogic/Definedness.lean:214:6: declaration uses 'sorry'",
+   "level": "warning"},
+  {"message":
+   "././././MatchingLogic/Definedness.lean:217:6: declaration uses 'sorry'",
+   "level": "warning"},
+  {"message":
+   "././././MatchingLogic/Definedness.lean:241:2: automatically included section variable(s) unused in theorem 'ML.AppContext.not_in_free_evars_insert':\n  [HasDefined 𝕊]\nconsider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:\n  omit [HasDefined 𝕊] in theorem ...\nnote: this linter can be disabled with `set_option linter.unusedSectionVars false`",
    "level": "warning"}],
- "depHash": "8767382229288483295"}
+ "depHash": "1885590026421010038"}

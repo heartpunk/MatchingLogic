@@ -133,6 +133,17 @@ section Variables
       . simp_all
     | _ => simp [*]
 
+  def countEVar {𝕊} (x : EVar) (φ : Pattern 𝕊) : ℕ :=
+    match φ with
+    | evar y => if x = y then 1 else 0
+    | svar _ => 0
+    | ⊥ => 0
+    | symbol _ => 0
+    | φ ⇒ ψ => φ.countEVar x + ψ.countEVar x
+    | φ ⬝ ψ => φ.countEVar x + ψ.countEVar x
+    | ∃∃ _ φ => φ.countEVar x
+    | μ _ φ => φ.countEVar x
+
   /-- Returns all element variables occurring free in a pattern, as a list. -/
   @[simp]
   def freeEvars : Pattern 𝕊 → List EVar

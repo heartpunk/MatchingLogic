@@ -38,8 +38,34 @@ section EVarSubstitution
 
   section variable {φ ψ : Pattern 𝕊} {x : EVar} {χ : Pattern 𝕊}
 
-    @[simp] theorem subst_evar_implication :
+  -- Definitional lemmas
+
+  @[simp] theorem subst_evar_implication :
       (φ ⇒ ψ)[x ⇐ᵉ χ] = φ[x ⇐ᵉ χ] ⇒ ψ[x ⇐ᵉ χ] := by rfl
+
+  @[simp] theorem subst_evar_application :
+      (φ ⬝ ψ)[x ⇐ᵉ χ] = φ[x ⇐ᵉ χ] ⬝ ψ[x ⇐ᵉ χ] := by rfl
+
+  @[simp] theorem subst_evar_symbol {σ : 𝕊} :
+    (.symbol σ)[x ⇐ᵉ χ] = (.symbol σ) := by rfl
+
+  @[simp] theorem subst_evar_svar {X : SVar} :
+    X[x ⇐ᵉ χ] = X := by rfl
+
+  @[simp] theorem subst_evar_same {x : EVar} :
+    x[x ⇐ᵉ χ] = χ := by simp
+
+  @[simp] theorem subst_evar_distinct {x y : EVar} :
+    x ≠ y → y[x ⇐ᵉ χ] = y := by intros h; simp [h]
+
+  @[simp] theorem subst_evar_exist_same  :
+    (∃∃ x φ)[x ⇐ᵉ χ] = ∃∃ x φ := by simp
+
+  @[simp] theorem subst_evar_exist_distinct {y : EVar }:
+    x ≠ y → (∃∃ y φ)[x ⇐ᵉ χ] = ∃∃ y (φ[x ⇐ᵉ χ]) := by intros h; simp [h]
+
+  @[simp] theorem subst_evar_mu {X : SVar }:
+    (μ X φ)[x ⇐ᵉ χ] = μ X (φ[x ⇐ᵉ χ]) := by rfl
 
   end
 
@@ -58,6 +84,9 @@ section EVarSubstitution
   | φ₁ ⬝ φ₂ | φ₁ ⇒ φ₂ => substitutableForEvarIn x ψ φ₁ ∧ substitutableForEvarIn x ψ φ₂
   | _ => true
 
+  -- Definitional lemmas
+
+  -- @[simp] theorem substitutable_evar_of_exist : False := sorry
 
   theorem substitutable_evar_of_not_free_occ {φ ψ : Pattern 𝕊} {x : EVar} : ¬φ.isFreeEvar x → substitutableForEvarIn x ψ φ := by
     intros h
@@ -69,8 +98,7 @@ section EVarSubstitution
       . simp_all
       . simp_all
     | implication φ₁ φ₂ ih₁ ih₂ | application φ₁ φ₂ ih₁ ih₂ =>
-      simp at *
-      exact ⟨ih₁ h.1, ih₂ h.2⟩
+      simp_all
     | mu _ φ' ih =>
       simp only [substitutableForEvarIn] at *
       exact ih h
@@ -181,6 +209,33 @@ section SVarSubstitution
   notation φ "[" x " ⇐ " ψ "]ˢ" => substSvar φ x ψ
   notation φ "[" x " ⇐ˢ " ψ "]" => substSvar φ x ψ
 
+  section variable {φ ψ : Pattern 𝕊} {X : SVar} {χ : Pattern 𝕊}
+
+    @[simp] theorem subst_svar_implication :
+        (φ ⇒ ψ)[X ⇐ˢ χ] = φ[X ⇐ˢ χ] ⇒ ψ[X ⇐ˢ χ] := by rfl
+
+    @[simp] theorem subst_svar_application :
+        (φ ⬝ ψ)[X ⇐ˢ χ] = φ[X ⇐ˢ χ] ⬝ ψ[X ⇐ˢ χ] := by rfl
+
+    @[simp] theorem subst_svar_symbol {σ : 𝕊} :
+      (.symbol σ)[X ⇐ˢ χ] = (.symbol σ) := by rfl
+
+    @[simp] theorem subst_svar_same :
+      X[X ⇐ˢ χ] = χ := by simp
+
+    @[simp] theorem subst_svar_distinct {Y : SVar} :
+      X ≠ Y → Y[X ⇐ˢ χ] = Y := by intros h; simp [h]
+
+    @[simp] theorem subst_svar_mu_same  :
+      (μ X φ)[X ⇐ˢ χ] = μ X φ := by simp
+
+    @[simp] theorem subst_svar_exist_distinct {Y : SVar}:
+      X ≠ Y → (μ Y φ)[X ⇐ˢ χ] = μ Y (φ[X ⇐ˢ χ]) := by intros h; simp [h]
+
+    @[simp] theorem subst_svar_exist {x : EVar}:
+      (∃∃ x φ)[X ⇐ˢ χ] = ∃∃ x (φ[X ⇐ˢ χ]) := by rfl
+
+  end
 
   /-- `substitutableForSvarIn X ψ φ ` means that `ψ` is substiutable for `X` in `φ`,
       in other words the substitution `φ[X ⇐ ψ]` is capture-avoiding.
@@ -239,6 +294,7 @@ section SVarSubstitution
       . simp [*] at *
       . simp [*] at *
     | _ => simp [*] at *
+
 
   theorem substitutable_evar_of_exist {φ ψ : Pattern 𝕊} {X : SVar} {x : EVar} : ψ.substitutableForSvarIn X (∃∃ x φ) → ψ.substitutableForSvarIn X φ := by
     intros h

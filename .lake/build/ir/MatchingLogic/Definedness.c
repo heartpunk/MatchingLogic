@@ -35,7 +35,6 @@ static lean_object* l_ML___aux__MatchingLogic__Definedness______macroRules__ML__
 static lean_object* l_ML___aux__MatchingLogic__Definedness______macroRules__ML__term___u2208_u2208____1___closed__1;
 LEAN_EXPORT lean_object* l_ML___aux__MatchingLogic__Definedness______unexpand__ML__included__1___boxed(lean_object*, lean_object*, lean_object*);
 static lean_object* l_ML_term_u2308___u2309___closed__1;
-LEAN_EXPORT lean_object* l_ML_memberDistribConj___boxed(lean_object*, lean_object*, lean_object*, lean_object*, lean_object*, lean_object*);
 static lean_object* l_ML_delabDefined___closed__3;
 LEAN_EXPORT lean_object* l_ML_memberElim(lean_object*, lean_object*, lean_object*);
 lean_object* l_Lean_PrettyPrinter_Delaborator_SubExpr_getExpr___at_Lean_PrettyPrinter_Delaborator_getExprKind___spec__1(lean_object*, lean_object*, lean_object*, lean_object*, lean_object*, lean_object*, lean_object*);
@@ -65,13 +64,14 @@ static lean_object* l_ML___aux__MatchingLogic__Definedness______macroRules__ML__
 static lean_object* l_ML___aux__MatchingLogic__Definedness______macroRules__ML__term___u2286_u2286____1___closed__8;
 lean_object* l_Lean_replaceRef(lean_object*, lean_object*);
 static lean_object* l_ML___aux__MatchingLogic__Definedness______macroRules__ML__term___u2261____1___closed__2;
+LEAN_EXPORT lean_object* l_ML_memberDistribCDisjRight___boxed(lean_object*, lean_object*, lean_object*, lean_object*, lean_object*, lean_object*);
 LEAN_EXPORT lean_object* l_ML_definedness_x27___rarg___boxed(lean_object*, lean_object*, lean_object*, lean_object*);
 LEAN_EXPORT uint8_t l_ML_isApplicationOfDefinedSymbolToPattern(lean_object*);
 static lean_object* l_ML_term___u2261_____closed__6;
+LEAN_EXPORT lean_object* l_ML_memberDistribCDisjLeft(lean_object*);
 lean_object* l_ML_Proof_extraPremise___rarg(lean_object*, lean_object*, lean_object*);
 lean_object* l_ML_Proof_univQuan___rarg(lean_object*, lean_object*, lean_object*, lean_object*);
 static lean_object* l_ML___aux__MatchingLogic__Definedness______macroRules__ML__term___u2261____1___closed__8;
-LEAN_EXPORT lean_object* l_ML_memberDistribConj(lean_object*, lean_object*, lean_object*, lean_object*, lean_object*, lean_object*);
 static lean_object* l_ML___aux__MatchingLogic__Definedness______macroRules__ML__term___u2261____1___closed__3;
 static lean_object* l_ML___aux__MatchingLogic__Definedness______macroRules__ML__term_u2308___u2309__1___closed__22;
 LEAN_EXPORT lean_object* l_ML_definedness(lean_object*);
@@ -92,6 +92,7 @@ lean_object* l_ML_Pattern_negation___rarg(lean_object*);
 static lean_object* l_ML_delabDefined___closed__6;
 static lean_object* l_ML_term_u230a___u230b___closed__3;
 static lean_object* l_ML_delabDefined___closed__4;
+LEAN_EXPORT lean_object* l_ML_memberDistribCDisjRight(lean_object*, lean_object*, lean_object*, lean_object*, lean_object*, lean_object*);
 static lean_object* l_ML_delabDefined___closed__2;
 LEAN_EXPORT lean_object* l_ML___aux__MatchingLogic__Definedness______unexpand__ML__member__1___boxed(lean_object*, lean_object*, lean_object*);
 LEAN_EXPORT lean_object* l_ML___aux__MatchingLogic__Definedness______macroRules__ML__term_u230a___u230b__1(lean_object*, lean_object*, lean_object*);
@@ -103,6 +104,7 @@ lean_object* l_List_appendTR___rarg(lean_object*, lean_object*);
 LEAN_EXPORT lean_object* l_ML_memberVar(lean_object*, lean_object*, lean_object*, lean_object*, lean_object*);
 LEAN_EXPORT lean_object* l_ML_equivImplEqual___rarg(lean_object*, lean_object*, lean_object*, lean_object*, lean_object*);
 static lean_object* l_ML___aux__MatchingLogic__Definedness______macroRules__ML__term_u2308___u2309__1___closed__31;
+LEAN_EXPORT lean_object* l_ML_memberDistribCDisjLeft___rarg(lean_object*, lean_object*, lean_object*, lean_object*, lean_object*);
 lean_object* l_ML_Proof_implSelf___rarg(lean_object*);
 static lean_object* l_ML___aux__MatchingLogic__Definedness______macroRules__ML__term_u2308___u2309__1___closed__15;
 lean_object* l_ML_Proof_syllogism___rarg(lean_object*, lean_object*, lean_object*, lean_object*, lean_object*);
@@ -115,7 +117,6 @@ static lean_object* l_ML_term_u2308___u2309___closed__12;
 LEAN_EXPORT lean_object* l_ML_ctxImplDefinedAux1___rarg(lean_object*, lean_object*, lean_object*, lean_object*, lean_object*, lean_object*);
 LEAN_EXPORT lean_object* l_ML_term___u2286_u2286__;
 static lean_object* l_ML_term_u2308___u2309___closed__9;
-LEAN_EXPORT lean_object* l_ML_memberVarRight___boxed(lean_object*, lean_object*, lean_object*, lean_object*, lean_object*);
 lean_object* l_Lean_SourceInfo_fromRef(lean_object*, uint8_t);
 static lean_object* l_ML_delabDefined___closed__1;
 static lean_object* l_ML___aux__MatchingLogic__Definedness______macroRules__ML__term_u2308___u2309__1___closed__27;
@@ -129,6 +130,7 @@ static lean_object* l_ML_isApplicationOfDefinedSymbolToPattern___closed__4;
 static lean_object* l_ML_term_u2308___u2309___closed__8;
 static lean_object* l_ML_term_u230a___u230b___closed__1;
 static lean_object* l_ML_term_u2308___u2309___closed__6;
+LEAN_EXPORT lean_object* l_ML_memberNegRight___rarg(lean_object*, lean_object*, lean_object*, lean_object*, lean_object*, lean_object*);
 LEAN_EXPORT lean_object* l_ML_ctxImplDefined___rarg___boxed(lean_object*, lean_object*, lean_object*, lean_object*, lean_object*);
 static lean_object* l_ML_term___u2208_u2208_____closed__2;
 LEAN_EXPORT lean_object* l_ML_auxTauto___rarg(lean_object*, lean_object*);
@@ -157,7 +159,6 @@ lean_object* l_Lean_Syntax_node2(lean_object*, lean_object*, lean_object*, lean_
 lean_object* l_Lean_Syntax_getArg(lean_object*, lean_object*);
 uint8_t l_Lean_Syntax_matchesNull(lean_object*, lean_object*);
 static lean_object* l_ML_term___u2261_____closed__5;
-LEAN_EXPORT lean_object* l_ML_memberNegLeft___boxed(lean_object*, lean_object*, lean_object*, lean_object*, lean_object*, lean_object*);
 LEAN_EXPORT lean_object* l_ML_memberIntro___rarg(lean_object*, lean_object*, lean_object*, lean_object*, lean_object*, lean_object*);
 LEAN_EXPORT lean_object* l_ML_included___rarg(lean_object*, lean_object*, lean_object*);
 LEAN_EXPORT lean_object* l_ML_memberIntro(lean_object*);
@@ -180,7 +181,8 @@ static lean_object* l_ML___aux__MatchingLogic__Definedness______macroRules__ML__
 LEAN_EXPORT lean_object* l_ML_memberExist(lean_object*, lean_object*, lean_object*, lean_object*, lean_object*, lean_object*, lean_object*);
 static lean_object* l_ML_term_u2308___u2309___closed__7;
 static lean_object* l_ML___aux__MatchingLogic__Definedness______macroRules__ML__term___u2261____1___closed__6;
-LEAN_EXPORT lean_object* l_ML_memberNegLeft(lean_object*, lean_object*, lean_object*, lean_object*, lean_object*, lean_object*);
+LEAN_EXPORT lean_object* l_ML_memberNegLeft(lean_object*);
+LEAN_EXPORT lean_object* l_ML_memberNegLeft___rarg___boxed(lean_object*, lean_object*, lean_object*, lean_object*, lean_object*);
 static lean_object* l_ML___aux__MatchingLogic__Definedness______macroRules__ML__term___u2208_u2208____1___closed__4;
 LEAN_EXPORT lean_object* l_ML_AppContext_CtxDefined___rarg(lean_object*);
 static lean_object* l_ML___aux__MatchingLogic__Definedness______macroRules__ML__term___u2261____1___closed__5;
@@ -204,8 +206,7 @@ static lean_object* l_ML_term_u230a___u230b___closed__6;
 lean_object* l_Lean_Name_mkStr2(lean_object*, lean_object*);
 LEAN_EXPORT lean_object* l_ML_delabDefined(lean_object*, lean_object*, lean_object*, lean_object*, lean_object*, lean_object*, lean_object*);
 LEAN_EXPORT lean_object* l_ML_member(lean_object*);
-LEAN_EXPORT lean_object* l_ML_memberNegRight(lean_object*, lean_object*, lean_object*, lean_object*, lean_object*, lean_object*);
-LEAN_EXPORT lean_object* l_ML_memberVarRight(lean_object*, lean_object*, lean_object*, lean_object*, lean_object*);
+LEAN_EXPORT lean_object* l_ML_memberNegRight(lean_object*);
 static lean_object* l_ML_term_u2308___u2309___closed__3;
 static lean_object* l_ML___aux__MatchingLogic__Definedness______macroRules__ML__term___u2286_u2286____1___closed__5;
 lean_object* l_Lean_Syntax_node1(lean_object*, lean_object*, lean_object*);
@@ -216,6 +217,7 @@ static lean_object* l_ML___aux__MatchingLogic__Definedness______macroRules__ML__
 static lean_object* l_ML___aux__MatchingLogic__Definedness______macroRules__ML__term_u2308___u2309__1___closed__26;
 LEAN_EXPORT lean_object* l_ML_AppContext_CtxDefined(lean_object*);
 static lean_object* l_ML___aux__MatchingLogic__Definedness______macroRules__ML__term_u2308___u2309__1___closed__7;
+LEAN_EXPORT lean_object* l_ML_memberNegLeft___rarg(lean_object*, lean_object*, lean_object*, lean_object*, lean_object*);
 static lean_object* l_ML___aux__MatchingLogic__Definedness______macroRules__ML__term_u2308___u2309__1___closed__25;
 static lean_object* l_ML___aux__MatchingLogic__Definedness______macroRules__ML__term_u230a___u230b__1___closed__4;
 static lean_object* l_ML___aux__MatchingLogic__Definedness______macroRules__ML__term_u2308___u2309__1___closed__21;
@@ -228,6 +230,7 @@ LEAN_EXPORT lean_object* l_ML_included(lean_object*);
 LEAN_EXPORT lean_object* l_ML___aux__MatchingLogic__Definedness______unexpand__ML__total__1___boxed(lean_object*, lean_object*, lean_object*);
 LEAN_EXPORT lean_object* l_ML_Definedness_toCtorIdx(lean_object*);
 static lean_object* l_ML_isApplicationOfDefinedSymbolToPattern___closed__1;
+LEAN_EXPORT lean_object* l_ML_memberNegRight___rarg___boxed(lean_object*, lean_object*, lean_object*, lean_object*, lean_object*, lean_object*);
 static lean_object* l_ML_term_u230a___u230b___closed__9;
 static lean_object* l_ML_isApplicationOfDefinedSymbolToPattern___closed__5;
 lean_object* l_ML_Proof_negImplIntro___rarg(lean_object*, lean_object*, lean_object*);
@@ -235,7 +238,6 @@ static lean_object* l_ML___aux__MatchingLogic__Definedness______macroRules__ML__
 lean_object* l_ML_Proof_pushConjInExist___rarg(lean_object*, lean_object*, lean_object*, lean_object*);
 LEAN_EXPORT lean_object* l_ML_ctxImplDefined(lean_object*);
 lean_object* l_ML_Pattern_disjunction___rarg(lean_object*, lean_object*);
-LEAN_EXPORT lean_object* l_ML_memberNegRight___boxed(lean_object*, lean_object*, lean_object*, lean_object*, lean_object*, lean_object*);
 LEAN_EXPORT lean_object* l_ML___aux__MatchingLogic__Definedness______unexpand__ML__total__1(lean_object*, lean_object*, lean_object*);
 LEAN_EXPORT lean_object* l_ML_memberVarLeft(lean_object*, lean_object*, lean_object*, lean_object*, lean_object*, lean_object*);
 static lean_object* l_ML___aux__MatchingLogic__Definedness______macroRules__ML__term_u2308___u2309__1___closed__13;
@@ -3208,26 +3210,6 @@ lean_dec(x_2);
 return x_7;
 }
 }
-LEAN_EXPORT lean_object* l_ML_memberVarRight(lean_object* x_1, lean_object* x_2, lean_object* x_3, lean_object* x_4, lean_object* x_5) {
-_start:
-{
-uint8_t x_6; lean_object* x_7; 
-x_6 = 0;
-x_7 = lean_sorry(x_6);
-return x_7;
-}
-}
-LEAN_EXPORT lean_object* l_ML_memberVarRight___boxed(lean_object* x_1, lean_object* x_2, lean_object* x_3, lean_object* x_4, lean_object* x_5) {
-_start:
-{
-lean_object* x_6; 
-x_6 = l_ML_memberVarRight(x_1, x_2, x_3, x_4, x_5);
-lean_dec(x_5);
-lean_dec(x_4);
-lean_dec(x_2);
-return x_6;
-}
-}
 LEAN_EXPORT lean_object* l_ML_memberVar(lean_object* x_1, lean_object* x_2, lean_object* x_3, lean_object* x_4, lean_object* x_5) {
 _start:
 {
@@ -3248,28 +3230,237 @@ lean_dec(x_2);
 return x_6;
 }
 }
-LEAN_EXPORT lean_object* l_ML_memberNegLeft(lean_object* x_1, lean_object* x_2, lean_object* x_3, lean_object* x_4, lean_object* x_5, lean_object* x_6) {
+LEAN_EXPORT lean_object* l_ML_memberNegLeft___rarg(lean_object* x_1, lean_object* x_2, lean_object* x_3, lean_object* x_4, lean_object* x_5) {
 _start:
 {
-uint8_t x_7; lean_object* x_8; 
-x_7 = 0;
-x_8 = lean_sorry(x_7);
-return x_8;
+uint8_t x_6; lean_object* x_7; lean_object* x_8; lean_object* x_9; lean_object* x_10; lean_object* x_11; lean_object* x_12; lean_object* x_13; lean_object* x_14; lean_object* x_15; lean_object* x_16; lean_object* x_17; lean_object* x_18; lean_object* x_19; lean_object* x_20; 
+x_6 = 0;
+x_7 = lean_sorry(x_6);
+x_8 = lean_alloc_ctor(3, 1, 0);
+lean_ctor_set(x_8, 0, x_1);
+x_9 = lean_alloc_ctor(0, 1, 0);
+lean_ctor_set(x_9, 0, x_4);
+lean_inc(x_3);
+x_10 = l_ML_Pattern_negation___rarg(x_3);
+lean_inc(x_9);
+x_11 = l_ML_Pattern_conjunction___rarg(x_9, x_10);
+lean_inc(x_8);
+x_12 = lean_alloc_ctor(4, 2, 0);
+lean_ctor_set(x_12, 0, x_8);
+lean_ctor_set(x_12, 1, x_11);
+x_13 = l_ML_Pattern_conjunction___rarg(x_9, x_3);
+x_14 = lean_alloc_ctor(4, 2, 0);
+lean_ctor_set(x_14, 0, x_8);
+lean_ctor_set(x_14, 1, x_13);
+lean_inc(x_14);
+lean_inc(x_12);
+x_15 = l_ML_Pattern_conjunction___rarg(x_12, x_14);
+x_16 = l_ML_Pattern_negation___rarg(x_15);
+lean_inc(x_14);
+x_17 = l_ML_Pattern_negation___rarg(x_14);
+lean_inc(x_12);
+x_18 = lean_alloc_ctor(5, 2, 0);
+lean_ctor_set(x_18, 0, x_12);
+lean_ctor_set(x_18, 1, x_17);
+x_19 = l_ML_Proof_negConjAsImpl___rarg(x_12, x_14);
+x_20 = lean_alloc_ctor(2, 4, 0);
+lean_ctor_set(x_20, 0, x_16);
+lean_ctor_set(x_20, 1, x_18);
+lean_ctor_set(x_20, 2, x_7);
+lean_ctor_set(x_20, 3, x_19);
+return x_20;
 }
 }
-LEAN_EXPORT lean_object* l_ML_memberNegLeft___boxed(lean_object* x_1, lean_object* x_2, lean_object* x_3, lean_object* x_4, lean_object* x_5, lean_object* x_6) {
+LEAN_EXPORT lean_object* l_ML_memberNegLeft(lean_object* x_1) {
+_start:
+{
+lean_object* x_2; 
+x_2 = lean_alloc_closure((void*)(l_ML_memberNegLeft___rarg___boxed), 5, 0);
+return x_2;
+}
+}
+LEAN_EXPORT lean_object* l_ML_memberNegLeft___rarg___boxed(lean_object* x_1, lean_object* x_2, lean_object* x_3, lean_object* x_4, lean_object* x_5) {
+_start:
+{
+lean_object* x_6; 
+x_6 = l_ML_memberNegLeft___rarg(x_1, x_2, x_3, x_4, x_5);
+lean_dec(x_5);
+return x_6;
+}
+}
+LEAN_EXPORT lean_object* l_ML_memberNegRight___rarg(lean_object* x_1, lean_object* x_2, lean_object* x_3, lean_object* x_4, lean_object* x_5, lean_object* x_6) {
+_start:
+{
+lean_object* x_7; lean_object* x_8; lean_object* x_9; lean_object* x_10; lean_object* x_11; lean_object* x_12; lean_object* x_13; lean_object* x_14; lean_object* x_15; lean_object* x_16; lean_object* x_17; lean_object* x_18; lean_object* x_19; lean_object* x_20; lean_object* x_21; lean_object* x_22; lean_object* x_23; lean_object* x_24; lean_object* x_25; lean_object* x_26; lean_object* x_27; lean_object* x_28; lean_object* x_29; lean_object* x_30; lean_object* x_31; lean_object* x_32; lean_object* x_33; 
+lean_inc(x_5);
+lean_inc(x_1);
+x_7 = l_ML_definedness_x27___rarg(x_1, lean_box(0), x_3, x_5);
+x_8 = lean_alloc_ctor(0, 1, 0);
+lean_ctor_set(x_8, 0, x_5);
+lean_inc(x_4);
+lean_inc(x_8);
+x_9 = l_ML_Pattern_conjunction___rarg(x_8, x_4);
+x_10 = l_ML_Pattern_negation___rarg(x_4);
+lean_inc(x_10);
+lean_inc(x_8);
+x_11 = l_ML_Pattern_conjunction___rarg(x_8, x_10);
+lean_inc(x_11);
+lean_inc(x_9);
+x_12 = l_ML_Pattern_disjunction___rarg(x_9, x_11);
+lean_inc(x_1);
+x_13 = lean_alloc_ctor(3, 1, 0);
+lean_ctor_set(x_13, 0, x_1);
+lean_inc(x_12);
+lean_inc(x_8);
+x_14 = lean_alloc_ctor(5, 2, 0);
+lean_ctor_set(x_14, 0, x_8);
+lean_ctor_set(x_14, 1, x_12);
+x_15 = lean_alloc_ctor(1, 1, 0);
+lean_ctor_set(x_15, 0, x_14);
+lean_inc(x_13);
+lean_inc(x_12);
+lean_inc(x_8);
+x_16 = lean_alloc_ctor(14, 4, 0);
+lean_ctor_set(x_16, 0, x_8);
+lean_ctor_set(x_16, 1, x_12);
+lean_ctor_set(x_16, 2, x_13);
+lean_ctor_set(x_16, 3, x_15);
+lean_inc(x_8);
+lean_inc(x_13);
+x_17 = lean_alloc_ctor(4, 2, 0);
+lean_ctor_set(x_17, 0, x_13);
+lean_ctor_set(x_17, 1, x_8);
+lean_inc(x_13);
+x_18 = lean_alloc_ctor(4, 2, 0);
+lean_ctor_set(x_18, 0, x_13);
+lean_ctor_set(x_18, 1, x_12);
+x_19 = lean_alloc_ctor(2, 4, 0);
+lean_ctor_set(x_19, 0, x_17);
+lean_ctor_set(x_19, 1, x_18);
+lean_ctor_set(x_19, 2, x_7);
+lean_ctor_set(x_19, 3, x_16);
+x_20 = l_ML_Pattern_negation___rarg(x_8);
+lean_inc(x_10);
+lean_inc(x_20);
+x_21 = l_ML_Pattern_disjunction___rarg(x_20, x_10);
+x_22 = l_ML_Pattern_negation___rarg(x_21);
+x_23 = l_ML_Pattern_negation___rarg(x_10);
+x_24 = l_ML_Pattern_disjunction___rarg(x_20, x_23);
+x_25 = l_ML_Pattern_negation___rarg(x_24);
+lean_inc(x_25);
+lean_inc(x_22);
+x_26 = l_ML_Pattern_disjunction___rarg(x_22, x_25);
+x_27 = l_ML_AppContext_CtxDefined___rarg(x_1);
+lean_inc(x_27);
+x_28 = l_ML_AppContext_insert___rarg(x_26, x_27);
+lean_dec(x_26);
+lean_inc(x_13);
+x_29 = lean_alloc_ctor(4, 2, 0);
+lean_ctor_set(x_29, 0, x_13);
+lean_ctor_set(x_29, 1, x_9);
+x_30 = lean_alloc_ctor(4, 2, 0);
+lean_ctor_set(x_30, 0, x_13);
+lean_ctor_set(x_30, 1, x_11);
+x_31 = l_ML_Pattern_disjunction___rarg(x_29, x_30);
+x_32 = l_ML_Proof_propagationDisj___rarg(x_22, x_25, x_27);
+x_33 = lean_alloc_ctor(2, 4, 0);
+lean_ctor_set(x_33, 0, x_28);
+lean_ctor_set(x_33, 1, x_31);
+lean_ctor_set(x_33, 2, x_19);
+lean_ctor_set(x_33, 3, x_32);
+return x_33;
+}
+}
+LEAN_EXPORT lean_object* l_ML_memberNegRight(lean_object* x_1) {
+_start:
+{
+lean_object* x_2; 
+x_2 = lean_alloc_closure((void*)(l_ML_memberNegRight___rarg___boxed), 6, 0);
+return x_2;
+}
+}
+LEAN_EXPORT lean_object* l_ML_memberNegRight___rarg___boxed(lean_object* x_1, lean_object* x_2, lean_object* x_3, lean_object* x_4, lean_object* x_5, lean_object* x_6) {
 _start:
 {
 lean_object* x_7; 
-x_7 = l_ML_memberNegLeft(x_1, x_2, x_3, x_4, x_5, x_6);
+x_7 = l_ML_memberNegRight___rarg(x_1, x_2, x_3, x_4, x_5, x_6);
 lean_dec(x_6);
-lean_dec(x_5);
-lean_dec(x_4);
-lean_dec(x_2);
+lean_dec(x_3);
 return x_7;
 }
 }
-LEAN_EXPORT lean_object* l_ML_memberNegRight(lean_object* x_1, lean_object* x_2, lean_object* x_3, lean_object* x_4, lean_object* x_5, lean_object* x_6) {
+LEAN_EXPORT lean_object* l_ML_memberDistribCDisjLeft___rarg(lean_object* x_1, lean_object* x_2, lean_object* x_3, lean_object* x_4, lean_object* x_5) {
+_start:
+{
+lean_object* x_6; lean_object* x_7; lean_object* x_8; lean_object* x_9; lean_object* x_10; lean_object* x_11; lean_object* x_12; lean_object* x_13; lean_object* x_14; lean_object* x_15; lean_object* x_16; lean_object* x_17; lean_object* x_18; lean_object* x_19; lean_object* x_20; lean_object* x_21; lean_object* x_22; lean_object* x_23; lean_object* x_24; lean_object* x_25; 
+x_6 = lean_alloc_ctor(0, 1, 0);
+lean_ctor_set(x_6, 0, x_3);
+x_7 = lean_alloc_ctor(0, 1, 0);
+lean_ctor_set(x_7, 0, x_4);
+x_8 = lean_alloc_ctor(0, 1, 0);
+lean_ctor_set(x_8, 0, x_5);
+lean_inc(x_8);
+lean_inc(x_7);
+x_9 = l_ML_Pattern_disjunction___rarg(x_7, x_8);
+lean_inc(x_6);
+x_10 = l_ML_Pattern_conjunction___rarg(x_6, x_9);
+lean_inc(x_6);
+x_11 = l_ML_Pattern_conjunction___rarg(x_6, x_7);
+x_12 = l_ML_Pattern_conjunction___rarg(x_6, x_8);
+lean_inc(x_12);
+lean_inc(x_11);
+x_13 = l_ML_Pattern_disjunction___rarg(x_11, x_12);
+lean_inc(x_13);
+lean_inc(x_10);
+x_14 = lean_alloc_ctor(5, 2, 0);
+lean_ctor_set(x_14, 0, x_10);
+lean_ctor_set(x_14, 1, x_13);
+x_15 = lean_alloc_ctor(1, 1, 0);
+lean_ctor_set(x_15, 0, x_14);
+lean_inc(x_1);
+x_16 = lean_alloc_ctor(3, 1, 0);
+lean_ctor_set(x_16, 0, x_1);
+lean_inc(x_16);
+lean_inc(x_13);
+lean_inc(x_10);
+x_17 = lean_alloc_ctor(14, 4, 0);
+lean_ctor_set(x_17, 0, x_10);
+lean_ctor_set(x_17, 1, x_13);
+lean_ctor_set(x_17, 2, x_16);
+lean_ctor_set(x_17, 3, x_15);
+x_18 = l_ML_AppContext_CtxDefined___rarg(x_1);
+lean_inc(x_12);
+lean_inc(x_11);
+x_19 = l_ML_Proof_propagationDisj___rarg(x_11, x_12, x_18);
+lean_inc(x_16);
+x_20 = lean_alloc_ctor(4, 2, 0);
+lean_ctor_set(x_20, 0, x_16);
+lean_ctor_set(x_20, 1, x_10);
+lean_inc(x_16);
+x_21 = lean_alloc_ctor(4, 2, 0);
+lean_ctor_set(x_21, 0, x_16);
+lean_ctor_set(x_21, 1, x_13);
+lean_inc(x_16);
+x_22 = lean_alloc_ctor(4, 2, 0);
+lean_ctor_set(x_22, 0, x_16);
+lean_ctor_set(x_22, 1, x_11);
+x_23 = lean_alloc_ctor(4, 2, 0);
+lean_ctor_set(x_23, 0, x_16);
+lean_ctor_set(x_23, 1, x_12);
+x_24 = l_ML_Pattern_disjunction___rarg(x_22, x_23);
+x_25 = l_ML_Proof_syllogism___rarg(x_20, x_21, x_24, x_17, x_19);
+return x_25;
+}
+}
+LEAN_EXPORT lean_object* l_ML_memberDistribCDisjLeft(lean_object* x_1) {
+_start:
+{
+lean_object* x_2; 
+x_2 = lean_alloc_closure((void*)(l_ML_memberDistribCDisjLeft___rarg), 5, 0);
+return x_2;
+}
+}
+LEAN_EXPORT lean_object* l_ML_memberDistribCDisjRight(lean_object* x_1, lean_object* x_2, lean_object* x_3, lean_object* x_4, lean_object* x_5, lean_object* x_6) {
 _start:
 {
 uint8_t x_7; lean_object* x_8; 
@@ -3278,32 +3469,11 @@ x_8 = lean_sorry(x_7);
 return x_8;
 }
 }
-LEAN_EXPORT lean_object* l_ML_memberNegRight___boxed(lean_object* x_1, lean_object* x_2, lean_object* x_3, lean_object* x_4, lean_object* x_5, lean_object* x_6) {
+LEAN_EXPORT lean_object* l_ML_memberDistribCDisjRight___boxed(lean_object* x_1, lean_object* x_2, lean_object* x_3, lean_object* x_4, lean_object* x_5, lean_object* x_6) {
 _start:
 {
 lean_object* x_7; 
-x_7 = l_ML_memberNegRight(x_1, x_2, x_3, x_4, x_5, x_6);
-lean_dec(x_6);
-lean_dec(x_5);
-lean_dec(x_4);
-lean_dec(x_2);
-return x_7;
-}
-}
-LEAN_EXPORT lean_object* l_ML_memberDistribConj(lean_object* x_1, lean_object* x_2, lean_object* x_3, lean_object* x_4, lean_object* x_5, lean_object* x_6) {
-_start:
-{
-uint8_t x_7; lean_object* x_8; 
-x_7 = 0;
-x_8 = lean_sorry(x_7);
-return x_8;
-}
-}
-LEAN_EXPORT lean_object* l_ML_memberDistribConj___boxed(lean_object* x_1, lean_object* x_2, lean_object* x_3, lean_object* x_4, lean_object* x_5, lean_object* x_6) {
-_start:
-{
-lean_object* x_7; 
-x_7 = l_ML_memberDistribConj(x_1, x_2, x_3, x_4, x_5, x_6);
+x_7 = l_ML_memberDistribCDisjRight(x_1, x_2, x_3, x_4, x_5, x_6);
 lean_dec(x_6);
 lean_dec(x_5);
 lean_dec(x_4);
