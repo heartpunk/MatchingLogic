@@ -10,6 +10,10 @@ set_option autoImplicit false
 
 namespace ML
 
+-- Compatibility for the predicate presentation of sets used by this development.
+@[reducible] scoped instance {α : Type} : CoeFun (Set α) (fun _ => α → Prop) :=
+  ⟨Membership.mem⟩
+
 variable {𝕊 : Type} {M : Type}
 
 @[simp]

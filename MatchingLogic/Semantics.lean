@@ -28,11 +28,11 @@ match φ with
 | svar i => eval.evalSvar i
 | symbol σ => I.evalSymb σ
 -- TODO (Andrei B): Use set notation?
-| φ ⇒ ψ => fun m => (φ.interpret I eval m) → (ψ.interpret I eval m)
-| ∃∃ x φ => fun m => ∃ a : M, φ.interpret I ⟨(Function.update eval.evalEvar x a), eval.evalSvar⟩ m
+| φ ⇒ ψ => Set.ofPred fun m => (φ.interpret I eval m) → (ψ.interpret I eval m)
+| ∃∃ x φ => Set.ofPred fun m => ∃ a : M, φ.interpret I ⟨(Function.update eval.evalEvar x a), eval.evalSvar⟩ m
 | μ X φ =>
   -- m ∈ ⋂ {B ⊆ M | e(X ← B)⁺ (φ) ⊆ B}
-  fun m : M =>
+  Set.ofPred fun m : M =>
     -- for all B ⊆ M,
     ∀ B : Set M,
       -- if e(X ← B) ⊆ B holds
@@ -41,8 +41,8 @@ match φ with
       ) →
       -- then m ∈ B
       B m
-| p₁ ⬝ p₂ => fun m => ∃ a : M, ∃ b : M, (p₁.interpret I eval a) ∧ (p₂.interpret I eval b) ∧ I.evalApp a b m
-| ⊥ => fun _ => False
+| p₁ ⬝ p₂ => Set.ofPred fun m => ∃ a : M, ∃ b : M, (p₁.interpret I eval a) ∧ (p₂.interpret I eval b) ∧ I.evalApp a b m
+| ⊥ => Set.ofPred fun _ => False
 
 def muInterpret (I : Interpretation 𝕊 M) (eval : Valuation M) (φ : Pattern 𝕊) (X : SVar) :=
   fun m : M => ∀ B : Set M, φ.interpret I ⟨eval.evalEvar, Function.update eval.evalSvar X B⟩ m → B m
@@ -166,11 +166,6 @@ section MirceaQuestion
   example {x : EVar} {φ : Pattern 𝕊} : Γ ⊧ ∃∃ x (x ⋀ φ) ⇒ ∀∀ x (x ⇒ φ) := by
     intros M _ I _ e m h h'
     simp_all
-    rcases h with ⟨w, ⟨h₁, h₂⟩⟩
-    rcases h' with ⟨w', ⟨h'₁, h'₂⟩⟩
-    cases h₁
-    cases h'₁
-    contradiction
 
 
 end MirceaQuestion

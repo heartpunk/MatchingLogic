@@ -9,6 +9,14 @@ set_option autoImplicit false
 
 namespace ML
 
+private theorem mem_pred {α : Type} (f : α → Prop) (x : α) :
+    x ∈ Set.ofPred f ↔ f x := Iff.rfl
+private theorem if_true_right_eq_or (p q : Prop) [Decidable p] :
+    (if p then q else True) ↔ ¬p ∨ q := by by_cases h : p <;> simp [h]
+private theorem if_false_left_eq_and (p q : Prop) [Decidable p] :
+    (if p then False else q) ↔ ¬p ∧ q := by by_cases h : p <;> simp [h]
+
+
 
   variable {𝕊 : Type} {M : Type}
   variable {I : Interpretation 𝕊 M} {e : Valuation M}
@@ -127,7 +135,7 @@ namespace ML
   | `(tactic| simp_fv_decide_or) =>
      `( tactic|
           simp only
-            [ *
+            [mem_pred,  *
             , Bool.decide_iff, Pattern.isFreeEvar, Pattern.isFreeSvar
             , Or.inl, Or.inr
             ]
@@ -155,7 +163,7 @@ namespace ML
       simp [Pattern.isFreeSvar]
     | bottom =>
       intros
-      simp only [*, Pattern.interpret]
+      simp only [mem_pred, *, Pattern.interpret]
     | symbol =>
       intros
       simp only [*, Pattern.interpret]
@@ -174,12 +182,12 @@ namespace ML
         . rwa [ih₂ fe₁ fe₂ fs₁ fs₂] <;> intros <;> simp_fv_decide_or
     | implication ψ χ ih₁ ih₂ =>
       intros fe₁ fe₂ fs₁ fs₂ H₁ H₂ m
-      simp only [Pattern.interpret]
+      simp only [mem_pred, Pattern.interpret]
       rw [ih₁, ih₂] <;> intros <;> simp_fv_decide_or
     | existential a ψ ih =>
       intros fe₁ fe₂ fs₁ fs₂ H₁ H₂ m
       simp only [Pattern.isFreeEvar] at H₁
-      simp only [Pattern.interpret]
+      simp only [mem_pred, Pattern.interpret]
       apply Iff.intro <;> (intro ⟨a₁, _⟩; exists a₁; rw [ih] <;> try assumption)
       . intro x _
         simp only [Function.update]
@@ -194,7 +202,7 @@ namespace ML
           <;> intro <;> simp [*, Pattern.isFreeEvar, dif_pos]
     | mu X ψ ih =>
       intros fe₁ fe₂ fs₁ fs₂ H₁ H₂ m
-      simp only [Pattern.interpret]
+      simp only [mem_pred, Pattern.interpret]
       apply Iff.intro <;>
         ( intro H B Hψ
           apply H
@@ -232,11 +240,11 @@ namespace ML
           [ Pattern.substEvar, Pattern.interpret, Hfv, Function.update
           , ite_true, eq_rec_constant, dite_eq_ite
           ]
-      | svar sv => intros; simp only [Pattern.interpret]
-      | bottom => intros; simp only [Pattern.interpret]
-      | symbol => intros; simp only [Pattern.interpret]
+      | svar sv => intros; simp only [Pattern.substEvar, Pattern.interpret]
+      | bottom => intros; simp only [mem_pred, Pattern.substEvar, Pattern.interpret]
+      | symbol => intros; simp only [Pattern.substEvar, Pattern.interpret]
       | application ψ χ ih₁ ih₂ =>
-        simp only [Pattern.interpret, Pattern.substitutableForEvarIn]
+        simp only [mem_pred, Pattern.interpret, Pattern.substitutableForEvarIn]
         intro m e ⟨Hsφ, Hsχ⟩
         simp only [eq_iff_iff]
         apply Iff.intro
@@ -267,7 +275,7 @@ namespace ML
             . intro
               rw [case_not_fv χ] <;> try assumption
       | implication ψ χ ih₁ ih₂ =>
-        simp only [Pattern.interpret, Pattern.substitutableForEvarIn]
+        simp only [mem_pred, Pattern.substEvar, Pattern.interpret, Pattern.substitutableForEvarIn]
         intro m e ⟨Hsφ, Hsχ⟩
         apply @Classical.byCases (ψ.isFreeEvar x)
         . intro
@@ -298,7 +306,7 @@ namespace ML
         cases Hfv with | intro Hneq_xz Hfv =>
         specialize Hs Hneq_xz Hfv
         cases Hs with | intro Hneq_zy _ =>
-        -- simp only [Pattern.substEvar, Pattern.interpret, Hneq_xz, eq_iff_iff]
+        -- simp only [mem_pred, Pattern.substEvar, Pattern.interpret, Hneq_xz, eq_iff_iff]
         have neq_y_z : ¬y = z := by intro Heq; simp_all;
         have neq_z_y : ¬z = x := by intro Heq; simp_all;
         apply Iff.intro
@@ -317,7 +325,7 @@ namespace ML
           simp_all
       | mu sv ψ ih =>
         intro m e Hs
-        simp only [Pattern.interpret, eq_iff_iff]
+        simp only [mem_pred, Pattern.interpret, eq_iff_iff]
         simp only [Pattern.isFreeEvar] at Hfv
         simp [Pattern.substitutableForSvarIn] at Hs
         apply Iff.intro <;>
@@ -356,7 +364,7 @@ namespace ML
     Pattern.substitutableForEvarIn x y φ → Γ ⊧ φ[x ⇐ᵉ Pattern.evar y] ⇒ ∃∃ x φ
   := by
       intros h₁ M _ I _ eval m hₘ
-      simp only [Pattern.interpret]
+      simp only [mem_pred, Pattern.interpret]
       exists eval.evalEvar y
       -- Corollary 3.71
       rw [subf_xy_eq_eval_xey _ _ h₁] at hₘ
@@ -415,8 +423,8 @@ namespace ML
     Γ ⊧ c ⬝ (φ ⋁ ψ) ⇒ (c ⬝ φ) ⋁ (c ⬝ ψ)
   := by
       intros _ _ _ _ _ _ h
-      dsimp at *
-      simp_rw [implies_false_implies_is_disj] at *
+      simp only [interpret_app, interpret_disj] at h ⊢
+
       match h with
       | ⟨a, b, h₁, h₂, h₃⟩ =>
       apply Or.elim h₂
@@ -432,8 +440,8 @@ namespace ML
     : Γ ⊧ (φ ⋁ ψ) ⬝ c ⇒ (φ ⬝ c) ⋁ (ψ ⬝ c)
   := by
     intros _ _ _ _ _ _ h
-    dsimp at *
-    simp_rw [implies_false_implies_is_disj] at *
+    simp only [interpret_app, interpret_disj] at h ⊢
+
     match h with
     | ⟨a, b, h₁, h₂, h₃⟩ =>
     apply Or.elim h₁
@@ -460,7 +468,7 @@ namespace ML
 
   theorem existence_sound {x : EVar} : Γ ⊧ ∃∃ x (Pattern.evar x) := by
     intro _ _ _ _ _ h
-    simp only [Pattern.interpret, Function.update_same]
+    simp only [mem_pred, Pattern.interpret, Function.update_self]
     use h
     trivial
 
@@ -469,7 +477,7 @@ namespace ML
     Γ ⊧ φ ⇒ ψ → Γ ⊧ ∃∃ x φ ⇒ ψ
   := by
     intros h M _ I hΓ e m
-    simp only [Pattern.interpret] at *
+    simp only [mem_pred, Pattern.interpret] at *
     intro ⟨a, hφ⟩
     let e' : Valuation M := ⟨Function.update e.evalEvar x a, e.evalSvar⟩
     specialize h hΓ e' m
@@ -511,7 +519,7 @@ namespace ML
       Γ ⊧ ψ ⬝ ∃∃ x φ ⇒ ∃∃ x (ψ ⬝ φ)
   := by
     intros M _ I _ e m
-    simp only [Pattern.interpret]
+    simp only [mem_pred, Pattern.interpret]
     intro ⟨a₁, a₂, Hψ, ⟨a₃, Hφ⟩, He⟩
     exists a₃; exists a₁; exists a₂
     simp only [*, and_true]
@@ -535,7 +543,7 @@ namespace ML
       Γ ⊧ ∃∃ x φ ⬝ ψ ⇒ ∃∃ x (φ ⬝ ψ)
   := by
     intros M _ I _ e m
-    simp only [Pattern.interpret]
+    simp only [mem_pred, Pattern.interpret]
     intro ⟨a₁, a₂, ⟨a₃, Hφ⟩, ⟨Hψ, He⟩⟩
     exists a₃; exists a₁; exists a₂
     simp only [*, and_true, true_and]
@@ -600,13 +608,13 @@ namespace ML
     induction C with
     | empty => simpa only [AppContext.insert]
     | left χ C' ih =>
-      simp only [AppContext.insert, Pattern.interpret] at *
+      simp only [mem_pred, AppContext.insert, Pattern.interpret] at *
       -- dsimp at *
       intro m ⟨a₁, a₂, h₁, h₂, h₃⟩
       exists a₁; exists a₂
       simp [*]
     | right χ C' ih =>
-      simp only [AppContext.insert, Pattern.interpret] at *
+      simp only [mem_pred, AppContext.insert, Pattern.interpret] at *
       intro m ⟨a₁, a₂, h₁, h₂, h₃⟩
       exists a₁; exists a₂
       simp [*]
@@ -629,17 +637,17 @@ namespace ML
     | empty => intro m; simp only [AppContext.insert]
     | left χ C' ih =>
       intro m
-      simp only [AppContext.insert, Pattern.interpret]
+      simp only [mem_pred, AppContext.insert, Pattern.interpret]
       constructor
       . intro ⟨_, _, _, contra, _⟩
-        simp only [ih, Pattern.interpret] at contra
+        simp only [mem_pred, ih, Pattern.interpret] at contra
       . exact False.elim
     | right χ C' ih =>
       intro m
-      simp only [AppContext.insert, Pattern.interpret]
+      simp only [mem_pred, AppContext.insert, Pattern.interpret]
       constructor
       . intro ⟨_, _, contra, _, _⟩
-        simp only [ih, Pattern.interpret] at contra
+        simp only [mem_pred, ih, Pattern.interpret] at contra
       . exact False.elim
 
   set_option Pattern.pp_interpret_hiding false in
@@ -656,7 +664,7 @@ namespace ML
     have H₂ : Valuation.satifies I e (C[φ] ⇔ C[⊥]) := context_equiv H₁
     intro m
     simp only [Valuation.satifies, interpret_equiv] at H₂
-    simp only [H₂, context_bottom, Pattern.interpret]
+    simp only [mem_pred, H₂, context_bottom, Pattern.interpret]
 
   set_option Pattern.pp_interpret_hiding false in
   -- Similar to Proposition 3.100
@@ -665,7 +673,7 @@ namespace ML
   := by
     intro M _ I _ e m h
     rw [interpret_conj] at h
-    simp only [Pattern.interpret]
+    simp only [mem_pred, Pattern.interpret]
     apply @Classical.byCases ((Pattern.interpret I e φ) (e.evalEvar x))
     . intro he
       have
@@ -673,7 +681,7 @@ namespace ML
       := by
         intro m'
         rw [interpret_conj]
-        simp only [Pattern.interpret]
+        simp only [mem_pred, Pattern.interpret]
         apply @Classical.byCases (m' = (Valuation.evalEvar e x))
         . intro Heq; simp [Heq, he, and_false]
         . intro Hneq; constructor
@@ -708,7 +716,7 @@ namespace ML
     (B : Set M) :
     Set M
   :=
-    λ a => ¬ (φ.interpret I ⟨ e.evalEvar, Function.update e.evalSvar X B ⟩) a
+    Set.ofPred λ a => ¬ (φ.interpret I ⟨ e.evalEvar, Function.update e.evalSvar X B ⟩) a
 
   def monotone (F : Set M → Set M) :=
     ∀ (B C : Set M), (∀ m, B m → C m) → ∀ m, (F B m) → (F C m)
@@ -750,9 +758,9 @@ namespace ML
         . intro Heq I e
           rw [monotone]
           intros B C _ m H
-          simp only [𝓖, Function.update, Pattern.interpret, Eq.symm, dif_neg]
+          simp only [mem_pred, 𝓖, Function.update, Pattern.interpret, Eq.symm, dif_neg]
           rw [dif_neg] <;> try assumption
-          simp only [𝓖, Function.update, Pattern.interpret, Eq.symm] at H
+          simp only [mem_pred, 𝓖, Function.update, Pattern.interpret, Eq.symm] at H
           rw [dif_neg] at H <;> try assumption
     | bottom => constructor <;> (intros; rw [monotone]; intros; assumption)
     | symbol => constructor <;> (intros; rw [monotone]; intros; assumption)
@@ -791,10 +799,10 @@ namespace ML
         exists a; exists b
         constructor <;> try constructor <;> try assumption
         . specialize ih₁𝓖 Hposψ I e B C hm₁ a
-          rw [𝓖, 𝓖, not_imp_not, ← 𝓕, ← 𝓕] at ih₁𝓖
+          simp only [𝓖, mem_pred] at ih₁𝓖; rw [ not_imp_not, ← 𝓕, ← 𝓕] at ih₁𝓖
           simp only [*]
         . specialize ih₂𝓖 Hposχ I e B C hm₁ b
-          rw [𝓖, 𝓖, not_imp_not, ← 𝓕, ← 𝓕] at ih₂𝓖
+          simp only [𝓖, mem_pred] at ih₂𝓖; rw [ not_imp_not, ← 𝓕, ← 𝓕] at ih₂𝓖
           simp only [*]
     | implication ψ χ ih₁ ih₂ =>
       cases ih₁ with | intro ih₁𝓕 ih₁𝓖 =>
@@ -803,7 +811,7 @@ namespace ML
       . intros Hpos I e
         rw [monotone] at *
         intros B C hm₁ m HB
-        rw [𝓕, Pattern.interpret, ← 𝓕, ← 𝓕] at HB ⊢
+        rw [𝓕, Pattern.interpret, ← 𝓕, ← 𝓕] at HB ⊢; simp only [mem_pred] at HB ⊢
 
         have Hpos := eq_false_of_ne_true Hpos
         simp only
@@ -815,12 +823,12 @@ namespace ML
         apply ih₂𝓕 Hposχ I e B C; assumption
         apply HB
         specialize ih₁𝓖 Hposψ I e B C hm₁ m
-        rw [𝓖, 𝓖, not_imp_not, ← 𝓕, ← 𝓕] at ih₁𝓖
+        simp only [𝓖, mem_pred] at ih₁𝓖; rw [ not_imp_not, ← 𝓕, ← 𝓕] at ih₁𝓖
         simp only [*]
       . intros Hpos I e
         rw [monotone] at *
         intros B C hm₁ m HB
-        rw [𝓖, Pattern.interpret, ← 𝓕, ← 𝓕] at HB ⊢
+        rw [𝓖, Pattern.interpret, ← 𝓕, ← 𝓕] at HB ⊢; simp only [mem_pred] at HB ⊢
 
         have Hpos := eq_false_of_ne_true Hpos
         simp only
@@ -832,7 +840,7 @@ namespace ML
         apply HB
         intros
         specialize ih₂𝓖 Hposχ I e B C hm₁ m
-        rw [𝓖, 𝓖, not_imp_not, ← 𝓕, ← 𝓕] at ih₂𝓖
+        simp only [𝓖, mem_pred] at ih₂𝓖; rw [ not_imp_not, ← 𝓕, ← 𝓕] at ih₂𝓖
         specialize ih₁𝓕 Hposψ I e B C hm₁ m
         apply ih₂𝓖; apply Hcontra; apply ih₁𝓕; assumption
     | existential x ψ ih =>
@@ -842,7 +850,7 @@ namespace ML
       . intros Hpos I e
         rw [monotone] at *
         intros B C hm₁ m HB
-        simp only [𝓕, Pattern.interpret, Valuation] at HB ⊢
+        simp only [mem_pred, 𝓕, Pattern.interpret, Valuation] at HB ⊢
         rw [Pattern.hasFreeNegativeOcc] at Hpos
 
         cases HB with
@@ -854,7 +862,7 @@ namespace ML
       . intros Hpos I e
         rw [monotone] at *
         intros B C hm₁ m HB
-        simp only [𝓖, Pattern.interpret, Valuation] at HB ⊢
+        simp only [mem_pred, 𝓖, Pattern.interpret, Valuation] at HB ⊢
         rw [Pattern.hasFreePositiveOcc] at Hpos
 
         intro ⟨a, Ha⟩
@@ -862,7 +870,7 @@ namespace ML
         exists a
         specialize
           ih₁𝓖 Hpos I ⟨Function.update e.evalEvar x a, e.evalSvar⟩ B C hm₁ m
-        rw [𝓖, 𝓖, ← 𝓕, ← 𝓕, not_imp_not] at ih₁𝓖
+        simp only [𝓖, mem_pred, not_imp_not] at ih₁𝓖
         apply ih₁𝓖
         apply Ha
     | mu Z ψ ih =>
@@ -874,7 +882,7 @@ namespace ML
           ]
         constructor <;>
         ( intros _ I e B C _ m
-          simp only [𝓕, 𝓖]
+          simp only [mem_pred, 𝓕, 𝓖]
           rw
             [ only_free_var_relevant e.evalEvar e.evalEvar
               (Function.update e.evalSvar X B)
@@ -897,7 +905,7 @@ namespace ML
           rw [if_neg] at Hpos <;> (try (intro; apply Hneq; symm; assumption))
           simp only [monotone]
           intros B C hm₁ m
-          simp only [𝓕, Pattern.interpret]
+          simp only [mem_pred, 𝓕, Pattern.interpret]
           intros HB D; specialize HB D
           rw [Function.update_comm] at *
             <;> (try (intro; apply Hneq; symm; assumption))
@@ -908,13 +916,13 @@ namespace ML
               Function.update (Function.update e.evalSvar Z D) X B
                 =
               Function.update e_zd.evalSvar X B
-            := by simp only [Function.update]
+            := rfl
           have
             fs_eq₂ :
               Function.update (Function.update e.evalSvar Z D) X C
                 =
               Function.update e_zd.evalSvar X C
-            := by simp only [Function.update]
+            := rfl
           rw [fe_eq, fs_eq₁, ← 𝓕] at HB
           rw [fe_eq, fs_eq₂, ← 𝓕]
           intros HiC
@@ -926,7 +934,7 @@ namespace ML
         . intro Hpos I e
           simp only [monotone]
           intros B C hm₁ m
-          simp only [𝓖, Pattern.interpret]
+          simp only [mem_pred, 𝓖, Pattern.interpret]
           rw [not_imp_not]
           intros HC D;
           specialize HC D
@@ -939,13 +947,13 @@ namespace ML
               Function.update (Function.update e.evalSvar Z D) X B
                 =
               Function.update e_zd.evalSvar X B
-            := by simp only [Function.update]
+            := rfl
           have
             fs_eq₂ :
               Function.update (Function.update e.evalSvar Z D) X C
                 =
               Function.update e_zd.evalSvar X C
-            := by simp only [Function.update]
+            := rfl
 
           rw [fe_eq, fs_eq₂, ← 𝓕] at HC
           rw [fe_eq, fs_eq₁, ← 𝓕]
@@ -953,9 +961,10 @@ namespace ML
           have Hneq : ¬ X = Z := by intro; apply Hneq; symm; assumption
           simp only [Pattern.hasFreePositiveOcc, Hneq, if_false] at Hpos
           specialize ih𝓖 Hpos I e_zd B C hm₁ m
-          rw [𝓖, 𝓖, not_imp_not, ← 𝓕, ← 𝓕] at ih𝓖
+          simp only [𝓖, mem_pred] at ih𝓖; rw [ not_imp_not, ← 𝓕, ← 𝓕] at ih𝓖
           assumption
 -- #exit
+set_option maxHeartbeats 1000000 in
   set_option Pattern.pp_interpret_hiding false in
   -- Similar to Proposition 3.75
   theorem subf_Xδ_eq_eval_Xeδ {X : SVar} {δ : Pattern 𝕊} :
@@ -986,10 +995,10 @@ namespace ML
             [ Hneq, Hneq', ite_false, eq_rec_constant, dite_eq_ite
             , Pattern.interpret
             ]
-      | bottom => intros; simp only [Pattern.interpret]
-      | symbol => intros; simp only [Pattern.interpret]
+      | bottom => intros; simp only [mem_pred, Pattern.substSvar, Pattern.interpret]
+      | symbol => intros; simp only [Pattern.substSvar, Pattern.interpret]
       | application ψ χ ih₁ ih₂ =>
-        simp only [Pattern.interpret, Pattern.substitutableForSvarIn, Bool.decide_iff]
+        simp only [mem_pred, Pattern.interpret, Pattern.substitutableForSvarIn, Bool.decide_iff]
         intro m e ⟨Hsφ, Hsχ⟩
         simp only [eq_iff_iff]
         apply Iff.intro
@@ -1020,7 +1029,7 @@ namespace ML
             . intros
               rw [case_not_fv χ] <;> try assumption
       | implication ψ χ ih₁ ih₂ =>
-        simp only [Pattern.interpret, Pattern.substitutableForSvarIn, Bool.decide_iff]
+        simp only [mem_pred, Pattern.substSvar, Pattern.interpret, Pattern.substitutableForSvarIn, Bool.decide_iff]
         intro m e ⟨Hsφ, Hsχ⟩
         apply @Classical.byCases (ψ.isFreeSvar X)
         . intros
@@ -1047,9 +1056,9 @@ namespace ML
         intro m e H
         simp at H
         cases H with | intro H₁ H₂ =>
-        simp only [Pattern.substEvar, Pattern.interpret, eq_iff_iff]
+        simp only [mem_pred, Pattern.substEvar, Pattern.interpret, eq_iff_iff]
         have
-          eqδ : Pattern.interpret I e δ = λ x => Pattern.interpret I e δ x := rfl
+          eqδ : Pattern.interpret I e δ = Set.ofPred (λ x => Pattern.interpret I e δ x) := rfl
         apply Iff.intro
         . intro ⟨a, hₐ⟩
           exists a
@@ -1068,16 +1077,16 @@ namespace ML
                   e.evalSvar
                   e'.evalSvar
               ]
-            . intros x' f; simp only [Valuation, Function.update]
+            . intros x' f; dsimp [e']
               apply @byCases (x' = z)
-              . intros Heq; simp only [Heq] at f; aesop
-              . intros Hneq; simp [Hneq];
-            . intros X' _; simp only [Valuation]
+              . intros Heq; simp only [Heq] at f; rw [H₁] at f; contradiction
+              . intros Hneq; simp [mem_pred, Hneq];
+            . intros X' _; rfl
           simpa only [eqδ']
         . intro ⟨a, hₐ⟩
           exists a
           rw [ih] <;> try assumption
-          simp only [Valuation] at hₐ ⊢
+          simp only [mem_pred, Valuation] at hₐ ⊢
           rw [eqδ] at hₐ
           let e' : Valuation M := ⟨Function.update e.evalEvar z a, e.evalSvar ⟩
           have
@@ -1091,25 +1100,26 @@ namespace ML
                   e.evalSvar
                   e'.evalSvar
               ]
-            . intros x' f; simp only [Valuation, Function.update]
+            . intros x' f; dsimp [e']
               apply @byCases (x' = z)
-                <;> (intros; simp only [*, dif_neg] at *)
-            . intros; simp only [Valuation]
-          simp only [eqδ'] at hₐ
+              . intro h; rw [h, H₁] at f; contradiction
+              . intro h; simp [h]
+            . intros; rfl
+          simp only [mem_pred, eqδ'] at hₐ
           assumption
       | mu Z ψ ih =>
         intro m e Hs
-        simp only [Pattern.interpret, eq_iff_iff, Pattern.substSvar]
-        simp only [Pattern.substitutableForSvarIn, Hfv, if_true, Bool.decide_iff]
+        simp only [mem_pred, Pattern.interpret, eq_iff_iff, Pattern.substSvar]
+        simp only [mem_pred, Pattern.substitutableForSvarIn, Hfv, if_true, Bool.decide_iff]
           at Hs
         cases Hs with
         | intro Hfvδ Hs =>
         simp only
-          [Pattern.isFreeSvar, Bool.ite_eq_true_distrib, if_false_left_eq_and]
+          [mem_pred, Pattern.isFreeSvar, Bool.ite_eq_true_distrib, Bool.false_eq_true, if_false_left_eq_and]
           at Hfv
         cases Hfv with
         | intro Hneq Hfv =>
-        simp only [Hneq, if_false, Pattern.interpret]
+        simp only [mem_pred, Hneq, if_false, Pattern.interpret]
         apply Iff.intro
         . intros H₁ B H₂
           let e_zb : Valuation M := ⟨e.evalEvar, Function.update e.evalSvar Z B ⟩
@@ -1117,7 +1127,7 @@ namespace ML
           intros m' H
           rw [ih Hfv m' e_zb Hs] at H
           have
-            eqδ : Pattern.interpret I e_zb δ = λ x => Pattern.interpret I e_zb δ x := rfl
+            eqδ : Pattern.interpret I e_zb δ = Set.ofPred (λ x => Pattern.interpret I e_zb δ x) := rfl
           rw [eqδ] at H
           have
             eqδ' : forall x, Pattern.interpret I e_zb δ x = Pattern.interpret I e δ x
@@ -1130,11 +1140,12 @@ namespace ML
                   e.evalSvar
                   e_zb.evalSvar
               ]
-            . intros; simp only [Valuation]
-            . intros X' f; simp only [Valuation, Function.update]
+            . intros; rfl
+            . intros X' f; dsimp [e_zb]
               apply @byCases (X' = Z)
-                <;> (intros; simp only [*, dif_neg] at *)
-          simp only [eqδ'] at H
+              . intro h; rw [h] at f; exact False.elim (Hfvδ f)
+              . intro h; simp [h]
+          simp only [mem_pred, eqδ'] at H
           apply H₂
           rw [Function.update_comm Hneq]
           exact H
@@ -1145,7 +1156,7 @@ namespace ML
           apply H₁
           rw [ih Hfv m' e_zb Hs]
           have
-            eqδ : Pattern.interpret I e_zb δ = λ x => Pattern.interpret I e_zb δ x := rfl
+            eqδ : Pattern.interpret I e_zb δ = Set.ofPred (λ x => Pattern.interpret I e_zb δ x) := rfl
           rw [eqδ]
           have
             eqδ' : forall x, Pattern.interpret I e_zb δ x = Pattern.interpret I e δ x
@@ -1158,13 +1169,14 @@ namespace ML
                   e.evalSvar
                   e_zb.evalSvar
               ]
-            . intros; simp only [Valuation]
-            . intros X' f; simp only [Valuation, Function.update]
+            . intros; rfl
+            . intros X' f; dsimp [e_zb]
               apply @byCases (X' = Z)
-                <;> (intros; simp only [*, dif_neg] at *)
-          simp only [eqδ']
+              . intro h; rw [h] at f; exact False.elim (Hfvδ f)
+              . intro h; simp [h]
+          simp only [mem_pred, eqδ']
           rw [Function.update_comm]
-            <;> try (intro contra; simp only [Eq.symm contra] at Hneq)
+            <;> try (intro contra; exact Hneq contra.symm)
           exact H
     . intros Hnot_fv
       apply case_not_fv φ Hnot_fv
@@ -1198,7 +1210,7 @@ namespace ML
   := by
     intros
     intro M _ I _ e m
-    simp only [Pattern.interpret]
+    simp only [mem_pred, Pattern.interpret]
     intro 𝓕_μ𝓕
     rw [subf_Xδ_eq_eval_Xeδ] at 𝓕_μ𝓕 <;> try assumption
 
@@ -1212,7 +1224,7 @@ namespace ML
     rw [← 𝓕] at 𝓕_μ𝓕
     apply HB
     apply monotone𝓕 (Pattern.interpret I e (μ X φ))
-    simp only [Pattern.interpret]
+    simp only [mem_pred, Pattern.interpret]
     intro m Hμ
     apply Hμ
     intros m' Hm'
@@ -1236,12 +1248,12 @@ namespace ML
     (sfi : Pattern.substitutableForSvarIn X ψ φ) : ∀ I (e : Valuation M),
       (Valuation.satifies I e (φ[X ⇐ˢ ψ] ⇒ ψ) → Valuation.satifies I e (μ X φ ⇒ ψ))
   := by
-    simp only [Valuation.satifies]
+    simp only [mem_pred, Valuation.satifies]
     intros I e H
     intro m
-    simp only [interpret_impl]
+    simp only [mem_pred, interpret_impl]
     intro Hμ
-    simp only [Pattern.interpret] at Hμ H
+    simp only [mem_pred, Pattern.interpret] at Hμ H
     apply Hμ
     intro m₀
     specialize H m₀
@@ -1254,7 +1266,7 @@ namespace ML
     (sfi : Pattern.substitutableForSvarIn X ψ φ) : ∀ I : Interpretation 𝕊 M,
       (I.satisfies (φ[X ⇐ˢ ψ] ⇒ ψ) → I.satisfies (μ X φ ⇒ ψ))
   := by
-    simp only [Interpretation.satisfies]
+    simp only [mem_pred, Interpretation.satisfies]
     intros I H e
     apply subf_impl_mu_implₗ; assumption
     apply H e
@@ -1265,7 +1277,7 @@ namespace ML
     (sfi : Pattern.substitutableForSvarIn X ψ φ) :
       (ps : Γ ⊧ φ[X ⇐ˢ ψ] ⇒ ψ) → (Γ ⊧ μ X φ ⇒ ψ)
   := by
-    simp only [entails]
+    simp only [mem_pred, entails]
     intros H m _ I a
     apply subf_impl_mu_impl; assumption
     apply H; assumption

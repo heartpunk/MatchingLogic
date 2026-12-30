@@ -144,17 +144,17 @@ match prf with
 | @existGen _ _ χ₁ χ₂ x not_fv prf =>
   let l₁ : Γ ⊢ ⌊ψ⌋ ⇒ χ₁ ⇒ χ₂ := prf.deductionTheorem hψ_mu hψ_exist (by simp [*] at * ; assumption)
   let l₂ : Γ ⊢ χ₁ ⇒ ⌊ψ⌋ ⇒ χ₂ := (permuteHyps) l₁
-  let l₃ : Γ ⊢ ∃∃ x χ₁ ⇒ ⌊ψ⌋ ⇒ χ₂ := existGen (by (specialize hψ_exist x) ; simp [*] at *) l₂
+  let l₃ : Γ ⊢ ∃∃ x χ₁ ⇒ ⌊ψ⌋ ⇒ χ₂ := existGen (by (specialize hψ_exist x) ; simp [total, Pattern.negation, *] at *) l₂
   let l₄ := (permuteHyps) l₃
   l₄
 | knasterTarski _ prf => False.elim (by simp at no_kt)
 | @substitution _ _ χ₁ χ₂ X sfi prf =>
   let l₁ := prf.deductionTheorem hψ_mu hψ_exist (by simp [*] at * ; assumption)
-  let l₂ : Γ ⊢ (⌊ψ⌋ ⇒ χ₁).substSvar X χ₂ := @substitution _ _ _ _ X (by simp [*] at * ; exact Pattern.substitutable_svar_into_closed hψ_mu) l₁
+  let l₂ : Γ ⊢ (⌊ψ⌋ ⇒ χ₁).substSvar X χ₂ := @substitution _ _ _ _ X (by simp [*] at * ; exact Pattern.substitutable_svar_into_closed (by simpa [total, Pattern.negation, Pattern.muClosed] using hψ_mu)) l₁
   have : (⌊ψ⌋ ⇒ χ₁).substSvar X χ₂ = ⌊ψ⌋.substSvar X χ₂ ⇒ χ₁.substSvar X χ₂ := by rfl
   let l₃ := this ▸ l₂
   have : ⌊ψ⌋.substSvar X χ₂ = ⌊ψ⌋ := by
-    have : ⌊ψ⌋.muClosed := by dsimp at hψ_mu hψ_exist ; simp [hψ_mu]
+    have : ⌊ψ⌋.muClosed := by dsimp at hψ_mu hψ_exist ; simp [total, Pattern.negation, hψ_mu]
     exact Pattern.subst_not_free_svar ⌊ψ⌋ X χ₂ (this X)
   let l₄ := this ▸ l₃
   l₄

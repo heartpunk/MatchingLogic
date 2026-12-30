@@ -13,7 +13,8 @@ namespace ML
 
 def Premises (𝕊 : Type) : Type := Set $ Pattern 𝕊  
 
-attribute [reducible] Premises in instance {𝕊} : Membership (Pattern 𝕊) (Premises 𝕊) := inferInstance
+attribute [reducible] Premises
+instance {𝕊} : Membership (Pattern 𝕊) (Premises 𝕊) := inferInstance
 
 namespace Premises 
 
