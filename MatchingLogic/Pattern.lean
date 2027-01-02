@@ -193,10 +193,10 @@ section Variables
       cases h with
       | inl h =>
         specialize ih₁ h
-        simp only [*, isEvar, true_or, decide_True]
+        simp only [*, isEvar, true_or] <;> decide
       | inr h =>
         specialize ih₂ h
-        simp only [*, isEvar, or_true, decide_True]
+        simp only [*, isEvar, or_true] <;> decide
     | mu _ φ ih =>
       simp at h
       specialize ih h
@@ -284,30 +284,30 @@ section Variables
     induction φ <;> simp at h
 
   theorem svar_of_free_svar {φ : Pattern 𝕊} {X : SVar} : φ.isFreeSvar X → φ.isSvar X := by
-  intros h
-  induction φ with
-  | svar Y =>
-    by_cases h' : X = Y <;> simp [*] at *
-  | mu Y φ' ih =>
-    by_cases h' : X = Y
-    . simp [*] at *
-    . simp only [*, isFreeSvar, ite_false] at h
+    intros h
+    induction φ with
+    | svar Y =>
+      by_cases h' : X = Y <;> simp [*] at *
+    | mu Y φ' ih =>
+      by_cases h' : X = Y
+      . simp [*] at *
+      . simp only [*, isFreeSvar, ite_false] at h
+        specialize ih h
+        simp [*]
+    | implication φ₁ φ₂ ih₁ ih₂ | application φ₁ φ₂ ih₁ ih₂ =>
+      simp at h
+      cases h with
+      | inl h =>
+        specialize ih₁ h
+        simp [*]
+      | inr h =>
+        specialize ih₂ h
+        simp [*]
+    | existential _ φ ih =>
+      simp only [isFreeSvar] at h
       specialize ih h
       simp [*]
-  | implication φ₁ φ₂ ih₁ ih₂ | application φ₁ φ₂ ih₁ ih₂ =>
-    simp at h
-    cases h with
-    | inl h =>
-      specialize ih₁ h
-      simp [*]
-    | inr h =>
-      specialize ih₂ h
-      simp [*]
-  | existential _ φ ih =>
-    simp only [isFreeSvar] at h
-    specialize ih h
-    simp [*]
-  | _ => simp [*] at *
+    | _ => simp [*] at *
 
   @[simp]
   def getFreshEvar : Pattern 𝕊 → EVar

@@ -65,7 +65,7 @@ namespace EVar
   theorem get_fresh_is_fresh' (xs : List EVar) : ∀ x ∈ xs, getFresh xs ≠ x := by 
     intros x hmem h 
     rw [evar_eq_def] at h 
-    have := List.mem_map_of_mem EVar.val hmem    
+    have := List.mem_map_of_mem (f := EVar.val) hmem    
     exact ML.get_fresh_is_fresh' (xs.map EVar.val) x.val this h
 
   
@@ -105,10 +105,10 @@ namespace SVar
   def getFresh : List SVar → SVar 
   | xs => ⟨ML.getFresh $ xs.map SVar.val⟩
 
-    theorem get_fresh_is_fresh' (xs : List SVar) : ∀ x ∈ xs, getFresh xs ≠ x := by 
+  theorem get_fresh_is_fresh' (xs : List SVar) : ∀ x ∈ xs, getFresh xs ≠ x := by 
     intros x hmem h 
     rw [svar_eq_def] at h 
-    have := List.mem_map_of_mem SVar.val hmem    
+    have := List.mem_map_of_mem (f := SVar.val) hmem    
     exact ML.get_fresh_is_fresh' (xs.map SVar.val) x.val this h
 
   
