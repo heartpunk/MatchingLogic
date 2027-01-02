@@ -1201,7 +1201,6 @@ set_option maxHeartbeats 1000000 in
           simp only [eq] at *; contradiction
         . intros neq
           simp [neq, dif_neg]
-#exit
   set_option Pattern.pp_interpret_hiding false in
   theorem prefixpoint_sound {X : SVar}
     (φ_pos_X: ¬Pattern.hasFreeNegativeOcc φ X = true)
@@ -1307,4 +1306,4 @@ set_option maxHeartbeats 1000000 in
   | substitution sfi prf => substitution_sound sfi prf.soundness
   | knasterTarski sfi prf => knasterTarski_sound sfi prf.soundness
 
-end
+end ML

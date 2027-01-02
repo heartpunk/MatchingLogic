@@ -5,3 +5,5 @@ import MatchingLogic.Positivity
 import MatchingLogic.Definedness 
 import MatchingLogic.DeductionTheorem
 import MatchingLogic.Soundness
+
+import MatchingLogic.SubstContext
