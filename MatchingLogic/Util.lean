@@ -4,7 +4,11 @@ Released under MIT license as described in the file LICENSE.
 Authors: Horațiu Cheval
 -/
 
-import Mathlib
+import Mathlib.Algebra.Group.Nat.Defs
+import Mathlib.Data.Nat.Basic
+import Mathlib.Data.Set.Image
+import Mathlib.Tactic.SimpRw
+import Mathlib.Tactic.Tauto
 
 set_option autoImplicit false
 
