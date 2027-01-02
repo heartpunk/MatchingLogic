@@ -1,3 +1,5 @@
 /MatchingLogic/Playground.lean
 /MatchingLogic/DefinednessSemantics.lean
-/.lake/
+
+# Lake build outputs and downloaded dependencies
+.lake/
